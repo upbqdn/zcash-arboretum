@@ -296,21 +296,19 @@ of its own well-formedness. The protocol specification fixes that use:
 Halo~2 is used with the Vesta curve (the \emph{Math Guide}, \S``Pallas
 and Vesta assembled'') to prove and verify the Orchard Action statement
 (protocol specification
-\href{https://zips.z.cash/protocol/protocol.pdf\#abstractzk}{\S~4.1.13},
-``Zero-Knowledge Proving System''), and the proving system is defined
+\href{https://zips.z.cash/protocol/protocol.pdf\#abstractzk}{\S``Zero-Knowledge
+Proving System''}), and the proving system is defined
 by reference to the halo2 book
-(\href{https://zips.z.cash/protocol/protocol.pdf\#halo2}{\S~5.4.10.3},
-``Halo 2''). The statement itself
-(\href{https://zips.z.cash/protocol/protocol.pdf\#actionstatement}{\S~4.18.4},
-``Action Statement (Orchard)'') is read in \S\ref{sec:intro-claim}.
-Actions of the Orchard pool and of the Ironwood pool, the second shielded
-pool of Orchard-protocol notes, prove this statement, extended at NU6.3
-by one public bit, $\mathsf{disableCrossAddress}$, that when set forces
-the new note's address to equal the spent note's, with one circuit and
-one verifying key (protocol specification, NU6.3 edition,
-\href{https://zips.z.cash/protocol/nu6_3.pdf\#actiondesc}{\S~4.6},
-``Action Descriptions''; \href{https://zips.z.cash/zip-0229}{ZIP~229};
-\href{https://zips.z.cash/zip-0258}{ZIP~258}), so
+(\href{https://zips.z.cash/protocol/protocol.pdf\#halo2}{\S``Halo 2''}). The
+statement itself
+(\href{https://zips.z.cash/protocol/protocol.pdf\#actionstatement}{\S``Action
+Statement (Orchard)''}) is read in \S\ref{sec:intro-claim}.
+Orchard-protocol notes are held in the Orchard pool and, from NU6.3, in
+the Ironwood pool. From that upgrade the statement has one
+further public bit, $\mathsf{disableCrossAddress}$, that when set forces
+the new note's address to equal the spent note's, and the Actions of
+both pools prove it with one circuit and one verifying key
+(\href{https://zips.z.cash/zip-2006}{ZIP~2006}), so
 the proof system and proof format described here serve both pools.
 
 The two volumes below this one built its material from the ground up.
@@ -412,18 +410,16 @@ commitment''), the nullifier, the unique tag whose publication marks
 the note spent, is computed correctly, and the key that authorises the
 spend is a re-randomisation of the owner's key (the \emph{Crypto
 Guide}, \S``Key re-randomisation and unlinkability''). The protocol
-specification states this as nine conditions on a public input and a private
+specification states this as ten conditions on a public input and a private
 witness
-(\href{https://zips.z.cash/protocol/protocol.pdf\#actionstatement}{\S~4.18.4},
-``Action Statement (Orchard)''), the five just paraphrased and four further:
+(\href{https://zips.z.cash/protocol/protocol.pdf\#actionstatement}{\S``Action
+Statement (Orchard)''}), the five just paraphrased and five further:
 that the spent note's address is derived from the same keys, that the new note's
-commitment is well formed, and that two public bits, when zero, force the spent
-value and the created value, respectively, to zero. From NU6.3 the circuit
-checks a tenth condition, not yet listed in \S~4.18.4, on a further public
-bit that restricts cross-address transfers and is set for every Orchard-pool
-Action
-(\href{https://zips.z.cash/protocol/nu6_3.pdf\#actiondesc}{\S~4.6};
-\href{https://zips.z.cash/zip-0258}{ZIP~258}).
+commitment is well formed, that two public bits, when zero, force the spent
+value and the created value, respectively, to zero, and, from NU6.3, that a
+third public bit, when set, forces the new note's address to equal the spent
+note's. The third bit is set for every Action of the Orchard pool
+(\href{https://zips.z.cash/zip-2006}{ZIP~2006}).
 Each condition unfolds into small arithmetic facts over the field
 $\F_{p_{\Pallas}}$ (the \emph{Math Guide}, \S``Base fields, scalar
 fields, and the Pasta cycle''): the note commitment alone is a
@@ -2082,12 +2078,12 @@ secret (\emph{Crypto Guide}, \S``Polynomial commitment schemes'', the
 inner-product alternative). Halo~2 uses exactly this one polynomial commitment
 scheme and no other: the inner-product argument (the halo2 book, which the
 protocol specification names as the definition of the system,
-\href{https://zips.z.cash/protocol/protocol.pdf\#halo2}{\S~5.4.10.3},
-``Halo 2''; its \emph{Inner product argument} chapter), on the Vesta curve,
+\href{https://zips.z.cash/protocol/protocol.pdf\#halo2}{\S``Halo 2''}; its
+\emph{Inner product argument} chapter), on the Vesta curve,
 where the protocol specification places the Action statement's proofs
 (protocol specification,
-\href{https://zips.z.cash/protocol/protocol.pdf\#pallasandvesta}{\S~5.4.9.6},
-``Pallas and Vesta''). The parameters, the
+\href{https://zips.z.cash/protocol/protocol.pdf\#pallasandvesta}{\S``Pallas and
+Vesta''}). The parameters, the
 generators and the deployed byte layout are given at the end of \S\ref{sec:ipa}.
 
 \paragraph{Opening a vector commitment.}
@@ -3137,11 +3133,13 @@ deployed instance
 the group is the Vesta curve (\S\ref{sec:ipa-halo2}), and the
 assumption that carries the argument is the discrete logarithm on
 Vesta, the first of the \emph{Crypto Guide}'s standing assumptions
-(\S``Standing assumptions''), against which the generic attacks cost
-about $2^{126}$ operations (\S``Instantiation on elliptic curves; the
-Pasta curves''); a quantum adversary running Shor's algorithm lies
-outside those assumptions, which fix a classical adversary. Suppose the
-assumption fails: an algorithm computes discrete logarithms on Vesta.
+(\S``Standing assumptions''), against which the best generic attack
+costs about $2^{126}$ operations (\S``Instantiation on elliptic curves;
+the Pasta curves''). The assumption covers every adversary, classical or
+quantum (\S``Quantum adversaries: Shor's algorithm'', Remark ``The
+discrete-logarithm premise''), and the consequence of its failure does
+not depend on the cause. Suppose that an algorithm computes discrete
+logarithms on Vesta.
 Then it computes the logarithms $\eta_0, \dots, \eta_{d-1}, \eta_H$ of the
 hashed generators to one base, and every commitment
 $P = [\pi]\,\mathrm{base}$ opens to every vector: for any
@@ -3716,11 +3714,11 @@ cycle''). Its column polynomials therefore have coefficients in
 $\F_{p_{\Pallas}}$, and a Pedersen commitment to such a vector needs a
 group whose scalar field is $\F_{p_{\Pallas}}$: that group is the Vesta
 curve, whose order is $p_{\Pallas}$ (protocol specification,
-\href{https://zips.z.cash/protocol/protocol.pdf\#pallasandvesta}{\S~5.4.9.6},
-``Pallas and Vesta''). The specification uses Halo~2 with the Vesta curve
+\href{https://zips.z.cash/protocol/protocol.pdf\#pallasandvesta}{\S``Pallas and
+Vesta''}). The specification uses Halo~2 with the Vesta curve
 to prove and verify the Action statement
-(\href{https://zips.z.cash/protocol/protocol.pdf\#abstractzk}{\S~4.1.13},
-``Zero-Knowledge Proving System''), so every $P$, $L_j$, $R_j$, $S$ and
+(\href{https://zips.z.cash/protocol/protocol.pdf\#abstractzk}{\S``Zero-Knowledge
+Proving System''}), so every $P$, $L_j$, $R_j$, $S$ and
 $G^{(0)}$ of this section is a Vesta point and every scalar a Pallas
 base-field element.
 The other half of the Pasta cycle, Pallas's scalar field being Vesta's
@@ -3778,8 +3776,8 @@ claimed value into the commitment as $-[v]G_0$ in place of $+[v]U$. Its
 final scalars are $c$ and $f$, and its check
 is~\eqref{eq:ipa-dep-final}. The halo2
 book, which the protocol specification
-(\href{https://zips.z.cash/protocol/protocol.pdf\#halo2}{\S~5.4.10.3},
-``Halo 2'') cites for the proving system, states this opening in its chapter
+(\href{https://zips.z.cash/protocol/protocol.pdf\#halo2}{\S``Halo 2''}) cites
+for the proving system, states this opening in its chapter
 \emph{Protocol Description}. Its blinding generator $W$ is this volume's
 $H$, its $U$ is $U$, and its second challenge $z$ is $\zeta$, renamed
 because $z = 20$ is the running example's opening point; the book's
@@ -4373,24 +4371,18 @@ Theorem~\ref{thm:ipa-ks}.
 An Orchard proof is a byte string. The proofs of the $a \ge 1$ Action
 descriptions that one transaction carries in one pool, here called a
 \emph{bundle}, are aggregated into a single proof (protocol specification,
-\href{https://zips.z.cash/protocol/nu6_3.pdf\#actiondesc}{\S~4.6},
-``Action Descriptions''); a transaction with Actions in both the Orchard
+\href{https://zips.z.cash/protocol/protocol.pdf\#actiondesc}{\S``Action
+Descriptions''}); a transaction with Actions in both the Orchard
 and the Ironwood pool carries one such proof for each. Its length is
-$2720 + 2272\,a$ bytes (\href{https://zips.z.cash/zip-0225}{ZIP~225},
-the \texttt{sizeProofsOrchard} field;
-\href{https://zips.z.cash/zip-0229}{ZIP~229}, the fields
-\texttt{sizeProofsOrchard} and \texttt{sizeProofsIronwood}; the
-consensus rule is the protocol
-specification's,
-\href{https://zips.z.cash/protocol/nu6_3.pdf\#actionencodingandconsensus}%
-{\S~7.5},
-``Action Description Encoding and Consensus''), $4992$ bytes for a single
+$2720 + 2272\,a$ bytes (protocol specification,
+\href{https://zips.z.cash/protocol/protocol.pdf\#actionencodingandconsensus}%
+{\S``Action Description Encoding and Consensus''}), $4992$ bytes for a single
 Action. Every Vesta point and every field element in it occupies $32$
 bytes. Table~\ref{tab:proof-bytes} lists by kind, from the per-object
 counts of the Action circuit whose verifying key the consensus rules fix
 (protocol specification,
-\href{https://zips.z.cash/protocol/protocol.pdf\#actiondesc}{\S~4.6},
-``Action Descriptions''), every one of those bytes: a per-Action block of $22$
+\href{https://zips.z.cash/protocol/protocol.pdf\#actiondesc}{\S``Action
+Descriptions''}), every one of those bytes: a per-Action block of $22$
 points and $49$ scalars, repeated for each Action, and a shared block of
 $33$ points and $52$ scalars. The inner-product argument's share is the
 last three rows of the shared block: the blinding commitment $S$, the
@@ -4488,10 +4480,10 @@ records why the linear cost is accepted.
 % proof_bytes.py: shared block 33 points, per-Action block 22 points
 The consensus rules require each Action proof to be valid for the
 verifying key of the Orchard circuit (protocol specification,
-\href{https://zips.z.cash/protocol/protocol.pdf\#actiondesc}{\S~4.6},
-``Action Descriptions''); validity includes the
+\href{https://zips.z.cash/protocol/protocol.pdf\#actiondesc}{\S``Action
+Descriptions''}); validity includes the
 check~\eqref{eq:ipa-dep-final} with its multi-scalar multiplication of
-length $d$, and the specification composes no proofs, so the verifier
+length $d$, and Orchard composes no proofs, so the verifier
 pays that multiplication itself rather than passing it on. Several
 proofs can share it (\emph{Crypto Guide}, \S``Polynomial commitment
 schemes'', Remark ``KZG versus IPA, and the Halo lineage''). Written as
@@ -4529,7 +4521,7 @@ accumulation: it emits nothing that a later proof could consume, and it
 verifies the batch and stops. Both take linear combinations of deferred
 equations; their interfaces and guarantees differ, and the accumulation
 scheme of B\"unz, Chiesa, Mishra and Spooner, sketched below under
-``Accumulation (not deployed by Orchard)'', is not part of the specified
+``Accumulation (not deployed by Orchard)'', is not part of the Orchard
 protocol.
 
 \paragraph{Transparency: no trusted setup.}
@@ -4568,9 +4560,9 @@ keeps the recursive arithmetic in the right fields is the other half of
 Pasta. Both are developed in \S\ref{sec:pcd}, under ``Accumulation and
 the Halo trick'' and ``A cycle of curves for efficient native recursion'',
 where recursion and accumulation over the cycle are classified
-designed-but-unspecified in the sense of \S\ref{sec:intro-claim}: the
-protocol specification uses Halo~2 only to prove and verify Action
-statements and composes no proofs.
+designed-but-unspecified in the sense of \S\ref{sec:intro-claim}:
+Orchard's proofs prove Action statements, and none verifies another
+proof.
 
 % 04-halo2.tex -- sec:halo2. Every number in this section is read from
 % compute/OUTPUT.md, blocks protocol_params.py, orchard_params.py,
@@ -4599,8 +4591,8 @@ and carry no trapdoor (\S\ref{sec:ipa-halo2}), and for the Orchard Action
 circuit its polynomial commitment works over Vesta. The protocol
 specification defines Action proofs as proofs of the Halo~2 proving
 system described in the halo2 book (protocol specification,
-\href{https://zips.z.cash/protocol/protocol.pdf\#halo2}{\S~5.4.10.3},
-``Halo 2''); this section cites the book, by chapter, as the
+\href{https://zips.z.cash/protocol/protocol.pdf\#halo2}{\S``Halo 2''}); this
+section cites the book, by chapter, as the
 specification of the protocol, and names an implementation only for a
 behaviour that neither document fixes.
 
@@ -4638,13 +4630,13 @@ here and in \S\ref{sec:verdict}.
 Definition~\ref{def:plonkish} says what a PLONKish circuit is; the deployed
 instance is the Orchard Action circuit. The protocol specification fixes the
 statement it proves, the Action statement (protocol specification,
-\href{https://zips.z.cash/protocol/protocol.pdf\#actionstatement}{\S~4.18.4},
-``Action Statement (Orchard)''), and requires every Action proof to verify under
-the verifying key identified by the current Orchard circuit version (protocol
-specification,
-\href{https://zips.z.cash/protocol/protocol.pdf\#actiondesc}{\S~4.6}, ``Action
-Descriptions'', consensus rules). No specification or ZIP fixes
-the parameters of the circuit behind that key; they are those of its
+\href{https://zips.z.cash/protocol/protocol.pdf\#actionstatement}{\S``Action
+Statement (Orchard)''}), and requires every Action proof to verify under
+the verifying key of the Orchard circuit version that its consensus rules name
+(protocol specification,
+\href{https://zips.z.cash/protocol/protocol.pdf\#actiondesc}{\S``Action
+Descriptions''}). The specification names the key and not
+the parameters of the circuit behind it; they are those of its
 implementation, \texttt{orchard}. As a PLONKish circuit in the sense of
 Definition~\ref{def:plonkish} it has the field $\F_{p_{\Pallas}}$,
 $n = 2^{11}$ rows, ten advice columns, one instance column and
@@ -4840,7 +4832,7 @@ $\mathrm{LE}_{\ell}(v)$ is the $\ell$-bit little-endian encoding of the
 integer $v$, the generator table $S$ is defined by the protocol
 specification
 (\href{https://zips.z.cash/protocol/protocol.pdf\#concretesinsemillahash}%
-{\S~5.4.1.9}, ``Sinsemilla Hash Function''), and the hash $\GroupHash$
+{\S``Sinsemilla Hash Function''}), and the hash $\GroupHash$
 that derives it is the \emph{Crypto Guide}'s (\S``Sinsemilla: an
 algebraic hash-based commitment''; the hash-to-curve pipeline is
 \S``Hashing to a curve point'').
@@ -5045,7 +5037,8 @@ constraint reuses the permutation argument, at no extra gate degree.
       1/{$x(\cvsym^{\mathrm{net}})$}, 2/{$y(\cvsym^{\mathrm{net}})$},
       3/{$\nfsym$}, 4/{$x(\rk)$}, 5/{$y(\rk)$}, 6/{$\cmx$},
       7/{\tiny$\mathsf{enableSpends}$},
-      8/{\tiny$\mathsf{enableOutputs}$}, 9/{}} {
+      8/{\tiny$\mathsf{enableOutputs}$},
+      9/{\tiny$\mathsf{disableCrossAddress}$}} {
     \node[icell] (I\r) at (0,\r) {\lab};
   }
   \node at (0,10.4) {$\vdots$};
@@ -5076,11 +5069,10 @@ constraint reuses the permutation argument, at no extra gate degree.
      phase 6, entering the\\permutation identities};
   \draw[arr] (comm) -- (open);
 \end{tikzpicture}
-\caption{The instance column of the Action circuit. Rows $0$ to $8$ hold
+\caption{The instance column of the Action circuit. Rows $0$ to $9$ hold
 the primary input in the encoding of the protocol specification
-(\S~4.18.4), the curve points $\cvsym^{\mathrm{net}}$ and $\rk$ as two
-coordinates each; the further input $\mathsf{disableCrossAddress}$ of
-\S~4.6 occupies a row that no normative text fixes, drawn empty; every
+(\S``Action Statement (Orchard)''), the curve points
+$\cvsym^{\mathrm{net}}$ and $\rk$ as two coordinates each; every
 other row is $0$. Each
 designated cell is copy-constrained to an advice cell the circuit's
 constraints read; three such constraints are drawn (green double
@@ -5113,43 +5105,41 @@ verifier's own values fails the opening argument, by the evaluation
 binding recalled in \S\ref{sec:arith-commit}.
 
 \paragraph{The public input of the Action statement.}
-The Action statement's public input is the tuple
+The Action statement's public input is, from NU6.3, the tuple
 $(\mathrm{rt},\allowbreak \cvsym^{\mathrm{net}},\allowbreak \nfsym,\allowbreak
 \rk,\allowbreak \cmx,\allowbreak \mathsf{enableSpends},\allowbreak
-\mathsf{enableOutputs})$ (protocol specification,
-\href{https://zips.z.cash/protocol/protocol.pdf\#actionstatement}{\S~4.18.4},
-``Action Statement (Orchard)''): the anchor $\mathrm{rt}$, the root of the
+\mathsf{enableOutputs},\allowbreak \mathsf{disableCrossAddress})$ (protocol
+specification,
+\href{https://zips.z.cash/protocol/protocol.pdf\#actionstatement}{\S``Action
+Statement (Orchard)''}): the anchor $\mathrm{rt}$, the root of the
 note-commitment tree the spent note is proved against (the \emph{Crypto
 Guide}, \S``Append-only and incrementally updatable trees''); the net
 value commitment $\cvsym^{\mathrm{net}}$; the nullifier $\nfsym$; the
 randomised verification key $\rk$; the extracted commitment
 $\cmx = \Extract_{\PP}(\cmsym)$ of the output note (the \emph{Crypto
-Guide}, \S``A shielded spend, end to end''); and the flags
+Guide}, \S``A shielded spend, end to end''); the flags
 $\mathsf{enableSpends}$ and $\mathsf{enableOutputs}$, which permit
-non-zero-valued spends and outputs. The primary-input note of the same
-section encodes the tuple as the sequence
-\[
-\bigl[\mathrm{rt},\, x(\cvsym^{\mathrm{net}}),\,
-  y(\cvsym^{\mathrm{net}}),\, \nfsym,\, x(\rk),\, y(\rk),\, \cmx,\,
-  \mathsf{enableSpends},\, \mathsf{enableOutputs}\bigr] \in \F^{9},
-\]
-each integer read as an element of $\F = \F_{p_{\Pallas}}$. The Action
-description specifies the proof with an eighth component,
+non-zero-valued spends and outputs; and the bit
 $\mathsf{disableCrossAddress} := 1 - \mathsf{enableCrossAddress}$, where
-$\mathsf{enableCrossAddress}$ permits the output note's receiver to
-differ from the input note's (protocol specification,
-\href{https://zips.z.cash/protocol/nu6_3.pdf\#actiondesc}{\S~4.6},
-``Action Descriptions''); from NU6.3 the proof of every Action of either
-pool is verified with this further public input
-(\href{https://zips.z.cash/zip-0229}{ZIP~229}, the bit
-$\mathsf{enableCrossAddress}$ of \texttt{flagsIronwood}), which is $1$ for
-every Orchard-pool Action (\href{https://zips.z.cash/zip-0258}{ZIP~258}).
-Rows~$0$ to~$8$ of the instance column hold the nine values above; no
-normative text fixes the row of the further input, and every other row is
-$0$ (Figure~\ref{fig:halo2-instance}). Each is copy-constrained to an advice
-cell the circuit's constraints read: $\cvsym^{\mathrm{net}}$, $\nfsym$,
-$\rk$ and $\cmx$ to the cells where the circuit computes them;
-$\mathrm{rt}$ to a cell tied to the computed Merkle root by the gate
+the flag $\mathsf{enableCrossAddress}$ permits the output note's receiver
+to differ from the input note's. Consensus fixes that flag to $0$ for
+every Action of the Orchard pool
+(\href{https://zips.z.cash/zip-2006}{ZIP~2006}). Before NU6.3 the tuple
+ends at $\mathsf{enableOutputs}$. The primary-input note of the same
+section encodes the tuple as the sequence
+\begin{multline*}
+\bigl[\mathrm{rt},\, x(\cvsym^{\mathrm{net}}),\,
+  y(\cvsym^{\mathrm{net}}),\, \nfsym,\, x(\rk),\, y(\rk),\, \cmx,\\
+  \mathsf{enableSpends},\, \mathsf{enableOutputs},\,
+  \mathsf{disableCrossAddress}\bigr] \in \F^{10},
+\end{multline*}
+each integer read as an element of $\F = \F_{p_{\Pallas}}$.
+Rows~$0$ to~$9$ of the instance column hold the ten values, and every
+other row is $0$ (Figure~\ref{fig:halo2-instance}). Each is
+copy-constrained to an advice cell the circuit's constraints read:
+$\cvsym^{\mathrm{net}}$, $\nfsym$, $\rk$ and $\cmx$ to the cells where the
+circuit computes them; $\mathrm{rt}$ to a cell tied to the computed Merkle root
+by the gate
 $v^{\mathrm{old}}(\mathrm{root} - \mathrm{rt}) = 0$, which encodes the
 statement's condition that $v^{\mathrm{old}} = 0$ or the Merkle path is
 valid; the two enable flags to cells read by the gates
@@ -5159,11 +5149,9 @@ flags in $\{0, 1\}$, the conditions $v^{\mathrm{old}} = 0$ or
 $\mathsf{enableSpends} = 1$, and $v^{\mathrm{new}} = 0$ or
 $\mathsf{enableOutputs} = 1$; and $\mathsf{disableCrossAddress}$ to a cell
 read by a gate that, when it is nonzero, equates the coordinates of the
-receivers $(\gd, \pkd)$ of the two notes. That condition is the meaning
-\S~4.6 gives the flag; the list of conditions in \S~4.18.4 does not yet
-include it, the consensus rule of \S~4.6 still verifies the proof against
-the seven-component input, and ZIP~2006, to which ZIP~229 and ZIP~258 defer
-the circuit change, is reserved and has no text.
+receivers $(\gd, \pkd)$ of the two notes, which encodes the statement's
+cross-address restriction: $\mathsf{disableCrossAddress} = 0$, or the two
+receivers are equal.
 
 \paragraph{Binding to the instance.}
 The verifier computes the instance commitment from the public values
@@ -5287,8 +5275,8 @@ object, commitments, evaluations and the opening's scalars, and
 verification recomputes the challenges by the same hash and runs the
 same checks. The protocol specification defines a Halo~2 proof as a
 byte sequence (protocol specification,
-\href{https://zips.z.cash/protocol/protocol.pdf\#halo2}{\S~5.4.10.3},
-``Halo 2'', and its ``Encoding of Halo 2 Proofs''), so a full node
+\href{https://zips.z.cash/protocol/protocol.pdf\#halo2}{\S``Halo 2''}, and its
+``Encoding of Halo 2 Proofs''), so a full node
 verifies an Action proof from the transaction alone.
 
 \paragraph{The deployed transcript.}
@@ -5308,8 +5296,8 @@ reduced modulo $p_{\Pallas}$, with no rejection of any value
 (\S\ref{sec:ipa-halo2}). The proof carries each point as its $32$-byte
 compressed encoding, the $x$-coordinate with the parity of $y$ in the
 top bit (protocol specification,
-\href{https://zips.z.cash/protocol/protocol.pdf\#pallasandvesta}{\S~5.4.9.6},
-``Pallas and Vesta''), and each scalar as $\mathrm{LE}_{256}(s)$. Before
+\href{https://zips.z.cash/protocol/protocol.pdf\#pallasandvesta}{\S``Pallas and
+Vesta''}), and each scalar as $\mathrm{LE}_{256}(s)$. Before
 any prover message both parties absorb, as a scalar, a digest of the
 verifying key, its BLAKE2b hash reduced into $\F$, and then the
 instance commitments of \S\ref{sec:halo2-instance}, which therefore
@@ -5811,11 +5799,11 @@ of~\eqref{eq:ipa-dep-final}, the deployed form
 $G^{(0)} = \Comm(g;\, 0)$ of \S\ref{sec:ipa-verifier}, into an
 accumulator folded with the accumulators of earlier proofs; a single
 decider at the end verifies all accumulated claims. Orchard does not do
-this. The protocol specification uses Halo~2 only to prove and verify
-Action statements and composes no proofs (protocol specification,
-\href{https://zips.z.cash/protocol/protocol.pdf\#abstractzk}{\S~4.1.13},
-``Zero-Knowledge Proving System''), the Orchard design proposal states that it
-makes no use of the recursion (\href{https://zips.z.cash/zip-0224}{ZIP~224}),
+this. Its proofs prove Action statements, which contain no verification of
+another proof (protocol specification,
+\href{https://zips.z.cash/protocol/protocol.pdf\#abstractzk}{\S``Zero-Knowledge
+Proving System''}), its design makes no use of the recursion
+(\href{https://zips.z.cash/zip-0224}{ZIP~224}),
 and the verifier pays every deferred multiplication itself; several
 proofs may share it by the randomised batch check of
 Lemma~\ref{lem:ipa-batch}. The variant is developed as the coda of
@@ -6303,11 +6291,11 @@ within the distance of Corollary~\ref{cor:halo2-zk-deployed} for the
 deployed ones. Knowledge soundness is the property of Action proofs that
 the Orchard balance and nullifier arguments consume, together with the
 binding signature (protocol specification,
-\href{https://zips.z.cash/protocol/protocol.pdf\#orchardbalance}{\S~4.14},
-``Balance and Binding Signature (Orchard)'') and the consensus nullifier
+\href{https://zips.z.cash/protocol/protocol.pdf\#orchardbalance}{\S``Balance and
+Binding Signature (Orchard)''}) and the consensus nullifier
 rules (protocol specification,
-\href{https://zips.z.cash/protocol/protocol.pdf\#nullifierset}{\S~3.9},
-``Nullifier Sets''); zero knowledge is the property the privacy
+\href{https://zips.z.cash/protocol/protocol.pdf\#nullifierset}{\S``Nullifier
+Sets''}); zero knowledge is the property the privacy
 argument consumes.
 
 \subsection{Halo 2 as a compiled polynomial IOP}
@@ -6942,8 +6930,8 @@ transfer from the state-restoration game to the compiled argument being
 their theorem. The deployed analysis follows them. The protocol
 specification defines the proving system by reference to the halo2 book
 (protocol specification,
-\href{https://zips.z.cash/protocol/protocol.pdf\#halo2}{\S~5.4.10.3},
-``Halo 2''), and the book's \emph{Protocol Description} chapter fixes
+\href{https://zips.z.cash/protocol/protocol.pdf\#halo2}{\S``Halo 2''}), and the
+book's \emph{Protocol Description} chapter fixes
 the framework: it adopts state-restoration soundness because the
 concrete protocol is realised through the Fiat--Shamir transformation
 and a cheating prover can fork the transcript at will, and it invokes
@@ -7092,11 +7080,11 @@ deployment, by this volume or by the analyses it cites; this is a
 statement about the design's analyses, not a specification claim. The
 specification requires knowledge soundness and statistical zero knowledge
 of the proving system
-(\href{https://zips.z.cash/protocol/protocol.pdf\#abstractzk}{\S~4.1.13},
-``Zero-Knowledge Proving System'') but names neither a model nor a bound.
+(\href{https://zips.z.cash/protocol/protocol.pdf\#abstractzk}{\S``Zero-Knowledge
+Proving System''}) but names neither a model nor a bound.
 Read against the bit-security budget, the consequence is concrete. The
-discrete-logarithm layer offers about $2^{126}$ operations of classical
-security (\S\ref{sec:ipa-binding}; \emph{Crypto Guide}, \S``Standing
+best generic attack on the discrete-logarithm layer costs about $2^{126}$
+operations (\S\ref{sec:ipa-binding}; \emph{Crypto Guide}, \S``Standing
 assumptions''); a reduction tight in
 $Q$ lets the argument inherit that strength, less the algebraic term
 $Q\,\varepsilon_{\mathrm{bad}}$ of Theorem~\ref{thm:ks-srwee}, about
@@ -7473,11 +7461,11 @@ of the witness at the bottom.}
 \label{sec:verdict-orchard}
 
 Nothing in the chain used that the statement was small. Replace the
-four gates by the constraints of the Orchard Action statement, the nine
-conditions the protocol specification imposes on the public input and
+four gates by the constraints of the Orchard Action statement, the
+conditions that the protocol specification imposes on the public input and
 the witness (protocol specification,
-\href{https://zips.z.cash/protocol/protocol.pdf\#actionstatement}{\S~4.18.4},
-``Action Statement (Orchard)''): the integrity of the old and new note
+\href{https://zips.z.cash/protocol/protocol.pdf\#actionstatement}{\S``Action
+Statement (Orchard)''}): the integrity of the old and new note
 commitments, the Merkle path from the spent commitment to the anchor
 unless the spent value is $0$ (the \emph{Crypto Guide}, \S``Merkle trees
 and commitments to sets''),
@@ -7494,11 +7482,9 @@ further key material (the \emph{Crypto Guide}, \S``Shielded-note
 delivery as deployed hybrid encryption'') unless that derivation fails,
 and the two enable flags,
 which force the spent value to $0$ unless $\mathsf{enableSpends} = 1$
-and the created value to $0$ unless $\mathsf{enableOutputs} = 1$. From
-NU6.3 the circuit checks a tenth condition on the further public bit
-$\mathsf{disableCrossAddress}$
-(\href{https://zips.z.cash/protocol/nu6_3.pdf\#actiondesc}{\S~4.6};
-\href{https://zips.z.cash/zip-0258}{ZIP~258}): when it is set, the
+and the created value to $0$ unless $\mathsf{enableOutputs} = 1$; and, from
+NU6.3, the cross-address restriction on the public bit
+$\mathsf{disableCrossAddress}$: when it is set, the
 receivers $(\gd, \pkd)$ of the spent and created notes coincide
 (\S\ref{sec:halo2-instance}). Each condition unfolds into the gates of the
 deployed circuit
@@ -7579,8 +7565,8 @@ definition of Sinsemilla.}
 \paragraph{The algebraic core of Action verification.}
 For the verification of an Action proof that the consensus rules require
 (protocol specification,
-\href{https://zips.z.cash/protocol/protocol.pdf\#actiondesc}{\S~4.6},
-``Action Descriptions''), the randomised polynomial-identity test of
+\href{https://zips.z.cash/protocol/protocol.pdf\#actiondesc}{\S``Action
+Descriptions''}), the randomised polynomial-identity test of
 link~1 is the algebraic core: a Schwartz--Zippel argument on one
 identity at one hashed point. The full verifier of \S\ref{sec:halo2-protocol}
 evaluates that identity's permutation and lookup summands from the claimed
@@ -7596,17 +7582,19 @@ Under the knowledge soundness whose status \S\ref{sec:ks} classifies
 Action proof certifies, for a known witness, that the constraints of the
 circuit whose verifying key the consensus rules fix (protocol
 specification,
-\href{https://zips.z.cash/protocol/protocol.pdf\#actiondesc}{\S~4.6})
+\href{https://zips.z.cash/protocol/protocol.pdf\#actiondesc}{\S``Action
+Descriptions''})
 hold. That these imply the conditions of the Action statement (protocol
 specification,
-\href{https://zips.z.cash/protocol/protocol.pdf\#actionstatement}{\S~4.18.4})
+\href{https://zips.z.cash/protocol/protocol.pdf\#actionstatement}{\S``Action
+Statement (Orchard)''})
 is a property of that circuit, which this volume does not verify and
 which the specification records as having failed for the Orchard circuit
 deployed before NU6.2 (the same section); value
 balance additionally requires the binding signature (protocol
 specification,
-\href{https://zips.z.cash/protocol/protocol.pdf\#orchardbalance}{\S~4.14},
-``Balance and Binding Signature (Orchard)''), and privacy rests also on
+\href{https://zips.z.cash/protocol/protocol.pdf\#orchardbalance}{\S``Balance and
+Binding Signature (Orchard)''}), and privacy rests also on
 components outside the proof, such as note encryption.
 
 \paragraph{What the formal treatment supplies.}
@@ -7701,15 +7689,13 @@ into its parts.}
 \label{sec:pcd}
 
 This section states recursive proof composition and accumulation for
-the inner-product argument; Orchard deploys neither. The protocol
-specification uses Halo~2 for one purpose, to prove and verify Action
-statements (protocol specification,
-\href{https://zips.z.cash/protocol/protocol.pdf\#abstractzk}{\S~4.1.13},
-``Zero-Knowledge Proving System''), and requires every Action proof to be
-valid
-(\href{https://zips.z.cash/protocol/protocol.pdf\#actiondesc}{\S~4.6},
-``Action Descriptions''); the design proposal that introduced the pool
-states that it makes no use of the proof system's support for recursive
+the inner-product argument; Orchard deploys neither. Its Halo~2 proofs
+prove Action statements (protocol specification,
+\href{https://zips.z.cash/protocol/protocol.pdf\#abstractzk}{\S``Zero-Knowledge
+Proving System''}), each must be valid
+(\href{https://zips.z.cash/protocol/protocol.pdf\#actiondesc}{\S``Action
+Descriptions''}), and the design
+makes no use of the proof system's support for recursive
 proofs (\href{https://zips.z.cash/zip-0224}{ZIP~224}, under ``Proving
 system''). A verifier holding several proofs may still check them
 together. The complete verification equation $E_i$ of each proof is a
@@ -7727,9 +7713,9 @@ classification of \S\ref{sec:intro-claim}, the Pasta curves and the use
 Orchard makes of them (\S\ref{sec:pcd-cycle}) are \emph{specified};
 recursion and accumulation over those curves are
 \emph{designed-but-unspecified}: their constructions are published and
-the halo2 book describes them (\emph{Recursion} chapter), and ZIP~224
-leaves them to future protocol updates, but no specification defines a
-recursive statement or an accumulation rule for Zcash.
+the halo2 book describes them (\emph{Recursion} chapter), but ZIP~224
+leaves them to later protocol updates and defines neither a
+recursive statement nor an accumulation rule.
 Theorem~\ref{thm:pcd-bcms} and Proposition~\ref{prop:pcd-fold} below are
 theorems, the first cited and the second proved.
 
@@ -8558,8 +8544,8 @@ fields, and the Pasta cycle''; \S``Pallas and Vesta assembled'') is a
 2-cycle: Pallas is defined over $\F_{p_{\Pallas}}$ with group order
 $p_{\Vesta}$, and Vesta over $\F_{p_{\Vesta}}$ with group order
 $p_{\Pallas}$, both curves $y^{2} = x^{3} + 5$ (protocol specification,
-\href{https://zips.z.cash/protocol/protocol.pdf\#pallasandvesta}{\S~5.4.9.6},
-``Pallas and Vesta''). The cycle follows from the specification's two
+\href{https://zips.z.cash/protocol/protocol.pdf\#pallasandvesta}{\S``Pallas and
+Vesta''}). The cycle follows from the specification's two
 primes and nothing else.
 % pasta_cycle.py:
 % Pallas: y^2 = x^3 + 5 over F_p, p = 0x40000000000000000000000000000000224698fc094cf91b992d30ed00000001;
@@ -8617,7 +8603,7 @@ preceding curve's coordinate field; as ``What the cycle does and does
 not buy'' said, it does not eliminate the scalar-field conversions.
 
 \paragraph{The half Orchard uses.}
-This is the part of the cycle in consensus. The Action circuit is
+This is one direction of the cycle. The Action circuit is
 native to $\F_{p_{\Pallas}}$ and committed on Vesta
 (\S\ref{sec:ipa-halo2}), and the statement it proves manipulates
 Pallas points: the note commitment $\cmsym$, a Pallas point whose
@@ -8633,13 +8619,13 @@ specification records the arrangement: Vesta for the proof system,
 Pallas for the application circuit, both curves designed to be
 efficiently implementable inside a circuit though only Pallas is so
 used (protocol specification,
-\href{https://zips.z.cash/protocol/protocol.pdf\#pallasandvesta}{\S~5.4.9.6},
-``Pallas and Vesta''); ZIP~224 says the same in the language of this
+\href{https://zips.z.cash/protocol/protocol.pdf\#pallasandvesta}{\S``Pallas and
+Vesta''}); ZIP~224 says the same in the language of this
 subsection, that the proposal uses half of the cycle, Pallas being the
 curve embedded in Vesta's circuits, and that the full cycle is left for
 future use (\href{https://zips.z.cash/zip-0224}{ZIP~224}, under
-``Curves''). One direction of Figure~\ref{fig:cycle} is thus in
-consensus today; the return arrow, and everything in this section that
-depends on it, is not.
+``Curves''). The Action statement thus needs one direction of
+Figure~\ref{fig:cycle}; the return arrow, and everything in this section
+that depends on it, belongs to recursion.
 
 \end{document}

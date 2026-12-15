@@ -887,20 +887,70 @@ SPEC_SECTIONS = {
     'DiversifyHashSapling and DiversifyHashOrchard Hash Functions': 'concretediversifyhash',
     'MerkleCRHOrchard Hash Function': 'orchardmerklecrh',
     'PoseidonHash Function': 'poseidonhash',
+    'Balance and Binding Signature (Sapling)': 'saplingbalance',
+    'BCTV14': 'bctv',
+    'BCTV14 zk-SNARK Parameters': 'bctvparameters',
+    'Encoding of BCTV14 Proofs': 'bctvencoding',
+    'Groth16': 'groth',
+    'Groth16 zk-SNARK Parameters': 'grothparameters',
+    'Encoding of Groth16 Proofs': 'grothencoding',
+    'Halo 2': 'halo2',
+    'BN-254': 'bnpairing',
+    'BLS12-381 pairing': 'blspairing',
+    'Jubjub': 'jubjub',
+    'Coordinate Extractor for Jubjub': 'concreteextractorjubjub',
+    'Group Hash into Jubjub': 'concretegrouphashjubjub',
+    'Windowed Pedersen commitments': 'concretewindowedcommit',
+    'Pedersen Hash Function': 'concretepedersenhash',
+    'Merkle Tree Hash Function': 'merklecrh',
+    'Merkle path check': 'cctmerklepath',
+    'SHA-256, SHA-256d, SHA256Compress, and SHA-512 Hash Functions': 'concretesha256',
+    'Pseudo Random Permutations': 'concreteprps',
+    'Key Agreement': 'abstractkeyagreement',
+    'Signature': 'abstractsig',
+    'Sapling Key Components': 'saplingkeycomponents',
+    'Sending Notes (Sapling)': 'saplingsend',
+    'Dummy Notes (Sapling)': 'saplingdummynotes',
+    'Spend Transfers, Output Transfers, and their Descriptions': 'spendsandoutputs',
+    'Spend Statement (Sapling)': 'spendstatement',
+    'Spend Description Encoding and Consensus': 'spendencodingandconsensus',
+    'Output Description Encoding and Consensus': 'outputencodingandconsensus',
+    'Encodings of Addresses and Keys': 'addressandkeyencoding',
+    'Transparent Addresses': 'transparentaddrencoding',
+    'Sapling Payment Addresses': 'saplingpaymentaddrencoding',
+    'Sapling Incoming Viewing Keys': 'saplinginviewingkeyencoding',
+    'Orchard Raw Payment Addresses': 'orchardpaymentaddrencoding',
+    'Orchard Raw Incoming Viewing Keys': 'orchardinviewingkeyencoding',
+    'Orchard Raw Full Viewing Keys': 'orchardfullviewingkeyencoding',
+    'SIGHASH Transaction Hashing': 'sighash',
+    'Transaction Identifiers': 'txnidentifiers',
+    'Block Header Encoding and Consensus': 'blockheader',
+    'Equihash': 'equihash',
+    'Difficulty filter': 'difficulty',
+    'Difficulty adjustment': 'diffadjustment',
+    'nBits conversion': 'nbits',
+    'Definition of Work': 'workdef',
+    "Calculating Block Subsidy, Funding Streams, Lockbox Disbursement, and Founders' Reward":
+        'subsidies',
+    'Payment of Funding Streams, Deferred Lockbox, and Lockbox Disbursement': 'fundingstreams',
 }
 ZIP_SECTIONS = {
     0: {'Abstract': 'abstract', 'ZIP Status Field': 'zip-status-field'},
     32: {'Orchard internal key derivation': 'orchard-internal-key-derivation'},
     200: {'Activation mechanism': 'activation-mechanism',
-          'Consensus rule set': 'terminology', 'Terminology': 'terminology',
+          'Terminology': 'terminology',
           'Specification': 'specification'},
-    203: {'Specification': 'specification'},
+    203: {'Specification': 'specification', 'Changes for NU7': 'changes-for-nu7'},
     209: {'Specification': 'specification', 'Terminology': 'terminology'},
     212: {'Motivation': 'motivation'},
     213: {'Specification': 'specification'},
     218: {'Anchor selection depth': 'anchorselectiondepth',
           'Block target spacing': 'blocktargetspacing',
           'Default expiry delta': 'defaultexpirydelta',
+          'Averaging window': 'averaging-window',
+          'Block-count-based constants': 'block-count-basedconstants',
+          'Effect on difficulty adjustment': 'effectondifficultyadjustment',
+          'Stale block rate': 'stale-block-rate',
           'Shielded pool action limits': 'shieldedpoolactionlimits'},
     229: {'Transaction Format': 'transactionformat',
           'Consensus Rules': 'consensusrules',
@@ -933,9 +983,19 @@ ZIP_SECTIONS = {
     315: {'Anchor selection': 'anchor-selection',
           'Rationale for anchor selection': 'rationale-for-anchor-selection'},
     317: {'Fee calculation': 'fee-calculation'},
-    326: {'Rationale for key-generation restrictions': 'rationaleforkey-generationrestrictions',
-          'Fabricated same-address outputs and randomized note ciphertexts':
-              'fabricatedsame-addressoutputsandrandomizednoteciphertexts'},
+    326: {'Dummy output notes': 'dummyoutputnotes',
+          'Receiving funds into the Ironwood pool': 'receivingfundsintotheironwoodpool',
+          'Restrictions on key generation and exposure': 'restrictionsonkeygenerationandexposure',
+          'Rationale for restrictions on key generation and exposure':
+              'rationaleforrestrictionsonkeygenerationandexposure',
+          'Restrictions on sending': 'restrictionsonsending',
+          'Scan ranges': 'scanranges',
+          'Scanning for Ironwood-pool and Orchard-pool notes':
+              'scanningforironwood-poolandorchard-poolnotes',
+          'Scanning when restoring from seed': 'scanningwhenrestoringfromseed',
+          'Spending from and rebalancing within the Orchard pool':
+              'spendingfromandrebalancingwithintheorchardpool',
+          'Terminology': 'terminology'},
     2003: {'Specification': 'specification', 'Abstract': 'abstract',
            'Interaction with the proposed Network Sustainability Mechanism':
                'interaction-with-the-proposed-network-sustainability-mechanism'},
@@ -943,7 +1003,14 @@ ZIP_SECTIONS = {
            'Changes to the Protocol Specification': 'changestotheprotocolspecification',
            'Proposed Recovery Protocol': 'proposedrecoveryprotocol',
            'Repairing note commitments': 'repairingnotecommitments',
+           'High-level summary of changes': 'high-levelsummaryofchanges',
+           'Proactive movement of funds to recoverable notes':
+               'proactivemovementoffundstorecoverablenotes',
+           'Usage with FROST': 'usagewithfrost',
+           'Usage with hardware wallets': 'usagewithhardwarewallets',
            'Attacks against binding of note commitments': 'attacksagainstbindingofnotecommitments'},
+    2006: {'Consensus rules': 'consensusrules',
+           'The enableCrossAddress flag': 'theenablecrossaddressflag'},
 }
 
 
@@ -1453,6 +1520,31 @@ def tex_text(s):
     return re.sub(r"\\[A-Za-z]+\s*", "", s)
 
 
+# A specification section is cited by a link to its anchor, or by its title alone after
+# "protocol specification", up to the next source or the end of the paragraph.
+SPEC_CITE_RE = re.compile(
+    r"protocol\.pdf\\?#(?P<anchor>\w+)\}\s*\{\\S``(?P<shown>.+?)''\}"
+    r"|(?P<other>\\emph\{[^}]*Guide\}|\bZIP[-~\s]+\d)"
+    r"|(?P<spec>protocol\s+specification)|``(?P<title>.+?)''|(?P<end>\n[ \t]*\n)", re.S)
+
+
+def spec_citations(tex):
+    """(anchor, title) of every protocol-specification section cited in comment-free LaTeX."""
+    titles = {reference_key(title): (anchor, title) for title, anchor in SPEC_SECTIONS.items()}
+    by_anchor = {anchor: title for title, anchor in SPEC_SECTIONS.items()}
+    in_spec = False
+    for m in SPEC_CITE_RE.finditer(tex):
+        if m.group("anchor"):
+            in_spec = True
+            yield m.group("anchor"), by_anchor.get(m.group("anchor")) or " ".join(
+                m.group("shown").split())
+        elif m.group("title"):
+            if in_spec and (cited := titles.get(reference_key(tex_text(m.group("title"))))):
+                yield cited
+        else:
+            in_spec = bool(m.group("spec"))
+
+
 def concordance(outdir):
     """ZIP and protocol-specification sections -> the volume sections that treat them."""
     import collections
@@ -1464,22 +1556,15 @@ def concordance(outdir):
         if not p.exists():
             continue
         title, _ = vol_title(vol)
-        sec = (0, "Front matter")  # LaTeXML names the n-th section's page Sn.html
-        prev = ""
-        for ln in p.read_text().splitlines():
-            if ln.lstrip().startswith("%"):
-                continue
-            m = re.match(r"\\section\{([^}]*)\}", ln.strip())
-            if m:
-                sec = (sec[0] + 1, m.group(1))
-            for z in re.findall(r"ZIP[-~ ]?(\d{2,4})\b", ln):
-                zips[int(z)].add((vol, title) + sec)
-            # protocol-spec sections; skip cross-volume cites ("... Guide"
-            # on the same line) and internal \S\ref uses
-            if not re.search(r"\\emph\{[^}]*Guide", prev + " " + ln):
-                for sp in re.findall(r"\\S[~ ]?(\d+(?:\.\d+)+)", ln):
-                    specs[tuple(int(x) for x in sp.split("."))].add((vol, title) + sec)
-            prev = ln
+        # LaTeXML names the n-th section's page Sn.html.
+        tex = re.sub(r"(?m)^[ \t]*%.*\n|(?<!\\)%.*", "", p.read_text())
+        parts = re.split(r"(?m)^[ \t]*\\section\{([^}]*)\}", tex)
+        for n, (name, body) in enumerate(zip(["Front matter"] + parts[1::2], parts[::2])):
+            sec = (vol, title, n, name)
+            for z in re.findall(r"ZIP[-~ ]?(\d{2,4})\b", body):
+                zips[int(z)].add(sec)
+            for cited in spec_citations(body):
+                specs[cited].add(sec)
 
     def places(refs):
         """One line per volume, in reading order: the italic name, then its sections."""
@@ -1495,8 +1580,9 @@ def concordance(outdir):
 
     rows = [f'<tr><td class="zk"><a href="https://zips.z.cash/zip-{z:04d}">ZIP {z}</a></td>'
             f'<td>{places(zips[z])}</td></tr>' for z in sorted(zips)]
-    srows = [f'<tr><td class="zk">&sect; {".".join(map(str, sp))}</td>'
-             f'<td>{places(specs[sp])}</td></tr>' for sp in sorted(specs)]
+    srows = [f'<tr><td class="sk"><a href="{SPEC_URL}#{anchor}">{tex_text(name)}</a></td>'
+             f'<td>{places(specs[anchor, name])}</td></tr>'
+             for anchor, name in sorted(specs, key=lambda s: (tex_text(s[1]).casefold(), s[0]))]
     tag = """Every ZIP and protocol-specification section cited across
 the volumes, and the sections that treat it. Generated from the sources."""
     html = f"""{page_head("Concordance &mdash; The Zcash Arboretum", tag)}

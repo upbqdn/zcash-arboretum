@@ -7384,7 +7384,7 @@ raises $q$; the comparison holds $q$ fixed.
 \Avoid
 A per-minute security claim beyond the board: the comparison holds $q$
 fixed, and the model has no network.
-\src{\emph{Consensus Guide}, ``The catch-up probability''; ``Confirmation times at 25-second spacing''}
+\src{\emph{Consensus Guide}, ``The catch-up probability''; ``Confirmation times at a given target spacing''}
 \end{board}
 
 % compute/k_catchup.py:
@@ -7684,8 +7684,8 @@ The NU7 deployment draft retains transaction formats v5 and v6, rejects v4,
 and selects the halving-preserving Network Sustainability Mechanism.
 That mechanism keeps the scheduled subsidy and adds delayed reissuance of
 funds removed from circulation. The timing and reserve derivations are in
-the \emph{Consensus Guide}, ``NU7: 25-second blocks and bounded shielded
-work''.
+the \emph{Consensus Guide}, ``Target spacing and the rules that
+depend on it''.
 \Avoid
 Do not call the draft active: activation heights remain unassigned.
 Expiry is a node default (ZIP-218), not consensus; the wallet default is
@@ -9401,7 +9401,7 @@ encryption of the zero note? A real encryption would let an $\ivk$
 holder --- a future one included --- link the Action's nullifier to the
 address.
 \src{\emph{Ironwood Guide}, ``Actions, bundles, and dummy notes''; ``The Action
-  statement'', Remark ``Status''}
+  statement'', Remark ``Sources of the Action statement''}
 \end{board}
 
 \begin{board}{The turnstile and migration}{optional --- conserved}

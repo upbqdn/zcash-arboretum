@@ -399,6 +399,7 @@ li.plate {
 .zc td { padding: .55em 1em .55em 0; border-top: 1px solid var(--hairline); vertical-align: baseline; }
 .zc td:last-child { padding-right: 0; }
 .zc td.zk { white-space: nowrap; font-variant-numeric: tabular-nums; width: 5.5em; }
+.zc td.sk { width: 42%; }
 .zc td p { margin: 0; text-align: left; hyphens: manual; }
 .zc td p + p { margin-top: .3em; }
 .zc h2 { margin: 2.2em 0 .5em; font-size: 1.2em; font-weight: var(--bold); }

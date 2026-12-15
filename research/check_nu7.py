@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Recompute NU7 guide examples using only the standard library.
+"""Recompute the guides' examples at the values that NU7 sets.
 
-Sources: ZIPs 207, 214, 218, 235, 237 and 259 at zips 660b3f80. ZIP 259
-assigns the Testnet activation height 4465026; Mainnet activation heights
-below are test inputs, not assignments.
+Standard library only. Sources: the protocol specification ("Constants",
+"Difficulty adjustment", "Calculating Block Subsidy ...", "Chain Value Pool
+Balances") and ZIPs 207, 214, 218, 235, 237 and 259, at zips 20c811e6. NU7
+activated at height 3543405 on Mainnet and 4465026 on Testnet.
 """
 
 from decimal import Decimal, localcontext
@@ -63,7 +64,44 @@ assert int(F(-5, 4)) == -1
 assert 3000 // timespan * timespan == 2550
 assert 3000 * timespan // timespan == 3000
 assert r"\left\lfloor\frac{\overline{t}(h)}{T}\right\rfloorc(h)" in compact
+assert 17 * 150 == timespan and 17 * 75 * 2 == timespan
 print("NU7 difficulty window, clamps, and rounding order: checks pass")
+
+
+def transition(window, spacing, old_spacing, blocks):
+    """Expected spacings after a change at constant hashrate, unrounded.
+
+    Every block takes its expected time, inversely proportional to its target;
+    targets are in units of the steady-state target before the change.
+    """
+    nominal = window * spacing
+    targets = [1.0] * (window + 11)
+    times = [float(old_spacing * i) for i in range(window + 11)]
+    start, spacings, clamped = len(targets), [], 0
+    for h in range(start, start + blocks):
+        # the median of the eleven preceding timestamps is the sixth back
+        actual = times[h - 6] - times[h - window - 6]
+        damped = nominal + (actual - nominal) / 4
+        clamped += damped > 1.32 * nominal
+        bounded = min(max(damped, 0.84 * nominal), 1.32 * nominal)
+        targets.append(sum(targets[h - window:h]) / window * bounded / nominal)
+        spacings.append(old_spacing / targets[-1])
+        times.append(times[-1] + spacings[-1])
+    return spacings, clamped, [(x - times[start - 1]) / 3600 for x in times[start:]]
+
+
+spacings, clamped, hours = transition(102, 25, 75, 4000)
+assert abs(spacings[0] - 75 / 1.32) < 1e-9 and round(spacings[0], 1) == 56.8
+assert clamped == 78
+below_30 = next(i for i, x in enumerate(spacings) if x <= 30)
+within_5 = next(i for i, x in enumerate(spacings) if x <= 26.25)
+assert (below_30, within_5) == (224, 449) and 4 < hours[within_5] < 4.25
+assert max(spacings[within_5:]) <= 26.25 and min(spacings) > 23.75
+assert abs(spacings[-1] - 25) < 1e-6
+for text in (r"75/1.32\approx56.8", "first $78$ blocks", "about $225$ blocks",
+             "after about $450$"):
+    assert text in consensus, text
+print("Absorption of a change of spacing: deterministic run passes")
 
 
 def within_budget(orchard, ironwood, sapling, sprout=0):
@@ -115,6 +153,31 @@ assert "$0.52083333$" in consensus
 assert 3 * 52083333 == 156250000 - 1  # Integer rounding is not exact issuance.
 print("NU7 activation-aware halving schedule and subsidies: checks pass")
 
+
+def convert(height, activation, ratio):
+    """Height after a change of spacing that preserves nominal elapsed time."""
+    return activation + ratio * (height - activation)
+
+
+# Halvings move with each change of spacing that takes effect before them.
+mainnet_a, blossom_a = 3543405, 653600
+original = [10000 + 840000 * k for k in range(5)]
+after_blossom = [convert(h, blossom_a, 2) for h in original]
+assert after_blossom[1:4] == [1046400, 2726400, 4406400]
+third_halving = convert(after_blossom[3], mainnet_a, 3)
+assert original[3] == 2530000 and third_halving == 6132390
+assert third_halving == 13219200 - 2 * mainnet_a
+assert halving(third_halving - 1, mainnet_a, blossom_a) == 2
+assert halving(third_halving, mainnet_a, blossom_a) == 3
+assert halving(mainnet_a, mainnet_a, blossom_a) == 2
+assert halving(convert(after_blossom[4], mainnet_a, 3), mainnet_a,
+               blossom_a) == 4
+assert convert(F(35000), 0, 3) == 105000 and 1680000 // 48 == 35000
+for value in (643600, 653600, 3543405, 2530000, 4406400, 13219200, 6132390,
+              35000, 105000):
+    assert str(value) in consensus, value
+print("Conversion of halving heights across two changes of spacing: pass")
+
 # ZIP 214 Revision 3 and ZIP 259: Testnet activation, rescaled third halving,
 # funding-stream values and the miner's remainder.
 testnet_a = 4465026
@@ -124,7 +187,7 @@ assert halving(4497947, testnet_a, 584000) == 2
 assert halving(4497948, testnet_a, 584000) == 3
 streams = (52083333 * 8 // 100, 52083333 * 12 // 100)
 assert streams == (4166666, 6249999) and 52083333 - sum(streams) == 41666668
-for value in (4465026, 4497948, 4166666, 6249999, 41666668):
+for value in (4166666, 6249999, 41666668):
     assert str(value) in consensus, value
 print("NU7 Testnet activation, funding-stream end and miner subsidy: pass")
 
@@ -185,14 +248,23 @@ d, third, remainder, largest = reissuance(testnet_a, 584000)
 assert largest == 189393927272727
 assert remainder == 262499975638334 - (testnet_a - 2796000)
 assert d == third + 2807274 == 16235274 - 2 * testnet_a == 7305222
-for activation in (2726403, 3543000, 4406397):
+for activation in (2726403, mainnet_a, 4406397):
     d, *_ = reissuance(activation, 653600)
     assert d == 16026474 - 2 * activation, activation
+d, third, remainder, largest = reissuance(mainnet_a, blossom_a)
+assert (d, third) == (8939664, third_halving)
+assert remainder == 262499975638334 - (mainnet_a - 2726400) == 262499974821329
+assert abs(F(2807274 * 25, 86400) / F("365.25") - F("2.2")) < F("0.05")
+# Unrounded crossing of the reference payout: x = 2 L - 1 / f.
+crossing = 2 * 5040000 - F(denominator, numerator)
+assert abs(crossing - F("2807272.7")) < F("0.05")
+assert abs(2 - 1 / Decimal(2).ln() - Decimal("0.557")) < Decimal("0.0005")
+assert r"2807272.7" in consensus and r"0.557\,L" in consensus
 assert ceildiv(1375 * 36858445520, 10**10) == 5069
 assert ceildiv(1375 * 55768414957, 10**10) == 7669
 assert (6 * 2 // 10, 6 * 1 // 10) == (1, 0)  # ZIP 235 rounds the block total once
-for value in (189393927272727, 262499975638334, 2807274, 7305222,
-              16026474, 36858445520, 55768414957, 5069, 7669):
+for value in (189393927272727, 262499975638334, 262499974821329, 2807274,
+              16026474, 8939664, 36858445520, 5069):
     assert str(value) in consensus, value
 print("NU7 reissuance height, seed payouts and fee-removal rounding: pass")
 

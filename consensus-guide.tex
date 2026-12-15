@@ -250,21 +250,20 @@ This volume of \emph{The Zcash Arboretum} constructs Nakamoto consensus and
 quantifies its security. It assumes the probability foundations of the
 \emph{Math Guide} and the hash and commitment foundations of the
 \emph{Crypto Guide}. It states the block tree and the most-work rule as the
-protocol specification defines them and as the deployed \textsf{zebra}
-implements them;
-constructs the race-specific probability that the analysis needs (memoryless
-clocks, the biased random walk, the negative binomial law); develops the exact
-first-seen-model double-spending analysis of Rosenfeld's \emph{Analysis of
-hashrate-based double-spending} (the catch-up theorem, the confirmation
-formula, and the economics of the attack), with every derived number
-recomputed by script and the results instantiated for Zcash's proposed
-25-second blocks; describes the draft NU7 transition to 25-second blocks, fee
-removal, and halving-preserving reissuance; and describes the protocol and
-implementation safeguards (difficulty adjustment, reorg windows, coinbase
-maturity, wallet confirmation policy) and their relation to the model's
-assumptions. Where the
-specification, the paper, and the deployed nodes disagree, the divergence is
-stated.
+protocol specification defines them; constructs the race-specific probability
+that the analysis needs (memoryless clocks, the biased random walk, the
+negative binomial law); develops the exact first-seen-model double-spending
+analysis of Rosenfeld's \emph{Analysis of hashrate-based double-spending} (the
+catch-up theorem, the confirmation formula, and the economics of the attack),
+with every derived number recomputed by script; converts confirmation counts
+into waiting times at a given target spacing; derives how the rules that depend
+on the spacing follow a change of it (difficulty adjustment, the budget of
+shielded work, halvings, funding streams, and the reissuance of value removed
+from circulation); and describes the protocol and implementation safeguards
+(difficulty adjustment, reorg windows, coinbase maturity, wallet confirmation
+policy) and their relation to the model's assumptions. The worked values are
+those that the NU7 network upgrade sets. Where the rules of Zcash depart from
+the assumptions of the paper, the departure is stated.
 \end{abstract}
 \clearpage
 \tableofcontents
@@ -277,10 +276,10 @@ work, the most-work rule, and the probabilistic finality they provide), the
 mechanism that selects the ledger the protocol layers above it assume. The
 analysis follows Meni Rosenfeld's \emph{Analysis of hashrate-based
 double-spending}
-(11~December 2012; latest version 12~February 2014; arXiv:1402.2009), an exact
+(11~December 2012, revised 12~February 2014; arXiv:1402.2009), an exact
 counterpart to the approximate analysis in Satoshi Nakamoto's whitepaper; we
 reprove its results in full, recompute its tables by script, and instantiate
-its conclusions for the proposed NU7 parameters.
+its conclusions at a target spacing of $25$ seconds.
 
 The term ``double-spending'' names two distinct attacks, of which this volume
 treats one. Two spends of the same shielded note reveal the same nullifier,
@@ -317,19 +316,15 @@ before the model is instantiated for Zcash. The
 \href{https://zips.z.cash/protocol/protocol.pdf}{protocol specification}
 and the relevant ZIPs define the protocol.
 
-This volume targets the \emph{draft NU7 rules} as of 6~October 2026:
-\href{https://zips.z.cash/zip-0259}{ZIP-259} selects
-\href{https://zips.z.cash/zip-0218}{ZIP-218},
-\href{https://zips.z.cash/zip-0235}{ZIP-235},
-\href{https://zips.z.cash/zip-0237}{ZIP-237},
-\href{https://zips.z.cash/zip-2003}{ZIP-2003},
-Revision~2 of \href{https://zips.z.cash/zip-0207}{ZIP-207},
-Revision~3 of \href{https://zips.z.cash/zip-0214}{ZIP-214}, and
-\href{https://zips.z.cash/zip-2008}{ZIP-2008}. The activation height is
-assigned on Testnet, the test network, but not on Mainnet, the production
-network, so the Mainnet heights derived from it are unassigned. These gaps
-are stated where they affect a calculation; no unassigned constant is
-treated as a deployed rule.
+Some of the values in those rules change with a \emph{network upgrade}, a change
+of the consensus rules that takes effect from a fixed block height, its
+\emph{activation height} (\href{https://zips.z.cash/zip-0200}{ZIP-200}). This
+volume treats each such value (the spacing of blocks, the averaging window, the
+budget of shielded work, the length of a halving interval, the share of fees
+removed from circulation) as a parameter, derives the rule in that parameter,
+and then evaluates it at the value set by the upgrade named NU7
+(\href{https://zips.z.cash/zip-0259}{ZIP-259}). An upgrade that sets another
+value changes the evaluation, not the derivation.
 
 \begin{remark}[Defects of the arXiv text]\label{rem:cons-paper}
 The arXiv v1 PDF of the paper contains exactly two citations, both rendered
@@ -363,34 +358,40 @@ represents, rather than counting blocks as a ``longest'' rule would.
 
 \begin{definition}[Work of a block]\label{def:cons-work}
 Let $\mathsf{ToTarget}$ be the conversion from the header's
-\texttt{nBits} field to its 256-bit target threshold (specification
-\href{https://zips.z.cash/protocol/protocol.pdf\#nbits}{\S7.7.4}). The \emph{work} of a block is
+\texttt{nBits} field to its 256-bit target threshold (protocol
+specification,
+\href{https://zips.z.cash/protocol/protocol.pdf\#nbits}{\S``nBits
+conversion''}). The \emph{work} of a block is
 \[
   \mathsf{work} \;=\;
   \left\lfloor \frac{2^{256}}{\mathsf{ToTarget}(\texttt{nBits}) + 1}
   \right\rfloor
 \]
-(specification \href{https://zips.z.cash/protocol/protocol.pdf\#workdef}{\S7.7.5}, ``Definition of Work''). A lower target admits
+(protocol specification,
+\href{https://zips.z.cash/protocol/protocol.pdf\#workdef}{\S``Definition of
+Work''}). A lower target admits
 fewer valid headers, so a block meeting it certifies proportionally more
 expected hashing; work is the additive measure of that expected hashing.
 \end{definition}
 
-The deployed Zebra validator computes this quantity without leaving 256-bit
-arithmetic, as one plus the integer quotient of the bitwise complement of the
-target by one more than the target; the retired \textsf{zcashd} computed the
-identical expression. This computation agrees with
-Definition~\ref{def:cons-work} exactly: writing $t$ for the target and $A =
-2^{256}$, the complement is $\lnot t = A - 1 - t$, and
+The numerator $2^{256}$ does not fit in 256 bits, but the work can be computed
+without leaving 256-bit arithmetic, as one plus the integer quotient of the
+bitwise complement of the target by one more than the target. This computation
+agrees with Definition~\ref{def:cons-work} exactly: writing $t$ for the target
+and $W = 2^{256}$, the complement is $\lnot t = W - 1 - t$, and
 \begin{gather*}
-\left\lfloor \frac{A-1-t}{t+1} \right\rfloor + 1
-= \left\lfloor \frac{A - (t+1)}{t+1} \right\rfloor + 1
-= \left\lfloor \frac{A}{t+1} \right\rfloor,
+\left\lfloor \frac{W-1-t}{t+1} \right\rfloor + 1
+= \left\lfloor \frac{W - (t+1)}{t+1} \right\rfloor + 1
+= \left\lfloor \frac{W}{t+1} \right\rfloor,
 \end{gather*}
 an identity also checked by script over random targets.
 
 \begin{definition}[Best valid block chain]\label{def:cons-best}
-Specification \href{https://zips.z.cash/protocol/protocol.pdf\#blockchain}{\S3.3} (``The Block Chain''): a node ``sums the work, as
-defined in \href{https://zips.z.cash/protocol/protocol.pdf\#workdef}{\S7.7.5}, of all blocks in each valid block chain, and
+Protocol specification,
+\href{https://zips.z.cash/protocol/protocol.pdf\#blockchain}{\S``The Block
+Chain''}: a node ``sums the work, as defined in
+[\href{https://zips.z.cash/protocol/protocol.pdf\#workdef}{\S``Definition of
+Work''}], of all blocks in each valid block chain, and
 considers the valid block chain with greatest total work to be best. To
 break ties between leaf blocks, a node will prefer the block that it
 received first.''
@@ -487,7 +488,7 @@ The paper (\S3) describes the double-spend attack as follows. The attacker:
 \item in the paper's first-seen tie model, extends the private branch until it
   carries more work than the public one, then broadcasts it. Every node that
   receives it switches to it, the payment to the merchant leaves the best
-  chain, and the attacker holds both the goods and the coins.
+  chain, and the attacker holds both the goods and the payment.
 \end{enumerate}
 
 Step~4 violates no validity rule: the released branch is a valid chain,
@@ -852,8 +853,7 @@ By Proposition~\ref{prop:cons-negbin}, the number $m$ of attacker
 blocks found while the honest network finds its $n$ is negative
 binomial. Averaging the catch-up probability of
 Theorem~\ref{thm:cons-catchup} over $m$ gives the success probability
-under the first-seen tie rule of the specification and of Rosenfeld,
-which Zebra also applies from version~6.4.0
+under the first-seen tie rule of the specification and of Rosenfeld
 (Section~\ref{sec:cons-selection}). The model does not give an exact
 rollback probability for the deployed network.
 
@@ -1118,8 +1118,7 @@ Figure~\ref{fig:cons-rq}. This section tabulates the confirmation counts
 required for three risk targets, proves that no finite count has zero risk
 (Proposition~\ref{prop:cons-nozero}) and that the required count diverges
 as $q$ approaches $\tfrac12$ (Proposition~\ref{prop:cons-divergence}), and
-converts confirmation counts into wall-clock time at the Zcash block
-spacing.
+converts confirmation counts into wall-clock time at a given target spacing.
 
 \begin{table}[ht]
 \centering
@@ -1205,14 +1204,18 @@ acceptable risk, and the table gives the corresponding $n$. The pair
 $(q, \varepsilon)$ is chosen by policy; the model does not determine it.
 \end{remark}
 
-\subsection{Confirmation times at 25-second spacing}\label{sec:cons-zcashtime}
+\subsection{Confirmation times at a given target spacing}\label{sec:cons-zcashtime}
 
 By Corollary~\ref{cor:cons-timefree}, the success probability depends on
 the confirmation count, not on elapsed time. The wall-clock duration of a
-count is set by the target spacing: $25$ seconds in
-\href{https://zips.z.cash/zip-0218}{ZIP-218}. While the attacker mines in
-private, only the honest share of the hashrate extends the public chain,
-and the merchant's wait lengthens accordingly.
+count is set by the \emph{target spacing}, the mean time between blocks that
+difficulty adjustment aims for (Section~\ref{sec:cons-difficulty}), which is the
+$T_0$ of the model. The durations below take $T_0=25$ seconds, the value that
+NU7 sets (protocol specification,
+\href{https://zips.z.cash/protocol/protocol.pdf\#constants}{\S``Constants''});
+at another spacing, every duration scales with $T_0$ and no count changes. While
+the attacker mines in private, only the honest share of the hashrate extends the
+public chain, and the merchant's wait lengthens accordingly.
 
 \begin{proposition}[Expected wait for $n$ confirmations]%
 \label{prop:cons-wait}
@@ -1346,7 +1349,7 @@ $\alpha v$ to him, $0 < \alpha \leq 1$; he abandons the attack after
 mining $o$ blocks without success; and each of his blocks would earn
 the block income $B$ if it were included in the accepted chain. If the
 attack succeeds, his blocks are all accepted, and he keeps the goods, the
-coins and the rewards. If it fails, he has paid $kv$, keeps goods worth
+payments and the rewards. If it fails, he has paid $kv$, keeps goods worth
 $k \alpha v$, and his $o$ blocks, excluded from the accepted chain
 (\emph{orphaned}), forfeit $oB$. An exact profit calculation for this
 stopping rule would take $r$ to be the success probability of that rule;
@@ -1394,18 +1397,18 @@ A \emph{funding
 stream} is a required allocation of a share of that subsidy to a designated
 recipient. The \emph{coinbase} is the block's first transaction, which
 distributes the available subsidy and fees according to the applicable
-rules. The \emph{reserve} is the accounting balance of funds removed from
-circulation and awaiting reissuance.
+rules. The \emph{reserve} is the accounting balance of value that was removed
+from circulation, or never claimed, and awaits reissuance.
 
 The income $B$ forfeited by an orphaned block is the amount its miner would
 have retained: miner subsidy plus retained transaction fees, not the
-subsidy allocated to other recipients. Under NU7, from activation until
-the scheduled subsidy next halves, the miner subsidy is $41{,}666{,}668$
-zatoshi per block (Section~\ref{sec:cons-nu7-subsidy}), and the miner keeps
-the fees not removed from circulation, $40\%$ rounded in the miner's
-favour; once reissuance begins, the subsidy also depends on the prior
-reserve balance (Section~\ref{sec:cons-nu7-nsm}). A universal ZEC figure
-would therefore hide assumptions about fee income and chain state.
+subsidy allocated to other recipients. The miner subsidy depends on the height,
+through the halving count, the spacing and the funding streams
+(Section~\ref{sec:cons-nu7-subsidy}); the fees retained are what remains after
+the removal of a share from circulation, and once reissuance begins, the subsidy
+also depends on the prior reserve balance (Section~\ref{sec:cons-nu7-nsm}). A
+universal ZEC figure would therefore hide assumptions about fee income and chain
+state.
 
 Instead, Table~\ref{tab:cons-vmax} measures transaction value in units of
 the chosen block income $B$. With the paper's $o=20$, $k=5$, and
@@ -1480,57 +1483,56 @@ numerical precision.
 
 \FloatBarrier
 
-\section{NU7: 25-second blocks and bounded shielded work}
+\section{Target spacing and the rules that depend on it}
 \label{sec:cons-deployed}\label{sec:cons-nu7}
-\sectionmark{NU7: 25-second blocks}
+\sectionmark{Target spacing}
 
-This section describes the \href{https://zips.z.cash/zip-0259}{ZIP-259}
-draft, a proposal rather than a deployed upgrade, which combines four
-changes: shorter blocks with limits on shielded work
-(\href{https://zips.z.cash/zip-0218}{ZIP-218}), removal of $60\%$ of
-transaction fees from circulation
-(\href{https://zips.z.cash/zip-0235}{ZIP-235}), reissuance that preserves the
-halving schedule --- periodic divisions of scheduled subsidy by two
-(\href{https://zips.z.cash/zip-0237}{ZIP-237}) ---
-and rejection of version~4 transactions
-(\href{https://zips.z.cash/zip-2003}{ZIP-2003}). Three amendments adjust the
-existing funding streams: Revision~3 of ZIP-214 rescales their end heights
-to the new spacing (Section~\ref{sec:cons-nu7-subsidy}), Revision~2 of
-ZIP-207 rescales the periods for which each recipient address is used, and
-ZIP-2008 changes one stream's recipient address. The activation height,
-denoted $A$, must be a multiple of three (Revision~3 of ZIP-214). At the
-source boundary of Section~\ref{sec:cons-sources}, ZIP-259 sets
-$A=4{,}465{,}026$ on Testnet and leaves the Mainnet value unassigned.
+The target spacing $T_0$ is the only time constant of the model, and by
+Corollary~\ref{cor:cons-timefree} none of the model's probabilities depends on
+it. Many rules of the protocol do. A network upgrade may divide the spacing by
+a ratio $\rho$: Blossom lowered it from $150$ to $75$ seconds ($\rho=2$), and
+NU7 from $75$ to $25$ seconds ($\rho=3$) (protocol specification,
+\href{https://zips.z.cash/protocol/protocol.pdf\#constants}{\S``Constants''}).
+Such a change bears on three kinds of quantity:
+\begin{itemize}[itemsep=1pt]
+\item a number of blocks that stands for a duration, such as an averaging window
+  or a halving interval, is multiplied by $\rho$, up to rounding, to keep the
+  duration;
+\item an amount per block that stands for a rate, such as a subsidy or a budget
+  of work, is divided by $\rho$, up to rounding, to keep the rate;
+\item a number of blocks that is meant as a count, such as a number of
+  confirmations, stays, and the time that it takes is divided by $\rho$.
+\end{itemize}
+This section takes the rules of Zcash in turn and states to which kind each
+belongs. Chain selection depends on no spacing at all
+(Section~\ref{sec:cons-selection}); difficulty adjustment absorbs the change
+(Section~\ref{sec:cons-difficulty}); and the conversion of heights that keeps
+issuance on its schedule is derived in Section~\ref{sec:cons-nu7-subsidy}.
 
-NU7 introduces no new transaction format: versions~5 and~6 remain available.
-Their signatures nevertheless commit to a \emph{consensus branch identifier},
-a value identifying the network upgrade's rules. An unchanged encoding
-therefore does not make a pre-NU7 signature valid under NU7.
-Disabling version~4 also disables spending funds in Sprout, an older
-shielded pool, because the newer formats cannot represent its transfers;
-it does not transfer their value to a reserve or remove it from the supply.
+An upgrade separates the transactions of its two sides even where it changes no
+transaction format. The signatures of a transaction commit to a \emph{consensus
+branch identifier}, a value that names the upgrade whose rules apply (ZIP-200),
+so a signature that commits to the rules before an activation height is not
+valid from that height onward.
 
 \subsection{Chain selection and the tie-break}\label{sec:cons-selection}
 
-The most-work rule of Definition~\ref{def:cons-best}, which compares the
-sum of the blocks' work rather than their count, is unchanged. Changing target
-spacing changes neither the work definition nor this ordering.
+The most-work rule of Definition~\ref{def:cons-best} compares the sums of the
+blocks' work, not their number, so a change of target spacing changes neither
+the definition of work nor the order that it puts on chains.
 
-\begin{remark}[The implementation tie-break]\label{rem:cons-tiebreak}
-The specification and Rosenfeld's model prefer, at equal cumulative work,
-the leaf received first. Zebra applies the same rule from version~6.4.0,
-released on 23~September 2026: of two chains with equal work it keeps the
-one whose leaf it received first, and compares leaf hashes only between
-leaves whose receipt times it cannot order. A tying branch that reaches a
-node after the public leaf therefore does not displace it there, as the
-strict-overtake boundary $z=-1$ assumes. Earlier versions broke every
-equal-work tie by the larger leaf hash. Under that rule an attacker could
-release a tying private branch whose leaf hash won; the boundary $z=-1$ does
-not count that success, so for those versions $r(q,n)$ is a lower bound
-when only the tie-break is replaced, the other assumptions held fixed. Under
-either rule the tie-break concerns local chain choice, not the validity of a
-block, and $r(q,n)$ remains exact only for the stated model: changing
-difficulty and rollback limits also change the deployed success event
+\begin{remark}[What the tie-break decides]\label{rem:cons-tiebreak}
+The specification and Rosenfeld's model prefer, at equal cumulative work, the
+leaf received first. A tying branch that reaches a node after the public leaf
+therefore does not displace it there, which is why the attack succeeds only at
+the strict-overtake boundary $z=-1$. The rule matters because the alternatives
+favour the attacker. If ties were broken by a property of the leaf itself, such
+as the larger block hash, an attacker could release a tying private branch whose
+leaf won the comparison; the boundary $z=-1$ does not count that success, so
+$r(q,n)$ would be a lower bound, the other assumptions held fixed. Under either
+rule the tie-break concerns local chain choice, not the validity of a block, and
+$r(q,n)$ remains exact only for the stated model: changing difficulty and
+rollback limits also change the deployed success event
 (Remarks \ref{rem:cons-difffidelity} and~\ref{rem:cons-railsregister}).
 \end{remark}
 
@@ -1538,17 +1540,14 @@ difficulty and rollback limits also change the deployed success event
 \label{sec:cons-nu7-time}
 
 Assumption~\ref{ass:cons-difficulty} fixes difficulty; Zcash retargets
-after every block. In \href{https://zips.z.cash/zip-0218}{ZIP-218}, the NU7
-target spacing is $25$ seconds and the target-averaging window is $102$
-blocks. The timestamps determining the adjustment still come from the
-branch being evaluated, including on an attacker's private branch.
+after every block. The timestamps and targets that determine the adjustment
+come from the branch being evaluated, including on an attacker's private branch.
 
-Write $N=102$ for the target-averaging window and $T=N\cdot25=2{,}550$
-seconds for its nominal timespan.
-
-The specification's
-\href{https://zips.z.cash/protocol/protocol.pdf\#diffadjustment}{\S7.7.3}
-defines the rest of the calculation. For a block height $h$, let
+Let $T_0$ be the target spacing at the height considered, $N$ the length in
+blocks of the \emph{averaging window}, and $T=N\,T_0$ the nominal timespan of
+that window. The protocol specification's
+\href{https://zips.z.cash/protocol/protocol.pdf\#diffadjustment}{\S``Difficulty
+adjustment''} defines the calculation. For a block height $h\geq N+11$, let
 $m(h)$ be the median timestamp of the eleven preceding blocks: their
 sixth-smallest timestamp. Let $\overline{t}(h)$ be the mean target of
 the $N$ blocks preceding $h$: the sum of their targets divided by $N$.
@@ -1562,34 +1561,81 @@ The bounded timespan $c(h)$ is $d(h)$ clamped between
 $\lfloor0.84T\rfloor$ and $\lfloor1.32T\rfloor$: values below the
 lower endpoint are replaced by that endpoint, and similarly above the
 upper endpoint. The maximum target $\mathsf{PoWLimit}$ is $2^{243}-1$ on
-Mainnet and $2^{251}-1$ on Testnet
-(\href{https://zips.z.cash/protocol/protocol.pdf\#constants}{\S5.3}).
+\emph{Mainnet}, the production network, and $2^{251}-1$ on \emph{Testnet}, the
+test network (protocol specification,
+\href{https://zips.z.cash/protocol/protocol.pdf\#constants}{\S``Constants''}).
 The target calculation is
 \[
   t(h)=\min\!\left(\mathsf{PoWLimit},\;
        \left\lfloor\frac{\overline{t}(h)}{T}\right\rfloor c(h)\right),
 \]
 followed by the compact encoding defined in the specification's
-\href{https://zips.z.cash/protocol/protocol.pdf\#nbits}{\S7.7.4}.
-The order of the floor and multiplication matters. At NU7 the clamp
-endpoints are $2{,}142$ and $3{,}366$ seconds; the eleven-timestamp median,
-fourfold damping, and target cap are unchanged.
+\href{https://zips.z.cash/protocol/protocol.pdf\#nbits}{\S``nBits conversion''}.
+The order of the floor and multiplication matters.
 
-Activation does not reset the accumulated work or multiply the target by
-three in a single operation. The averaging window of the first NU7 blocks
-still covers pre-NU7 history and adjust through the same bounded rule. Likewise,
-the timestamp rules do not shrink with the target spacing: a timestamp must
+NU7 sets $T_0=25$ seconds and $N=102$, so $T=N\cdot25=2{,}550$ seconds and the
+clamp endpoints are $2{,}142$ and $3{,}366$ seconds. The window is a number of
+blocks that stands for a duration. At the original spacing of $150$ seconds a
+window of $17$ blocks spanned the same $17\cdot150=2{,}550$ seconds; Blossom
+kept the $17$ blocks and so halved the duration, and NU7 restored it. The
+eleven-block median, the damping factor $4$ and the two clamp ratios do not
+depend on the spacing.
+
+Neither upgrade reset the accumulated work or multiplied the target by $\rho$ in
+a single operation. Each changed $T$, and the rule above closes the gap between
+the spacing that it observes and the spacing that it aims for.
+
+% research/check_nu7.py, deterministic run of the rule across the activation:
+%   first spacing 56.818 s; 78 blocks clamped; spacing <= 30 s after 224 blocks
+%   (2.44 h), <= 26.25 s after 449 blocks (4.17 h)
+\begin{proposition}[Absorption of a change of spacing]\label{prop:cons-absorb}
+Let the blocks on which $t(h)$ depends all have the target $t$ and timestamps
+exactly $\tau$ apart. With integer rounding and $\mathsf{PoWLimit}$ neglected,
+\[
+  t(h) = t\cdot g\!\left(\frac{\tau}{T_0}\right),
+  \qquad
+  g(x) = \min\!\left(\max\!\left(1+\frac{x-1}{4},\;0.84\right),\;1.32\right).
+\]
+The target stays the same if and only if $\tau=T_0$; it rises, so that blocks
+become easier to find, if $\tau>T_0$, and falls if $\tau<T_0$.
+\end{proposition}
+
+\begin{proof}
+The medians $m(h)$ and $m(h-N)$ are the timestamps of two blocks $N$ heights
+apart, so $a(h)=N\tau=T\tau/T_0$. Then $d(h)=T\,(1+(\tau/T_0-1)/4)$, and
+clamping gives $c(h)=T\,g(\tau/T_0)$. The mean target is $t$, so
+$t(h)=(t/T)\,c(h)=t\,g(\tau/T_0)$. The function $g$ is nondecreasing and equals
+$1$ only at $x=1$.
+\end{proof}
+
+At a fixed hashrate the expected time to find a block is inversely proportional
+to its target, up to the $+1$ of Definition~\ref{def:cons-work}. A chain that
+kept the spacing $\rho T_0$, with $\rho\geq1$, up to an activation height
+therefore raises the target of the activation block by the factor
+$g(\rho)=\min(1+(\rho-1)/4,\,1.32)$, whatever the length of the window. For NU7
+the damped factor $1.5$ exceeds the clamp, so the expected time to find that
+block falls from $75$ to $75/1.32\approx56.8$ seconds. The raised targets then
+enter the average, and the adjustment compounds until the spacing is $T_0$. In a
+deterministic run of the rule at constant hashrate, in which every block takes
+its expected time, the clamp binds for the first $78$ blocks; the spacing
+reaches $30$ seconds after about $225$ blocks and is within $5\%$ of $25$
+seconds after about $450$, a little over four hours. The length of the window
+sets this time: a longer window follows a change of spacing, or of hashrate,
+more slowly, and is moved less by the timestamps of a few blocks.
+
+The timestamp rules do not shrink with the target spacing: a timestamp must
 exceed the median of the preceding eleven and be at most $90$ minutes
-above it (\href{https://zips.z.cash/protocol/protocol.pdf\#blockheader}{\S7.6}).
-A further check, not a consensus rule, rejects received blocks more than two
-hours ahead of the validator's clock. Testnet's exceptional
-minimum-difficulty rule sets a block's target to $\mathsf{PoWLimit}$ when its
-timestamp exceeds its predecessor's by strictly more than a threshold. At
-the Testnet NU7 activation height the threshold changes from six to
-eighteen target spacings, so it remains $18\cdot25=6\cdot75=450$ seconds: a
-gap of $450$ seconds does not qualify, one of $451$ seconds does (ZIP-218,
-\S``Minimum difficulty blocks on Testnet''). This exception does not apply
-to Mainnet.
+above it (protocol specification,
+\href{https://zips.z.cash/protocol/protocol.pdf\#blockheader}{\S``Block Header
+Encoding and Consensus''}). A further check, not a consensus rule, rejects
+received blocks more than two hours ahead of the validator's clock. Testnet has
+an exceptional minimum-difficulty rule, which sets a block's target to
+$\mathsf{PoWLimit}$ when its timestamp exceeds its predecessor's by strictly
+more than a threshold. The threshold is a multiple of the target spacing.
+Blossom set it at six spacings and NU7 at eighteen, so that the change of
+spacing left it at $18\cdot25=6\cdot75=450$ seconds: there, a gap of $450$
+seconds does not qualify and one of $451$ seconds does. This exception does not
+apply to Mainnet.
 
 \begin{remark}[What per-block retargeting changes]
 \label{rem:cons-difffidelity}
@@ -1605,13 +1651,17 @@ difficulty schedules diverge.
 
 \subsection{Equihash and the memoryless model}\label{sec:cons-equihash}
 
-Zcash's proof of work is Equihash with parameters $n = 200$, $k = 9$
-(specification \href{https://zips.z.cash/protocol/protocol.pdf\#pow}{\S7.7}, \href{https://zips.z.cash/protocol/protocol.pdf\#equihash}{\S7.7.1}; the algorithm is Biryukov and
+Zcash's proof of work is Equihash with parameters $n = 200$, $k = 9$ (protocol
+specification,
+\href{https://zips.z.cash/protocol/protocol.pdf\#equihash}{\S``Equihash''}; the
+algorithm is Biryukov and
 Khovratovich's, ePrint~2015/946), but the difficulty test a block must also pass
 is a separate later step: ``[t]he difficulty filter is unchanged from
 Bitcoin, and is calculated using SHA-256d on the whole block header
 (including \texttt{solutionSize} and \texttt{solution})'', required to
-be at most $\mathsf{ToTarget}(\texttt{nBits})$ (\href{https://zips.z.cash/protocol/protocol.pdf\#difficulty}{\S7.7.2}). Each
+be at most $\mathsf{ToTarget}(\texttt{nBits})$
+(\href{https://zips.z.cash/protocol/protocol.pdf\#difficulty}{\S``Difficulty
+filter''}). Each
 candidate Equihash solution therefore yields a new header whose SHA-256d
 hash is tested against the target.
 Treating distinct headers as independent trials is the usual random-function
@@ -1626,8 +1676,8 @@ Progress within a run is discarded when a competing block arrives. Under
 independent identically distributed runs, the number of runs until an accepted
 header is geometric; replacing those discrete completion times by an
 exponential clock is a further approximation, coarse within one run and good
-only when a run is short relative to the target spacing: $25$ seconds in
-the NU7 draft. Run duration is
+only when a run is short relative to the target spacing $T_0$, so that a shorter
+spacing weakens it. Run duration is
 implementation- and hardware-dependent and is not quantified here. A
 proof of work whose solve time is comparable to the spacing would make block
 discovery visibly non-exponential and move the attribution sequence away from
@@ -1635,14 +1685,19 @@ that of Proposition~\ref{prop:cons-attrib}.
 
 \subsection{Rollback limits, coinbase maturity, and finality}\label{sec:cons-rails}
 
-Consensus does not impose a maximum reorganisation depth. ZIP-218
-recommends a node-local $600$-block rollback window: at the target spacing
-this is $600\cdot25=15{,}000$ seconds, or $250$ minutes. Such a limit bounds
+Consensus does not impose a maximum reorganisation depth; the protocol
+specification permits a validator to limit the number of blocks that it rolls
+back
+(\href{https://zips.z.cash/protocol/protocol.pdf\#blockchain}{\S``The Block
+Chain''}). Such a limit is node policy, and it stands for a duration: the time
+within which a split of the network must be noticed and repaired.
+\href{https://zips.z.cash/zip-0218}{ZIP-218} recommends a window of at least
+$600$ blocks at the spacing of NU7, which is $600\cdot25=15{,}000$ seconds, or
+$250$ minutes. The limit bounds
 the history that a node automatically reverses; it is not a proof that
 older blocks cannot be replaced by a higher-work valid chain. Following
 a branch outside that retained history requires different local state or
-operator intervention. Actual node implementations may choose a different
-window.
+operator intervention. Node implementations may choose different windows.
 
 \begin{remark}[Effect of a rollback limit]\label{rem:cons-railsregister}
 A finite rollback policy truncates some paths to eventual overtake,
@@ -1650,18 +1705,24 @@ so the unlimited-rollback probability $r(q,n)$ is not the exact failure
 probability of a node enforcing that policy. A limit is also not global
 agreement: different nodes may stop on different sides of a long split.
 The specification's
-\href{https://zips.z.cash/protocol/protocol.pdf\#blockchain}{\S3.3}
+\href{https://zips.z.cash/protocol/protocol.pdf\#blockchain}{\S``The Block
+Chain''}
 adds a separate requirement for validators that risk Mainnet funds or
 display transaction information: their chain must include the activation
-block of the most recent settled network upgrade. That socially anchored
+block of the most recent settled network upgrade, one on whose activation
+block there is social consensus. That socially anchored
 checkpoint is distinct from probabilistic finality.
 \end{remark}
 
 A \emph{transparent output} records its value and destination in cleartext.
 The consensus maturity rule prevents spending such an output of a coinbase
-until the spending block is at least $100$ heights later
-(\href{https://zips.z.cash/protocol/protocol.pdf\#txnconsensus}{\S7.1.2}).
-ZIP-218 keeps that count, a nominal $100\cdot25=2{,}500$ seconds. Coinbase
+until the spending block is at least $100$ heights later (protocol
+specification,
+\href{https://zips.z.cash/protocol/protocol.pdf\#txnconsensus}{\S``Transaction
+Consensus Rules''}).
+Maturity is a count in the sense of Corollary~\ref{cor:cons-timefree}: changes
+of spacing leave it alone, and at $25$ seconds it is a nominal
+$100\cdot25=2{,}500$ seconds. Coinbase
 outputs placed directly in a shielded pool do not have this transparent
 maturity restriction. A $600$-block rollback window can therefore reverse
 an already mature coinbase: maturity permits spending, not finality.
@@ -1681,34 +1742,33 @@ Proposition~\ref{prop:cons-divergence}).
 
 A wallet can distinguish \emph{trusted} outputs that its own transaction
 handling can recreate after a rollback from an \emph{untrusted} external
-payment that may require the sender to pay again. The draft
+payment that may require the sender to pay again.
 \href{https://zips.z.cash/zip-0315}{ZIP-315} recommends three confirmations
 for the former and ten for the latter, and exempts the shielding of
-transparent funds from its three-confirmation minimum. The examined wallet
-backend follows both, allowing zero-confirmation shielding by default. These
+transparent funds from its three-confirmation minimum. These
 choices are not consensus rules.
 
 Table~\ref{tab:cons-r} quantifies their modelled trade-off: three
 confirmations assign a $10\%$ attacker risk $1.712\%$, while ten assign the
 same attacker about $0.0008\%$ and a $20\%$ attacker about $0.316\%$.
 The count remains a $(q,\varepsilon)$ policy, not a guarantee.
+Since the risk belongs to the count (Corollary~\ref{cor:cons-timefree}), a
+change of spacing gives no reason to rescale confirmation counts; it changes
+only how long they take.
 
 The \emph{anchor} is the note-commitment-tree root against which a spend
 proves membership (\emph{Crypto Guide}, \S{}Privacy-preserving membership
-via zero-knowledge paths). ZIP-218 keeps at three blocks the anchor depth
-that ZIP-315 recommends. ZIP-218 also recommends a transaction-expiry
-delta of $120$ blocks, a nominal $120\cdot25=3{,}000$ seconds, without
-overriding an explicitly configured expiry delta. ZIP-218 does not
-prescribe dividing every confirmation count by three.
+via zero-knowledge paths). ZIP-315 recommends an anchor three blocks deep,
+likewise a count, and ZIP-218 keeps it. The default distance from a
+transaction's creation to its expiry stands for a duration, and ZIP-218 scales
+it from $40$ to $120$ blocks, a nominal $120\cdot25=3{,}000$ seconds, without
+overriding an explicitly configured expiry delta.
 
 Table~\ref{tab:cons-safeguards} collects the safeguards of
 Sections \ref{sec:cons-difficulty} to~\ref{sec:cons-walletpolicy}. Four are
 consensus rules, which decide block validity; the rollback window is node
 policy, and the confirmation counts and anchor depth are wallet policy,
-which govern only a node's or a wallet's own conduct. Every value is
-specified, in the protocol specification or in a draft ZIP at the source
-boundary of Section~\ref{sec:cons-sources}; none is designed but
-unspecified.
+which govern only a node's or a wallet's own conduct.
 
 \begin{table}[ht]
 \centering
@@ -1719,12 +1779,12 @@ unspecified.
 Safeguard & Value & At $25$\,s & Standing & Model assumption \\
 \midrule
 Difficulty adjustment
-  & every block; window $N=102$ ($17$ before NU7); damping $4$; clamps
+  & every block; window $N=102$; damping $4$; clamps
     $\lfloor0.84T\rfloor$ and $\lfloor1.32T\rfloor$
   & $T=2{,}550$\,s; clamps $2{,}142$ and $3{,}366$\,s
   & consensus,
-    \href{https://zips.z.cash/protocol/protocol.pdf\#diffadjustment}{\S7.7.3};
-    $N=102$ draft ZIP-218
+    \href{https://zips.z.cash/protocol/protocol.pdf\#diffadjustment}{\S``Difficulty
+    adjustment''}
   & constant difficulty (Assumption~\ref{ass:cons-difficulty}), replaced
     (Remark~\ref{rem:cons-difffidelity}) \\
 \addlinespace[2pt]
@@ -1733,73 +1793,84 @@ Timestamp bounds
     above it
   & $216$ spacings
   & consensus,
-    \href{https://zips.z.cash/protocol/protocol.pdf\#blockheader}{\S7.6}
+    \href{https://zips.z.cash/protocol/protocol.pdf\#blockheader}{\S``Block
+    Header Encoding and Consensus''}
   & constant difficulty: bounds the timestamps that set a branch's targets \\
 \addlinespace[2pt]
 Proof of work
   & Equihash $(200,9)$, then SHA-256d header hash at most the target
   & ---
   & consensus,
-    \href{https://zips.z.cash/protocol/protocol.pdf\#equihash}{\S7.7.1},
-    \href{https://zips.z.cash/protocol/protocol.pdf\#difficulty}{\S7.7.2}
+    \href{https://zips.z.cash/protocol/protocol.pdf\#equihash}{\S``Equihash''},
+    \href{https://zips.z.cash/protocol/protocol.pdf\#difficulty}{\S``Difficulty
+    filter''}
   & exponential clocks (Remark~\ref{rem:cons-hashtrials}), coarsened by
     solver runs \\
 \addlinespace[2pt]
 Rollback window
-  & $600$ blocks
+  & at least $600$ blocks
   & $250$\,min
-  & node policy:
-    \href{https://zips.z.cash/protocol/protocol.pdf\#blockchain}{\S3.3}
-    permits one; draft ZIP-218
+  & node policy, permitted by
+    \href{https://zips.z.cash/protocol/protocol.pdf\#blockchain}{\S``The Block
+    Chain''}; value ZIP-218
   & unlimited rollback (Remark~\ref{rem:cons-railsregister}) \\
 \addlinespace[2pt]
 Coinbase maturity
   & $100$ blocks, transparent outputs
   & $41.7$\,min
   & consensus,
-    \href{https://zips.z.cash/protocol/protocol.pdf\#txnconsensus}{\S7.1.2};
-    kept by draft ZIP-218
+    \href{https://zips.z.cash/protocol/protocol.pdf\#txnconsensus}{\S``Transaction
+    Consensus Rules''}
   & none; fixes $n=100$ \\
 \addlinespace[2pt]
 Wallet confirmations
   & $3$ trusted, $10$ untrusted
   & $75$, $250$\,s
-  & wallet policy, draft ZIP-315
+  & wallet policy, ZIP-315
   & none; a choice of $(q,\varepsilon)$ \\
 \addlinespace[2pt]
 Anchor depth
   & $3$ blocks
   & $75$\,s
-  & wallet policy, draft ZIP-315 and ZIP-218
+  & wallet policy, ZIP-315
   & none; outside the race \\
 \bottomrule
 \end{tabular}
-\caption{The NU7 safeguards. Durations are nominal, at $25$ seconds per
-block (the draft ZIP-218 spacing), and computed by script; \S\ numbers are
-the protocol specification's; ``draft'' marks a ZIP of Draft status.}
+\caption{The safeguards and the model assumption that each one bears on. The
+window and the spacing are those of NU7; durations are nominal, at
+$25$ seconds per block, and computed by script; section titles are the protocol
+specification's.}
 \label{tab:cons-safeguards}
 \end{table}
 
 \subsection{A block budget for shielded work}\label{sec:cons-nu7-limits}
 
 A byte limit does not directly bound the computational work inside a
-block. The $2{,}000{,}000$-byte limit must therefore be considered alongside
-the $25$-second target spacing and the costs of shielded validation and
-wallet scanning. ZIP-218
-adds limits on the shielded components that drive this work.
+block. The $2{,}000{,}000$-byte limit on a block must therefore be considered
+alongside the target spacing and the costs of shielded validation and
+wallet scanning. From NU7 the protocol specification
+(\href{https://zips.z.cash/protocol/protocol.pdf\#blockheader}{\S``Block Header
+Encoding and Consensus''}) adds limits on the shielded components that drive
+this work.
 
 An Orchard \emph{Action} pairs one spend slot with one output slot; dummy
-slots allow either side to carry no real transfer. Ironwood is the newer
-shielded pool using the same Action structure
+slots allow either side to carry no real transfer. The Ironwood shielded pool,
+which NU6.3 opened, uses the same Action structure
 (\href{https://zips.z.cash/zip-0229}{ZIP-229}). The older Sapling shielded
 pool counts spends and outputs separately; its cryptographic construction is
 not needed for this accounting.
 
 Let $O$ and $I$ count Orchard and Ironwood Actions in a block, let $S$
-count Sapling spends plus outputs, and let $J$ count Sprout transfers
-(JoinSplits), each of which creates two notes. ZIP-218 bounds each pool and
-charges all of them to one shared budget,
-$\mathsf{GlobalShieldedBudget}=330$:
+count Sapling spends plus outputs, and let $J$ count the transfers (JoinSplits)
+of Sprout, the first shielded pool, each of which creates two notes. Each pool
+has a limit of its own, and all pools are charged to one shared budget~$\beta$:
+\[
+ O\leq\beta_{\mathsf{A}},\qquad I\leq\beta_{\mathsf{A}},\qquad
+ S\leq\beta_{\mathsf{S}},\qquad J\leq\beta_{\mathsf{J}},
+ \qquad O+I+S+2J\leq\beta.
+\]
+NU7 sets $\beta=\beta_{\mathsf{A}}=330$, $\beta_{\mathsf{S}}=300$ and
+$\beta_{\mathsf{J}}=0$:
 \[
  O\leq330,\qquad I\leq330,\qquad S\leq300,\qquad J\leq0,
  \qquad O+I+S+2J\leq330.
@@ -1807,13 +1878,22 @@ $\mathsf{GlobalShieldedBudget}=330$:
 The final inequality is shared across pools: their separate maxima cannot
 all be filled in one block. For example, $O=100$, $I=200$, $S=30$ exhausts
 the shared budget; increasing $I$ to $201$ violates it even though each
-per-pool limit still holds. The Sprout bound of zero restates what the
-rejection of version~4 already enforces, since only that format represents
-Sprout transfers.
+per-pool limit still holds. The Sprout bound of zero restates a second rule of
+NU7: transactions of version~4 are invalid from its activation (protocol
+specification,
+\href{https://zips.z.cash/protocol/protocol.pdf\#txnconsensus}{\S``Transaction
+Consensus Rules''}), and versions~5 and~6 cannot represent a Sprout transfer.
+The rule made the funds left in Sprout unspendable, but it neither moved them to
+a reserve nor removed them from the supply
+(\href{https://zips.z.cash/zip-2003}{ZIP-2003}).
 
-At two Actions per transaction, Orchard and Ironwood transactions together
-fit at most $165$ per block under this budget, or a nominal
-$165/25=6.6$ transactions per second. This is a
+The budget is an amount per block that stands for a rate: validators and
+scanning wallets face nominally at most $\beta/T_0$ units of shielded work per
+second, and a change of spacing by the ratio $\rho$ keeps that bound if it
+divides $\beta$ by $\rho$. At $w$ Actions per transaction, Orchard and Ironwood
+transactions together fit at most $\lfloor\beta/w\rfloor$ per block, or a
+nominal $\lfloor\beta/w\rfloor/T_0$ per second; with NU7's values and $w=2$
+these are $165$ per block and $165/25=6.6$ per second. This is a
 capacity calculation under a specified transaction shape, not a measured
 throughput guarantee. Transparent components remain subject to the byte
 limit rather than this shielded-action budget.
@@ -1822,122 +1902,225 @@ limit rather than this shielded-action budget.
 \label{sec:cons-nu7-subsidy}
 
 A \emph{zatoshi} is the atomic currency unit: $1$~ZEC equals $10^8$
-zatoshi. A \emph{halving} divides the scheduled subsidy by two. Retaining its
-nominal wall-clock interval while tripling block frequency requires both
-three times as many blocks per interval and one third of the subsidy per
-block. ZIP-218 therefore changes the full interval from $1{,}680{,}000$
-to $L=5{,}040{,}000$ blocks. These earlier intervals are needed to compute
-progress at activation, not to supply an alternative rule. The change
+zatoshi. A \emph{halving} divides the scheduled subsidy by two. The schedule is
+meant in time: a change of spacing must move neither the expected date of a
+halving nor the amount issued per day. The interval between halvings is thus a
+number of blocks that stands for a duration, and the subsidy an amount per
+block that stands for a rate. An activation height may fall inside an interval,
+however, and the blocks already mined in it keep their old spacing. The
+following conversion accounts for both parts.
+
+\begin{proposition}[Conversion of a height]\label{prop:cons-convert}
+Let the target spacing be $T_0'$ at heights below $A$ and $T_0=T_0'/\rho$ from
+$A$ onward. For a height $H\geq A$ define
+\[
+  \Phi_{A,\rho}(H)=A+\rho\,(H-A).
+\]
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+\item The nominal time from block $A$ to height $\Phi_{A,\rho}(H)$ at spacing
+  $T_0$ equals the nominal time from block $A$ to height $H$ at spacing $T_0'$.
+\item Let $\ell$ be a number of blocks that stands for a duration at spacing
+  $T_0'$, and $\rho\ell$ its counterpart at $T_0$. Then
+  $(\Phi_{A,\rho}(H)-A)/(\rho\ell)=(H-A)/\ell$: the fraction of the duration
+  that lies between $A$ and the height is preserved.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The first time is $\rho(H-A)\,T_0=(H-A)\,T_0'$, which is the second. The
+fraction in~(ii) cancels $\rho$.
+\end{proof}
+
+The inverse $\Phi_{A,\rho}^{-1}(h)=A+(h-A)/\rho$ gives the height, in general a
+fraction, that the block at height $h$ would have if the spacing had not
+changed. Where $\rho$ is not an integer, a rule that starts at a converted
+height starts at the least integer height not below it. Conversions compose in
+the order of the activations: if a second change, with activation height $A_2$
+and ratio $\rho_2$, takes effect before the converted height is reached, the
+height moves on to $\Phi_{A_2,\rho_2}(\Phi_{A,\rho}(H))$. A converted height is
+thus a prediction that holds as long as the spacing does not change again before
+it.
+
+Halvings apply the proposition to the progress through the schedule. Let
+$L_0=840{,}000$ be the original halving interval in blocks and
+$M=1{,}250{,}000{,}000$ zatoshi the maximum subsidy. Let the spacing have
+changed at the activation heights $A_1<\dots<A_j$ up to height $h$, by the
+ratios $\rho_1,\dots,\rho_j$, and put $L_i=\rho_iL_{i-1}$. The initial
+slow-start schedule, which ramps up the subsidy during the first $20{,}000$
+blocks, contributes a shift of $10{,}000$ blocks. The halving count and the
+scheduled subsidy $s_h$, in zatoshi, are then
+\begin{align}
+ k(h)&=\left\lfloor
+       \frac{A_1-10{,}000}{L_0}
+       +\sum_{i=1}^{j-1}\frac{A_{i+1}-A_i}{L_i}
+       +\frac{h-A_j}{L_j}\right\rfloor,
+       \label{eq:cons-nu7-halving}\\
+ s_h&=\left\lfloor\frac{M}{\rho_1\cdots\rho_j\cdot2^{k(h)}}\right\rfloor.
+       \label{eq:cons-nu7-subsidy}
+\end{align}
+Each summand is the share of an interval completed under one spacing, so that
+progress made before an activation height is kept after it, and the factors
+$\rho_i$ divide the subsidy of a block as its spacing is divided.
+
+Two changes of spacing give the worked instance (protocol specification,
+\href{https://zips.z.cash/protocol/protocol.pdf\#constants}{\S``Constants''} and
+\href{https://zips.z.cash/protocol/protocol.pdf\#subsidies}{\S``Calculating
+Block Subsidy, Funding Streams, Lockbox Disbursement, and Founders'
+Reward''}). On Mainnet, Blossom activated at $A_1=653{,}600$ with $\rho_1=2$,
+and NU7 at $A_2=3{,}543{,}405$ with $\rho_2=3$, so $L_1=1{,}680{,}000$ and
+$L_2=5{,}040{,}000$ blocks. Write $A=A_2$ and $L=L_2$. From $A$,
+\begin{align*}
+ k(h)&=\left\lfloor
+       \frac{643{,}600}{840{,}000}
+       +\frac{A-653{,}600}{1{,}680{,}000}
+       +\frac{h-A}{5{,}040{,}000}\right\rfloor,\\
+ s_h&=\left\lfloor\frac{M}{2\cdot3\cdot2^{k(h)}}\right\rfloor.
+\end{align*}
+Height $A$ lies in the interval after the second halving, where $k(h)=2$ gives
+$s_h=52{,}083{,}333$ zatoshi, or $0.52083333$~ZEC; after the third, $k(h)=3$
+gives $26{,}041{,}666$ zatoshi. The floor can make shorter blocks issue
+slightly less: three blocks of $52{,}083{,}333$ zatoshi issue one zatoshi less
+than the one block of $156{,}250{,}000$ that they replace.
+
+The third halving shows the conversion at work. Under the original spacing it
+would fall at height $10{,}000+3\cdot840{,}000=2{,}530{,}000$. Blossom moves it
+to
+\[
+ H_3=653{,}600+2\,(2{,}530{,}000-653{,}600)=4{,}406{,}400,
+\]
+and NU7 moves it again, to
+\[
+ H_3'=A+3\,(H_3-A)=13{,}219{,}200-2A=6{,}132{,}390,
+\]
+if no further change of spacing takes effect first. The change of height
 preserves expected timing, not exact calendar dates, because actual block
 times remain random.
 
-The halving count after activation retains the progress already made
-towards the next halving. Let $H_B$ be the Blossom activation height:
-$653{,}600$ on Mainnet and $584{,}000$ on Testnet. Before Blossom, halvings
-were separated by $840{,}000$ blocks; the initial slow-start schedule,
-which ramps up the subsidy during the first $20{,}000$ blocks, contributes
-a shift of $10{,}000$ blocks. These constants and the maximum subsidy
-$M=1{,}250{,}000{,}000$ zatoshi are defined in the specification's
-\href{https://zips.z.cash/protocol/protocol.pdf\#constants}{\S5.3} and
-\href{https://zips.z.cash/protocol/protocol.pdf\#subsidies}{\S7.8}.
-For a height $h\geq A$, the draft's halving count and scheduled subsidy
-$s_h$, measured in zatoshi, are
-\begin{align}
- k(h)&=\left\lfloor
-       \frac{H_B-10{,}000}{840{,}000}
-       +\frac{A-H_B}{1{,}680{,}000}
-       +\frac{h-A}{5{,}040{,}000}\right\rfloor,
-       \label{eq:cons-nu7-halving}\\
- s_h&=\left\lfloor\frac{M}{2\cdot3\cdot2^{k(h)}}\right\rfloor.
-       \label{eq:cons-nu7-subsidy}
-\end{align}
-The factors $2$ and $3$ account separately for Blossom's and NU7's
-spacing changes. If activation occurs during the second-halving era,
-$k(h)=2$ gives $s_h=52{,}083{,}333$ zatoshi, or $0.52083333$~ZEC, until
-the next halving; $k(h)=3$ gives $26{,}041{,}666$ zatoshi.
-
-The old Mainnet third-halving height $H_3=4{,}406{,}400$ is therefore not
-the NU7 third-halving height if $A<H_3$. Converting the remaining interval
-gives
-\[
- H_3^{\mathrm{NU7}}=A+3(H_3-A)=13{,}219{,}200-2A.
-\]
-On Testnet, where $H_3=4{,}476{,}000$ and $A=4{,}465{,}026$, the same
-conversion gives $H_3^{\mathrm{NU7}}=4{,}497{,}948$; the Mainnet value awaits
-the Mainnet activation height.
-
-Retiming the halving function does not by itself retime a funding stream
-whose end is a literal block height. Revision~3 of ZIP-214 supplies that
-change: the two streams that end at the old third halving, of $8\%$ and
-$12\%$ of the block subsidy, end at $H_3^{\mathrm{NU7}}$ instead. Each
-stream receives the floor of its share, so at $s_h=52{,}083{,}333$ they
-receive $4{,}166{,}666$ and $6{,}249{,}999$ zatoshi, and the miner subsidy,
-the remainder (specification
-\href{https://zips.z.cash/protocol/protocol.pdf\#subsidies}{\S7.8}), is
-$41{,}666{,}668$ zatoshi per block.
+A funding stream with share $\sigma$ pays $\lfloor\sigma b_h\rfloor$ zatoshi at
+each height from its start to the last before its end, where $b_h$ is the block
+subsidy: $s_h$, plus what the reserve of Section~\ref{sec:cons-nu7-nsm} adds to
+it. Retiming the halving function does not by itself retime a stream whose end
+is a literal block height, so that height needs the same conversion: NU7 moved
+the end of the streams that were to run to the third halving from $H_3$ to
+$H_3'$ (\href{https://zips.z.cash/zip-0214}{ZIP-214}). The recipient of a stream
+may change from one period to the next, a period being one
+forty-eighth of a halving interval. The specification keeps the rotation on
+schedule by evaluating the period of the old spacing at the fractional height
+$\Phi_{A,3}^{-1}(h)$
+(\href{https://zips.z.cash/protocol/protocol.pdf\#fundingstreams}{\S``Payment of
+Funding Streams, Deferred Lockbox, and Lockbox Disbursement''}), so that a
+period of $35{,}000$ blocks becomes one of $105{,}000$. The miner subsidy is the
+remainder after all streams. With streams of $8\%$ and $12\%$ and a block
+subsidy of $52{,}083{,}333$ zatoshi, the streams receive $4{,}166{,}666$ and
+$6{,}249{,}999$ zatoshi and the miner $41{,}666{,}668$, each floor rounding in
+the miner's favour.
 
 \subsection{The NSM reserve and delayed reissuance}
 \label{sec:cons-nu7-nsm}
 
-The \emph{Network Sustainability Mechanism} (NSM) separates temporarily
-removed funds from the still-unissued scheduled subsidy. In
-\href{https://zips.z.cash/zip-0237}{ZIP-237}, the
-\emph{issued supply} $V_h$ is the total value recorded in the chain's
+Value can leave circulation without leaving the monetary schedule. If a block
+removes an amount from circulation and a reserve records it, later block
+subsidies can return it. Removal lowers the circulating amount at once,
+reissuance raises it later, and the sum of the two ledgers follows the halving
+schedule alone. From NU7 the \emph{Network Sustainability Mechanism} (NSM)
+does this (\href{https://zips.z.cash/zip-0237}{ZIP-237}; protocol specification,
+\href{https://zips.z.cash/protocol/protocol.pdf\#chainvaluepoolbalances}{\S``Chain
+Value Pool Balances''}).
+
+The \emph{issued supply} $V_h$ is the total value recorded in the chain's
 value pools after block $h$. Each pool is a separately tracked balance
 for one part of the protocol; tracking a shielded pool's total does not
 reveal the values of its individual notes. The \emph{NSM reserve} $R_h$,
-which ZIP-237 calls the NSM Value Balance, records value removed from
-circulation and not yet reissued. The reserve is public
+which the specification calls the NSM Value Balance, records value that is out
+of circulation and not yet reissued. The reserve is public
 consensus state, not a spendable pool or an account with a spending key.
 In particular, it is not $21$ million ZEC minus the issued supply: that
 larger difference also includes future scheduled issuance.
 
 The initial reserve recovers the historical subsidy and fees that miners
-left unclaimed before NU6. Since
-\href{https://zips.z.cash/zip-0236}{ZIP-236}, a coinbase must account for
-its full available value, so that historical shortfall is fixed. The draft
-defines the seed $R_{A-1}$ as total scheduled issuance through the last
-pre-NU6 block minus issued supply there, and states the measured values:
-$36{,}858{,}445{,}520$ zatoshi (about $368.58$~ZEC) on Mainnet, through
-height $2{,}726{,}399$, and $55{,}768{,}414{,}957$ zatoshi on Testnet,
-through height $2{,}975{,}999$.
+left unclaimed before NU6. From NU6 a coinbase must account for its full
+available value (protocol specification,
+\href{https://zips.z.cash/protocol/protocol.pdf\#txnconsensus}{\S``Transaction
+Consensus Rules''}), so that historical shortfall is fixed. With $A$ the
+activation height of NU7, ZIP-237 defines the seed $R_{A-1}$ as total scheduled
+issuance through the last pre-NU6 block minus issued supply there: on Mainnet
+$36{,}858{,}445{,}520$ zatoshi (about $368.58$~ZEC), through
+height $2{,}726{,}399$.
 
-Let $d_h$ be the number of zatoshi removed from circulation in block $h$.
-NU7 deploys one removal mechanism,
-\href{https://zips.z.cash/zip-0235}{ZIP-235}; ZIP-259 excludes the voluntary
-removal of ZIP-233. With $F_h$ the total fee paid by the non-coinbase
-transactions of block $h$,
+Let $d_h$ be the number of zatoshi removed from circulation in block $h$, the
+sum over every removal mechanism that the rules at height $h$ provide. A removal
+may be compulsory or voluntary. Consensus can remove a fixed share $\varphi$
+of the fees, computed once from the total fee $F_h$ paid by the non-coinbase
+transactions of the block; NU7 sets $\varphi=6/10$
+(\href{https://zips.z.cash/zip-0235}{ZIP-235}). A transaction can declare an
+amount that it gives up, in a format that has a field for it, as version-7
+transactions do from NU8 (\href{https://zips.z.cash/zip-0233}{ZIP-233}). With
+$G_h$ the sum of the amounts declared in block $h$, zero where no format can
+declare one, these two mechanisms give
 \[
- d_h=\left\lfloor\frac{6F_h}{10}\right\rfloor,
+ d_h=\lfloor\varphi F_h\rfloor+G_h,
+ \qquad
+ \lfloor\varphi F_h\rfloor=\left\lfloor\frac{6F_h}{10}\right\rfloor
+ \text{ for }\varphi=6/10.
 \]
-computed once from the block's total fee. The coinbase's total input value
-(specification
-\href{https://zips.z.cash/protocol/protocol.pdf\#txnconsensus}{\S7.1.2})
-counts $F_h-d_h$ in place of $F_h$, and since ZIP-236 requires the coinbase
-to claim exactly its total input value, the miner receives exactly
-$F_h-d_h$; no transaction field states $d_h$. The rounding favours the
+The reserve depends on $d_h$ alone, so a further mechanism would add a term here
+and change nothing below.
+
+The coinbase's total input value (protocol specification,
+\href{https://zips.z.cash/protocol/protocol.pdf\#txnconsensus}{\S``Transaction
+Consensus Rules''}) counts $F_h-\lfloor\varphi F_h\rfloor$ in place of $F_h$,
+and since the coinbase must claim exactly its total input value, the miner is
+credited exactly that much of the fees; no transaction field states the share
+removed. The rounding favours the
 miner and is applied once: two fees of $1$ zatoshi remove
 $\lfloor12/10\rfloor=1$ zatoshi, where rounding each transaction's share
 would remove none.
 
-With $L=5{,}040{,}000$ blocks per halving interval, the draft selects the
-reissuance fraction
+\paragraph{The reissuance fraction.}
+From a height $D$, each block reissues a fraction $f$ of the reserve. The
+fraction is fixed by a half-life: without integer rounding and new removals the
+reserve obeys $R_{h+i}=(1-f)^iR_h$, so a reserve that is to halve over one
+halving interval of $L$ blocks requires $f=1-2^{-1/L}\approx(\ln2)/L$. A
+change of spacing that multiplies $L$ by $\rho$ thus divides $f$ by $\rho$, up
+to rounding. The specification
+(\href{https://zips.z.cash/protocol/protocol.pdf\#subsidies}{\S``Calculating
+Block Subsidy, Funding Streams, Lockbox Disbursement, and Founders' Reward''})
+uses an integer-scaled approximation of this rule. With NU7's interval
+$L=5{,}040{,}000$ it gives
 \[
  f=\frac{\lfloor6{,}931{,}680{,}000/L\rfloor}{10^{10}}
-   =\frac{1375}{10^{10}}.
+   =\frac{1375}{10^{10}},
+ \qquad
+ (1-1375/10^{10})^{5{,}040{,}000}\approx0.50007 .
 \]
-Reissuance starts at a height $D$ that ZIP-237 derives from the scheduled
-subsidy alone, independently of actual removals. Let $C_h$ be cumulative
-scheduled issuance through height $h$, with the pre-NU7 subsidies below $A$
-and $s_h$ from $A$, and let $H_3^{\mathrm{NU7}}$ and $H_4^{\mathrm{NU7}}$ be
+This is a half-life of the reserve without new contributions, not a
+halving rule for the scheduled subsidy; small reserves depart from the
+smooth curve because every positive payout rounds up.
+
+\paragraph{The start of reissuance.}
+ZIP-237 derives the height $D$ from the scheduled
+subsidy alone, independently of actual removals. It compares the schedule with a
+reference payout, the fraction $f$ of the whole unissued remainder of the supply
+cap, and starts reissuance where, after the third halving, the reference payout
+first falls below the scheduled subsidy. Neglecting rounding, the schedule after
+a halving to the subsidy $s$ still issues $sL+sL/2+sL/4+\dots=2sL$. After $x$
+further blocks of that interval the remainder is $s(2L-x)$, and $f$ times it is
+below $s$ once
+\[
+ x>2L-\frac1f\approx\Bigl(2-\frac1{\ln2}\Bigr)L\approx0.557\,L,
+\]
+whatever $s$ is: the two curves cross a little past the middle of an interval.
+With the values of NU7, $2L-1/f\approx2{,}807{,}272.7$ blocks.
+
+The exact rule keeps the rounding. Let $C_h$ be cumulative
+scheduled issuance through height $h$, and let $H_3'$ and $H_4'$ be
 the heights at which $k(h)$ of equation~\eqref{eq:cons-nu7-halving} first
 reaches $3$ and~$4$. Then $D$ is the least $h$ with
-$\max(A,H_3^{\mathrm{NU7}}+1)\leq h<H_4^{\mathrm{NU7}}$ and
+$\max(A,H_3'+1)\leq h<H_4'$ and
 \[
  \left\lceil f\,(2.1\cdot10^{15}-C_{h-1})\right\rceil<s_h,
 \]
-the first block at which reissuing the fraction $f$ of the cap's unissued
-remainder, rounded up, would pay less than the scheduled subsidy; the cap
+where the cap
 $2.1\cdot10^{15}$ zatoshi is $21$ million ZEC. In that range
 $s_h=26{,}041{,}666$ is constant, so $C$ grows by that amount per block and
 the condition reads
@@ -1946,19 +2129,21 @@ the condition reads
  \left\lfloor\frac{26{,}041{,}665\cdot10^{10}}{1375}\right\rfloor
  =189{,}393{,}927{,}272{,}727.
 \]
-Let $H_2$ be the pre-NU7 second-halving height: $2{,}726{,}400$ on Mainnet
-and $2{,}796{,}000$ on Testnet. If $A$ lies between $H_2$ and the pre-NU7
-third halving $H_3$, the remainder after block $H_3^{\mathrm{NU7}}$ is
-$262{,}499{,}975{,}638{,}334-(A-H_2)$ zatoshi, and for every multiple of
-three in that range the condition first holds $2{,}807{,}274$ blocks after
-$H_3^{\mathrm{NU7}}$, both figures computed by script. Hence
+With $H_2=2{,}726{,}400$ the height of the second halving, the remainder after
+block $H_3'$ is, in zatoshi,
 \[
- D=H_3^{\mathrm{NU7}}+2{,}807{,}274,
+ 262{,}499{,}975{,}638{,}334-(A-H_2)=262{,}499{,}974{,}821{,}329,
 \]
-about $2.2$ years of $25$-second blocks after the third halving:
-$7{,}305{,}222$ on Testnet, as ZIP-259 records, and $16{,}026{,}474-2A$ on
-Mainnet, unassigned with $A$.
+and the condition first holds $2{,}807{,}274$ blocks after $H_3'$, all figures
+computed by script. Hence
+\[
+ D=H_3'+2{,}807{,}274=16{,}026{,}474-2A=8{,}939{,}664,
+\]
+about $2.2$ years of $25$-second blocks after the third halving. Like $H_3'$,
+this height presumes that the spacing does not change again before it is
+reached.
 
+\paragraph{The reserve update.}
 The additional subsidy $u_h$, total block subsidy $b_h$, and reserve update
 are
 \begin{align}
@@ -1972,17 +2157,19 @@ All amounts are integers in zatoshi. Reissuance uses the previous block's
 reserve, so a removal in the current block cannot finance its own
 additional subsidy. Before $D$, removals accumulate without payout. After
 $D$, a positive reserve pays at least one zatoshi: because $R$ is an
-integer and $0<f<1$, one has $1\leq\lceil fR\rceil\leq R$ for $R>0$.
-The draft rejects a negative reserve; it does not silently clamp it to zero.
+integer and $0<f<1$, one has $1\leq\lceil fR\rceil\leq R$ for $R>0$. The payout
+therefore never exceeds the reserve. A block that would make the reserve
+negative is nevertheless invalid by a consensus rule of its own; the balance is
+not silently clamped to zero.
 
 For a small exact example, take $R_{h-1}=100{,}000{,}000$ zatoshi
 ($1$~ZEC) and $h\geq D$. The additional subsidy is
 $\lceil13.75\rceil=14$ zatoshi. Without a new removal the reserve becomes
 $99{,}999{,}986$; with a same-block removal of another $1$~ZEC it becomes
 $199{,}999{,}986$, but the current payout remains $14$. Because no payout
-precedes $D$ and $d_h\geq0$, the seed bounds the first payout from below:
-$\lceil1375\cdot36{,}858{,}445{,}520/10^{10}\rceil=5{,}069$ zatoshi on
-Mainnet and $7{,}669$ on Testnet. Fees removed between $A$ and $D$ raise it.
+precedes $D$ and $d_h\geq0$, the seed bounds the first payout on Mainnet from
+below: $\lceil1375\cdot36{,}858{,}445{,}520/10^{10}\rceil=5{,}069$ zatoshi.
+Removals between $A$ and $D$ can only raise it.
 
 \paragraph{Why this preserves supply and halvings.}
 Transfers between ordinary value pools cancel in their total. A block
@@ -1992,20 +2179,12 @@ increases that total by its subsidy and reduces it by its removals:
  \qquad (V_h+R_h)-(V_{h-1}+R_{h-1})=s_h.
 \]
 The second identity follows by adding the reserve update; reissuance moves
-value between the two ledgers without creating a second copy. Scheduled
+value between the two ledgers without creating a second copy. It holds for every
+removal mechanism, since it does not depend on how $d_h$ arises. Scheduled
 issuance retains its halvings, with the reserve paying an additional
 amount on top. Funding streams, wherever active, take their prescribed
 fractions of the \emph{total} subsidy $b_h$, not only $s_h$. The resulting
 subsidy depends on prior chain state as well as height.
-
-Without integer rounding and new removals, the recurrence becomes
-$R_{h+j}=(1-f)^jR_h$, so keeping about half the reserve after $L$ blocks
-requires $f=1-2^{-1/L}\approx(\ln2)/L$. The draft implements an
-integer-scaled approximation with numerator $1375$:
-$(1-1375/10^{10})^{5{,}040{,}000}\approx0.50007$.
-This is a half-life of the reserve without new contributions, not a new
-halving rule for the scheduled subsidy; small reserves depart from the
-smooth curve because every positive payout rounds up.
 
 \section{Layer boundary}\label{sec:cons-relations}
 

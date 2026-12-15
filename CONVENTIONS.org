@@ -64,6 +64,29 @@ Domain-separation byte constants appear as =\mathtt{0x..}=.
 - Prose wraps at 80 columns in =.tex= sources; comments and docstrings follow
   the surrounding file.
 
+* Permanence
+
+A volume explains concepts and rules. It must stay correct, unedited, when a ZIP
+changes status, an upgrade activates or software is released.
+
+- Never record what expires: the status of a ZIP, an edition of the protocol
+  specification, an unassigned height, a date of writing, a commit, a release.
+  No ``currently'', ``today'', ``latest'', ``proposed'' or ``not yet'' about
+  the protocol.
+- State an upgrade-dependent rule by where it starts (``from NU6.3 \dots''),
+  which stays true, not by what is in force now, which does not.
+- Treat a parameter that upgrades change (target spacing, budget, interval,
+  fee) as a symbol: derive in the symbol, then instantiate once, naming the
+  upgrade or ZIP that fixes the value.
+- Do not enumerate an open list (upgrades, branch identifiers, transaction
+  versions) as if it were complete; state the rule that selects the entry and
+  give examples as examples.
+- Cite a rule to the section of the protocol specification that states it. Cite
+  a ZIP where the specification does not state the rule.
+- Past activation heights are fixed facts, but appear only where a worked
+  example needs one.
+- The snapshot the volumes were checked against is recorded in README.org only.
+
 * Environments and labels
 
 - Theorem environments are numbered within sections:

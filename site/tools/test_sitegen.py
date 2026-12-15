@@ -443,7 +443,15 @@ with tempfile.TemporaryDirectory() as tmp:
     assert "ZIP 316" in concordance
     assert "<table></table>" not in concordance
     assert "<h2>Protocol specification</h2>" in concordance
-    assert "&sect; 4.2.3" in concordance
+    assert f'<a href="{sitegen.SPEC_URL}#actionstatement">Action Statement (Orchard)</a>' in concordance
+    # titles count only after the specification, up to the next source or paragraph
+    assert list(sitegen.spec_citations(
+        "protocol specification, \\S``Action\nDescriptions'' and \\S``Constants''; "
+        "\\emph{Ironwood Guide}, \\S``Nullifiers''; protocol\nspecification, ``Nullifiers''"
+        "\n\n``Notes''; \\href{https://zips.z.cash/protocol/protocol.pdf\\#halo2}\n"
+        "{\\S``Halo 2''}")) == [
+            ("actiondesc", "Action Descriptions"), ("constants", "Constants"),
+            ("nullifierconcept", "Nullifiers"), ("halo2", "Halo 2")]
     for vol in PARKED + MERGED:
         assert f'href="{vol}/"' not in landing
         assert f'href="{vol}/"' not in concordance

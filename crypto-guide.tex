@@ -1251,10 +1251,9 @@ structure-free hash. The gap is nonetheless a theorem: Canetti,
 Goldreich, and Halevi exhibit contrived schemes provably secure in
 the ROM yet insecure under \emph{every} efficiently computable
 instantiation, so no concrete hash soundly instantiates the oracle
-for all schemes. No natural deployed scheme is known to be affected;
-this volume treats a ROM proof as strong positive evidence, not a
-guarantee, and prefers a standard-model proof when one is available at
-comparable cost. A quantum
+for all schemes. This volume treats a ROM proof as strong positive
+evidence, not a guarantee, and prefers a standard-model proof when one
+is available at comparable cost. A quantum
 adversary (Remark~\ref{model:rem:variants}) queries the oracle \emph{in
 superposition}, a single query addressing a weighted combination of
 all inputs at once; in the resulting quantum random oracle model
@@ -1409,8 +1408,9 @@ section proves the generic square-root bounds and the Pohlig--Hellman
 reduction, which together show that \(\lambda\) bits of security against
 generic attacks, \(\lambda\) the security parameter, require a group of
 \emph{prime} order \(q\) with \(\log_2 q \ge 2\lambda\); instantiates
-the assumptions on the Pasta curves; and records that Shor's quantum
-algorithm breaks all of them.
+the assumptions on the Pasta curves; records that Shor's quantum
+algorithm breaks all of them; and states the premise under which the
+volume relies on them.
 Throughout, \(G = \langle g\rangle\) denotes a cyclic group of prime
 order \(q\), written multiplicatively until
 \S\ref{assumptions:subsec:pasta} switches to the additive notation of
@@ -2262,11 +2262,9 @@ index-calculus computation; MOV/Frey--R\"uck does not apply.
 \(\#\mathrm{Vesta} = p \ne q\), so the trace \(t = p + 1 - q \ne 1\)
 and the Smart attack does not apply.
 
-(5) Twist security is the criterion the pair does not meet. The Pasta
-search deliberately ignored it---the curves were generated with the
-search flag \texttt{--ignoretwist} of the \texttt{amicable.sage}
-search recorded in the README of the \texttt{zcash/pasta}
-repository---and neither twist has prime order. Each \(x \in \Fp\)
+(5) Twist security is the criterion the pair does not meet. The search
+that produced the curves did not impose it, and neither twist has prime
+order. Each \(x \in \Fp\)
 supplies two affine points in total, on \(E\) or on \(E'\) (one on
 each when \(x^{3} + b = 0\)), so \(\#E + \#E' = 2(p + 1)\) and
 \(\#E' = 2(p + 1) - \#E = p + 1 + t\); hence
@@ -2287,7 +2285,8 @@ attacks require an implementation that accepts an attacker-supplied
 \(x\)-coordinate without validation (an \(x\)-only ladder) or that
 skips its on-curve checks, and the deployed protocol admits neither.
 Protocol specification
-\href{https://zips.z.cash/protocol/protocol.pdf\#pallasandvesta}{\S~5.4.9.6}
+\href{https://zips.z.cash/protocol/protocol.pdf\#pallasandvesta}{\S``Pallas and
+Vesta''}
 decodes a point by recovering \(y\) as a square root of
 \(x^{3} + b\); its decoding map returns \(\bot\) (failure) when no
 root exists, exactly when \(x\) lies on the twist, and an
@@ -2297,8 +2296,9 @@ map, and cofactor \(1\) leaves no small subgroup on the curve itself.
 Invalid-curve and twist-point injection are therefore excluded by
 \emph{validation}, not by twist structure.
 
-The standard generic analysis therefore governs, and the security
-level is about \(126\) bits.
+The standard generic analysis therefore governs: the best generic attack
+costs about \(2^{126}\) operations, the security level of about \(126\)
+bits.
 \end{proof}
 
 \begin{remark}[\(j\)-invariant \(0\) and endomorphisms]
@@ -2325,10 +2325,10 @@ anomalousness, both excluded above.
 \subsection{Quantum adversaries: Shor's algorithm}
 \label{assumptions:subsec:quantum}
 
-Every assumption above restricts the adversary to classical PPT
-computation. This subsection states which of them fail against a
-large fault-tolerant quantum computer and which primitives remain
-secure.
+The assumptions above quantify over PPT adversaries. This subsection
+states which of them fail against an adversary with a large
+fault-tolerant quantum computer, which primitives remain secure, and the
+premise under which this volume relies on the assumptions.
 
 \begin{theorem}[Shor, informal; stated without proof]
 \label{assumptions:thm:shor}
@@ -2389,26 +2389,48 @@ elliptic-curve cryptography are all quantum-broken. It does
   security. Generic quantum collision finding instead costs
   \(\Theta(2^{n/3})\) queries, so in the query metric an output of
   about \(3\lambda\) bits is needed for \(\lambda\)-bit quantum
-  collision security---though the algorithm needs comparably much
-  quantum memory, and whether it beats classical parallel collision
-  search in realistic cost models is debated. Doubling therefore
-  suffices for key search and preimages, but for collisions only
-  under that contested cost reading.
-% Deviation from brief (y2-42): the brief's blanket "doubling
-% key/output lengths suffices" fails for collisions in the query
-% metric (Theta(2^{n/3}) generic quantum collision finding); narrowed
-% to key search and preimages, with the collision bound's contested
-% cost realism noted.
-\item \emph{Post-quantum assumptions.} Hardness assumptions based on
-  neither discrete logarithms nor factoring are not known to fall to
-  Shor and underlie post-quantum cryptography.
+  collision security. The algorithm needs comparably much quantum
+  memory, however, and a cost model that charges for memory can remove
+  its advantage over classical parallel collision search. Doubling
+  therefore suffices for key search and preimages, but for collisions
+  only in such a cost model.
+\item \emph{Post-quantum assumptions.} Shor's algorithm reaches the
+  problems that reduce to hidden subgroups of abelian groups. Hardness
+  assumptions on problems with no known reduction of this kind underlie
+  post-quantum cryptography.
 \end{itemize}
-The discrete-log assumptions of this volume are therefore adopted
-under the standing premise that no cryptographically relevant quantum
-computer exists. Within that premise, and against all classical
-attacks, the Pasta curves provide the approximately \(126\)-bit
-security of Proposition~\ref{assumptions:prop:pasta-secure}, on which
-the later Halo~2 constructions rely.
+\end{remark}
+
+\begin{remark}[The discrete-logarithm premise]
+\label{assumptions:rem:dl-premise}
+Theorem~\ref{assumptions:thm:shor} shows that the discrete-log
+assumptions, read as asymptotic statements, are false for QPT
+adversaries. A protocol on fixed curves needs a statement about what its
+adversaries can do, and this volume adopts the following one: \emph{no
+adversary has the means, classical or quantum, to compute discrete
+logarithms on the Pasta curves}. A quantum computer that runs Shor's
+algorithm at the size of these curves would refute the premise, and so
+would a classical algorithm that exploits their structure.
+
+The consequences are the same whatever the means. An adversary that
+computes these logarithms derives a signing key from its verification
+key and the shared secret of a key agreement from the public keys alone.
+It computes the logarithms of the generators of a Pedersen commitment to
+one base, and then opens one commitment to any value and one polynomial
+commitment to any polynomial. Signatures, encryption to a known
+public key, the binding of commitments, and the soundness of the proof
+systems built on that binding fail together. The properties that rest on
+none of these assumptions remain: the perfect hiding of the Pedersen
+commitment (Theorem~\ref{commitments:thm:pedersen-hiding}) and the
+security of the symmetric primitives.
+
+The premise is not proved. The \(126\) bits of
+Proposition~\ref{assumptions:prop:pasta-secure} are the cost of the best
+generic attack, with the speedup that the automorphisms of the curves
+allow. Theorem~\ref{assumptions:thm:shoup} bounds generic algorithms
+only: an algorithm that uses the coordinates of points lies outside it.
+The figure is thus an estimate under the best classical attack known,
+not a lower bound on the cost of every attack.
 \end{remark}
 
 \subsection{Standing assumptions}
@@ -2420,16 +2442,19 @@ We collect the premises the rest of the volume relies on. For each
 Pasta curve \(C \in \{\mathrm{Pallas}, \mathrm{Vesta}\}\) with prime
 order \(q_C\) and generator \(g_C\):
 \begin{enumerate}
-\item ECDLP is hard in \(\langle g_C \rangle\): no classical PPT
-  adversary finds \(x\) from \([x]g_C\) with non-negligible
-  probability---concretely, every known attack costs at least
-  \(2^{126}\) operations
-  (Proposition~\ref{assumptions:prop:pasta-secure}).
+\item ECDLP is hard in \(\langle g_C \rangle\): no efficient adversary
+  finds \(x\) from \([x]g_C\) with non-negligible probability.
+  Concretely, the best generic attack costs about \(2^{126}\) operations
+  (Proposition~\ref{assumptions:prop:pasta-secure}), an estimate and not
+  a lower bound on every attack.
 \item ECCDH and, where needed, ECDDH hold in \(\langle g_C \rangle\)
   (Definitions~\ref{assumptions:def:cdh}
   and~\ref{assumptions:def:ddh}, transcribed additively).
-\item The adversary is classical and probabilistic polynomial-time
-  (Remark~\ref{assumptions:rem:shor-scope}).
+\item The two premises are read as in
+  Remark~\ref{assumptions:rem:dl-premise}: they state what the
+  adversaries of a protocol on these curves, classical or quantum, have
+  the means to compute. As asymptotic statements about QPT adversaries
+  they are false (Theorem~\ref{assumptions:thm:shor}).
 \end{enumerate}
 By the hierarchy of \S\ref{assumptions:subsec:hierarchy}, assuming
 ECDDH is the strongest commitment and implies the rest; each later
@@ -2943,8 +2968,8 @@ follows: the value \(H^{(i)}(x)\) reveals nothing about any
 \(H^{(j)}(\cdot)\) with \(j \neq i\).
 \end{proof}
 
-Three idioms implement the technique in deployed practice; Zcash uses
-all three.
+Three idioms implement the technique in practice; the shielded protocols
+use the first two.
 
 \begin{enumerate}
 \item \emph{Context tagging.} An ASCII string naming the use is bound
@@ -2956,13 +2981,22 @@ all three.
   \texttt{z.cash:\allowbreak Orchard-NoteCommit}, and
   \texttt{z.cash:\allowbreak Orchard-CommitIvk} separate the value
   commitment, note commitment, and key commitment uses of one
-  group-hash (protocol specification \href{https://zips.z.cash/protocol/protocol.pdf\#concretehomomorphiccommit}{\S\S~5.4.8.3}--\href{https://zips.z.cash/protocol/protocol.pdf\#concretesinsemillacommit}{5.4.8.4}), and
+  group-hash (protocol specification
+  \href{https://zips.z.cash/protocol/protocol.pdf\#concretehomomorphiccommit}{\S``Homomorphic
+  Pedersen commitments (Sapling and Orchard)''} and
+  \href{https://zips.z.cash/protocol/protocol.pdf\#concretesinsemillacommit}{\S``Sinsemilla
+  commitments''}), and
   \texttt{z.cash:\allowbreak Orchard-gd} separates diversified key
-  generation (protocol specification \href{https://zips.z.cash/protocol/protocol.pdf\#concretediversifyhash}{\S~5.4.1.6}). The deployed
+  generation (protocol specification
+  \href{https://zips.z.cash/protocol/protocol.pdf\#concretediversifyhash}{\S``\(\mathsf{DiversifyHash}^{\mathsf{Sapling}}\)
+  and \(\mathsf{DiversifyHash}^{\mathsf{Orchard}}\) Hash Functions''}). The
+  deployed
   framing differs from the definition's: the curve hash of
   \S\ref{hash:subsec:hashtocurve} \emph{appends} its domain tag after
   the message, closed by a byte
-  carrying the tag's length (protocol specification \href{https://zips.z.cash/protocol/protocol.pdf\#concretegrouphashpallasandvesta}{\S~5.4.9.8}); the
+  carrying the tag's length (protocol specification
+  \href{https://zips.z.cash/protocol/protocol.pdf\#concretegrouphashpallasandvesta}{\S``Group
+  Hash into Pallas and Vesta''}); the
   length byte makes the tag self-delimiting, so distinct tags still
   induce disjoint effective inputs, which is all that the proof of
   Proposition~\ref{hash:prop:domainsep} uses. The tags enter that
@@ -2973,7 +3007,10 @@ all three.
   \texttt{z.cash:\allowbreak SinsemillaQ} to derive one of the
   commitment's two base points and, suffixed \texttt{-r}, serves
   directly as the domain tag deriving the other (protocol specification
-  \href{https://zips.z.cash/protocol/protocol.pdf\#concretesinsemillahash}{\S\S~5.4.1.9} and \href{https://zips.z.cash/protocol/protocol.pdf\#concretesinsemillacommit}{5.4.8.4}).
+  \href{https://zips.z.cash/protocol/protocol.pdf\#concretesinsemillahash}{\S``Sinsemilla
+  Hash Function''} and
+  \href{https://zips.z.cash/protocol/protocol.pdf\#concretesinsemillacommit}{\S``Sinsemilla
+  commitments''}).
 \item \emph{Native personalisation.} BLAKE2b's parameter block carries
   a dedicated \(16\)-byte personalisation field that is mixed into the
   initialisation vector, so distinct personalisations separate the
@@ -2985,12 +3022,18 @@ all three.
   domains independent; a concrete BLAKE2b instantiation does not make
   that independence a fact ``by construction''. The deployed
   personalisations include \texttt{Zcash\_\allowbreak ExpandSeed} for
-  key expansion (protocol specification \href{https://zips.z.cash/protocol/protocol.pdf\#concreteprfs}{\S~5.4.2}),
+  key expansion (protocol specification
+  \href{https://zips.z.cash/protocol/protocol.pdf\#concreteprfs}{\S``Pseudo
+  Random Functions''}),
   \texttt{Zcash\_\allowbreak OrchardKDF} for the note-encryption
   key-derivation function (KDF, the object of
-  \S\ref{symmetric:subsec:kdf}; protocol specification \href{https://zips.z.cash/protocol/protocol.pdf\#concreteorchardkdf}{\S~5.4.5.6}), and
+  \S\ref{symmetric:subsec:kdf}; protocol specification
+  \href{https://zips.z.cash/protocol/protocol.pdf\#concreteorchardkdf}{\S``Orchard
+  Key Derivation''}), and
   \texttt{Zcash\_\allowbreak Orchardock} for the outgoing cipher key
-  (protocol specification \href{https://zips.z.cash/protocol/protocol.pdf\#concreteprfs}{\S~5.4.2})---all exactly \(16\) bytes.
+  (protocol specification
+  \href{https://zips.z.cash/protocol/protocol.pdf\#concreteprfs}{\S``Pseudo
+  Random Functions''})---all exactly \(16\) bytes.
 \item \emph{Suffix and framing bits in the SHA-3 family.} FIPS~202
   reserves domain-separation suffix bits appended to the message
   before padding: \(01\) for SHA-3 hashing and \(1111\) for the SHAKE
@@ -3090,7 +3133,8 @@ Proposition~\ref{hash:prop:bias} is realised with margin
 \texttt{\{tag\}-\allowbreak\{curve\}\_\allowbreak
 XMD:BLAKE2b\_\allowbreak SSWU\_RO\_}, and each of the two \(64\)-byte
 chunks is reduced modulo \(p\); protocol specification
-\href{https://zips.z.cash/protocol/protocol.pdf\#concretegrouphashpallasandvesta}{\S~5.4.9.8}).
+\href{https://zips.z.cash/protocol/protocol.pdf\#concretegrouphashpallasandvesta}{\S``Group
+Hash into Pallas and Vesta''}).
 The same procedure maps identities to field elements and produces the
 field elements that the next subsection maps to a curve. Halo~2's
 deployed Fiat--Shamir transcript uses the same wide-output-then-reduce
@@ -3245,7 +3289,8 @@ implementation applies a degree-\(3\) isogeny, and---because an
 isogeny is a group homomorphism---sums \(Q_{0} + Q_{1}\) on \(E'\)
 first and transports the single sum
 (protocol specification
-\href{https://zips.z.cash/protocol/protocol.pdf\#concretegrouphashpallasandvesta}{\S~5.4.9.8}).
+\href{https://zips.z.cash/protocol/protocol.pdf\#concretegrouphashpallasandvesta}{\S``Group
+Hash into Pallas and Vesta''}).
 Figure~\ref{fig:hashtocurve} draws the pipeline in this deployed form.
 \end{remark}
 
@@ -3477,7 +3522,9 @@ hash; this difference determines whether such a circuit is practical.
 Orchard fixes \(t = 3\) (rate \(2\), capacity \(1\)),
 \(\alpha = 5\), and \(8\) full plus \(56\) partial rounds, over the
 Pallas base field, at the \(128\)-bit security level
-(protocol specification \href{https://zips.z.cash/protocol/protocol.pdf\#poseidonhash}{\S~5.4.1.10}). It is used in
+(protocol specification
+\href{https://zips.z.cash/protocol/protocol.pdf\#poseidonhash}{\S``\(\mathsf{PoseidonHash}\)
+Function''}). It is used in
 \emph{constant-input-length} mode as a two-input hash:
 \[
 \mathsf{PoseidonHash}(x, y) \;=\;
@@ -3496,7 +3543,8 @@ F_{\mathsf{nk}}(\rho) \;=\; \mathsf{PoseidonHash}(\mathsf{nk}, \rho)
 ---the PRF notion is defined in ``Pseudorandom functions and
 permutations'' later in this volume---deployed as
 \(\mathsf{PRF}^{\mathsf{nfOrchard}}\) (protocol specification
-\href{https://zips.z.cash/protocol/protocol.pdf\#concreteprfs}{\S~5.4.2}), from which Orchard constructs the
+\href{https://zips.z.cash/protocol/protocol.pdf\#concreteprfs}{\S``Pseudo Random
+Functions''}), from which Orchard constructs the
 nullifier---a construction developed in a later volume of the series;
 this volume supplies only the PRF. Unlike the Pedersen and Sinsemilla hashes
 constructed in the next section, whose collision resistance reduces to
@@ -3509,11 +3557,11 @@ footing as SHA-256, not a reduction.
 \label{hash:subsec:transparent}
 
 Where the Orchard shielded protocol hashes with BLAKE2b, Sinsemilla,
-and Poseidon, the transparent layer, inherited from Bitcoin, hashes
-with SHA-256 and two functions derived from it, none requiring results
-beyond \S\ref{hash:subsec:games} and the birthday bound of
-\S\ref{hash:subsec:birthday}. This register fixes their names,
-domains, and deployed uses for the volumes above.
+and Poseidon, the address and transaction formats that the transparent
+layer inherits from Bitcoin hash with SHA-256 and two functions derived
+from it, none requiring results beyond \S\ref{hash:subsec:games} and the
+birthday bound of \S\ref{hash:subsec:birthday}. This register fixes
+their names, domains, and uses for the volumes above.
 \begin{itemize}
 \item \emph{RIPEMD-160.} A \(160\)-bit iterated (Merkle--Damg\aa rd,
   the construction of \S\ref{prf:subsec:hmac}) hash,
@@ -3531,30 +3579,38 @@ domains, and deployed uses for the volumes above.
   \S\ref{signatures:subsec:transparent}), and a pay-to-script-hash
   (P2SH) address the \(\mathsf{hash160}\) of a \emph{redeem script},
   the spending condition the spender later reveals and satisfies
-  (protocol specification \href{https://zips.z.cash/protocol/protocol.pdf\#transparentaddrencoding}{\S~5.6.1.1}). The P2PKH output script---the
+  (protocol specification
+  \href{https://zips.z.cash/protocol/protocol.pdf\#transparentaddrencoding}{\S``Transparent
+  Addresses''}). The P2PKH output script---the
   condition a spend of the output must satisfy---is
   \texttt{OP\_DUP OP\_HASH160 \(\langle h \rangle\) OP\_EQUALVERIFY
   OP\_CHECKSIG}, which recomputes the hash from the public key the
-  spender reveals; wallets compute it through the
-  \texttt{zcash\_transparent} crate, and a partially created
-  transaction (PCZT), the multi-party construction format treated in a
-  later volume of the series, carries on each transparent input
-  preimage maps keyed by
+  spender reveals. A partially created transaction (PCZT), the
+  multi-party construction format treated in a later volume of the
+  series, carries on each transparent input preimage maps keyed by
   RIPEMD-160, SHA-256, \(\mathsf{hash160}\), and \(\mathsf{hash256}\)
   digests.
 \item \emph{Double SHA-256 (SHA-256d, or \(\mathsf{hash256}\)).} The
   composition \(x \mapsto \mathrm{SHA256}(\mathrm{SHA256}(x))\)
-  (protocol specification \href{https://zips.z.cash/protocol/protocol.pdf\#concretesha256}{\S~5.4.1.1}), whose outer application also
+  (protocol specification
+  \href{https://zips.z.cash/protocol/protocol.pdf\#concretesha256}{\S``SHA-256,
+  SHA-256d, SHA256Compress, and SHA-512 Hash Functions''}), whose outer
+  application also
   closes the length-extension property of plain SHA-256
   (\S\ref{prf:subsec:hmac}). It hashes block headers; its
   leading four bytes are the checksum that Base58Check, the string
   encoding of transparent addresses, appends to the raw address bytes
-  before converting to base~58 (protocol specification \href{https://zips.z.cash/protocol/protocol.pdf\#transparentaddrencoding}{\S~5.6.1.1}) and the payload checksum in
+  before converting to base~58 (protocol specification
+  \href{https://zips.z.cash/protocol/protocol.pdf\#transparentaddrencoding}{\S``Transparent
+  Addresses''}) and the payload checksum in
   every peer-to-peer message header; and it is the
   legacy transaction identifier: the txid of a version-4-or-earlier
   transaction is SHA-256d of its serialisation (protocol
-  specification \href{https://zips.z.cash/protocol/protocol.pdf\#txnidentifiers}{\S~7.1.1}), whereas a version-5
-  txid is the BLAKE2b digest tree of ZIP~244.
+  specification
+  \href{https://zips.z.cash/protocol/protocol.pdf\#txnidentifiers}{\S``Transaction
+  Identifiers''}), whereas
+  from version 5 on it is the root of a tree of BLAKE2b digests
+  (ZIP~244 for version 5).
 \end{itemize}
 
 \section{Commitment schemes}\label{sec:commitments}
@@ -4214,10 +4270,12 @@ checks carried inside the proofs: the values of the notes (the shielded
 value records) spent and created by each Action (Orchard's combined
 spend-and-output unit) are proved to lie in
 \(\{0, \dots, 2^{64}-1\}\) (the Action statement, protocol specification
-\href{https://zips.z.cash/protocol/protocol.pdf\#actionstatement}{\S~4.18.4}),
+\href{https://zips.z.cash/protocol/protocol.pdf\#actionstatement}{\S``Action
+Statement (Orchard)''}),
 the committed net value is the difference of two such values, and the number of
 summands is bounded, so the sums cannot wrap
-(\href{https://zips.z.cash/protocol/protocol.pdf\#orchardbalance}{\S~4.14}).
+(\href{https://zips.z.cash/protocol/protocol.pdf\#orchardbalance}{\S``Balance
+and Binding Signature (Orchard)''}).
 The prover does not reveal \(r\); it proves \emph{knowledge} of \(r\) by using
 \([r]H\) as the verification key of a signature over the
 transaction---the \emph{binding signature}, treated with the
@@ -4226,7 +4284,8 @@ deployed Orchard the instantiation is
 \(\mathsf{ValueCommit}(v; \mathsf{rcv}) = [v]V + [\mathsf{rcv}]R\)
 with hashed-to-curve generators \(V, R\)
 (protocol specification
-\href{https://zips.z.cash/protocol/protocol.pdf\#concretehomomorphiccommit}{\S~5.4.8.3});
+\href{https://zips.z.cash/protocol/protocol.pdf\#concretehomomorphiccommit}{\S``Homomorphic
+Pedersen commitments (Sapling and Orchard)''});
 each Action publishes a commitment to its \emph{net} value change, and
 the verifier folds the published commitments with a commitment to the
 transparent value balance to obtain the binding verification key. The
@@ -4509,7 +4568,8 @@ under the domain-separation tag built from the byte string
 \(D\)---for Pallas the RFC~9380 suite tag
 \(D \,\|\, \texttt{"-pallas\_XMD:BLAKE2b\_SSWU\_RO\_"}\) of
 \S\ref{hash:subsec:hashtofield} (protocol specification
-\href{https://zips.z.cash/protocol/protocol.pdf\#concretegrouphashpallasandvesta}{\S~5.4.9.8})---and
+\href{https://zips.z.cash/protocol/protocol.pdf\#concretegrouphashpallasandvesta}{\S``Group
+Hash into Pallas and Vesta''})---and
 write \(\mathrm{LE}_{32}(j)\) for the four-byte
 little-endian encoding of an integer \(0 \le j < 2^{32}\). The table
 is
@@ -4531,7 +4591,8 @@ discrete-log relation among \(\{S(v)\}_v \cup \{Q\}\)
 takes \(w = 10\) (the specification's \(k\)) over Pallas, derives \(Q\)
 and the table as above with \(\mathrm{LE}_{32}\) as the index encoding,
 and loads the table into the circuit as a lookup (protocol specification
-\href{https://zips.z.cash/protocol/protocol.pdf\#concretesinsemillahash}{\S~5.4.1.9}).
+\href{https://zips.z.cash/protocol/protocol.pdf\#concretesinsemillahash}{\S``Sinsemilla
+Hash Function''}).
 The hash iterates over the pieces with a running accumulator
 \(\mathrm{Acc} \in \G\):
 \[
@@ -4623,7 +4684,8 @@ that merely triggers an exceptional case therefore yields a
 nontrivial relation directly, and the same embedding extracts the
 challenge logarithm from it; the protocol specification proves
 exactly this for the deployed instantiation
-(\href{https://zips.z.cash/protocol/protocol.pdf\#concretesinsemillahash}{\S~5.4.1.9}).
+(\href{https://zips.z.cash/protocol/protocol.pdf\#concretesinsemillahash}{\S``Sinsemilla
+Hash Function''}).
 \end{proof}
 
 The deployed hash differs from the point hash in two ways. First,
@@ -4639,7 +4701,8 @@ same final piece present identical piece sequences, and the deployed
 hash claims collision resistance only \emph{between inputs of a fixed
 length for a given personalisation}, exactly as the protocol
 specification
-\href{https://zips.z.cash/protocol/protocol.pdf\#concretesinsemillahash}{\S~5.4.1.9}
+\href{https://zips.z.cash/protocol/protocol.pdf\#concretesinsemillahash}{\S``Sinsemilla
+Hash Function''}
 requires (``between inputs of fixed length, for a given personalization
 input''). Each personalisation domain hashes inputs of a single
 length, as the Merkle-tree hash \(\mathsf{MerkleCRH}\) of
@@ -4672,7 +4735,8 @@ discrete-log relation between \(H'\) and the hash generators.
 
 Orchard's note commitment \(\mathsf{NoteCommit}\) instantiates this map
 (protocol specification
-\href{https://zips.z.cash/protocol/protocol.pdf\#concretesinsemillacommit}{\S~5.4.8.4}).
+\href{https://zips.z.cash/protocol/protocol.pdf\#concretesinsemillacommit}{\S``Sinsemilla
+commitments''}).
 Its key commitment \(\mathsf{CommitIvk}\) composes the same map with
 \(x\)-coordinate extraction---the specification's
 \(\mathsf{SinsemillaShortCommit}\)---and returns a base-field element.
@@ -4928,8 +4992,8 @@ across a batch, though per-proof verifier work remains linear in
 the same deferral across \emph{recursively composed} proofs, one
 proof attesting to another's deferred check---the capability the
 Pasta cycle of Remark~\ref{assumptions:rem:cycle} was designed to
-serve---but deployed Zcash does not use recursion: each Orchard
-proof is verified (in batch) directly.
+serve---but the Orchard protocol does not use recursion: its proofs are
+verified directly, in batches.
 \end{remark}
 
 \begin{remark}[Hiding variants]\label{commitments:rem:pcs-hiding}
@@ -5907,11 +5971,10 @@ setting.
 % spec section, because Ironwood's ``Diversified addresses'' omits them.
 \begin{remark}[The domain-size caveat, and the single Orchard use]
 \label{prf:rem:ff1-deployed}
-The published SP~800-38G requires
-\(\rho^{\nu} \ge 100\) and recommends \(\rho^{\nu} \ge 10^{6}\)---its
-draft Revision~1 would make \(10^{6}\) mandatory---because for
+SP~800-38G (2016) requires \(\rho^{\nu} \ge 100\) and recommends
+\(\rho^{\nu} \ge 10^{6}\), because for
 small domains an attacker can recover or distinguish the keyed
-permutation by exhaustively cataloguing input--output pairs, and known
+permutation by exhaustively cataloguing input--output pairs, and
 message-recovery attacks on small-domain FPE (Bellare--Hoang--Tessaro
 and successors) erode the security margin.
 
@@ -5937,7 +6000,7 @@ functions, each with its security notion. It proves that encrypt-then-MAC
 composes a cipher secure against chosen-plaintext attack and a strongly
 unforgeable MAC with independent keys into an AEAD
 (Theorem~\ref{symmetric:thm-etm}), and that ChaCha20-Poly1305, the AEAD
-of Zcash note encryption, is secure for a uniform key and non-repeating
+of Orchard's note encryption, is secure for a uniform key and non-repeating
 nonces if ChaCha20 is a pseudorandom function
 (Theorem~\ref{symmetric:thm-chachapoly}); a key-derivation function
 derives that key from a Diffie--Hellman shared secret. The adversary
@@ -6003,7 +6066,7 @@ are jointly indistinguishable from independent uniform strings,
 provided no nonce repeats under a fixed key.
 \end{definition}
 
-The stream cipher Zcash deploys---inside the AEAD of
+The stream cipher of Orchard---inside the AEAD of
 \S\ref{symmetric:subsec:chachapoly}, in the note-encryption layer---is
 \textsf{ChaCha20}, designed by Bernstein and standardised in
 RFC~8439. Its core is a reversible mixing of four \(32\)-bit words
@@ -6182,7 +6245,7 @@ never returned that exact \emph{pair}. We write
 for the advantage in this variant.
 \end{definition}
 
-The MAC Zcash uses, \textsf{Poly1305}, is not a
+The MAC that Orchard uses, \textsf{Poly1305}, is not a
 pseudorandom-function MAC but a \emph{one-time},
 \emph{universal-hash} MAC: it provides information-theoretic security
 per nonce and is fast, at the cost of a key that authenticates only a
@@ -6505,9 +6568,9 @@ is of no use.
 \subsection{The ChaCha20-Poly1305 AEAD}
 \label{symmetric:subsec:chachapoly}
 
-The scheme \textsf{ChaCha20-Poly1305} (RFC~8439) is the AEAD by which Zcash
-encrypts every shielded note ciphertext and outgoing ciphertext
-(protocol specification,
+The scheme \textsf{ChaCha20-Poly1305} (RFC~8439) is the AEAD by which the
+Sapling and Orchard protocols form their note ciphertexts and outgoing
+ciphertexts (protocol specification,
 \href{https://zips.z.cash/protocol/protocol.pdf\#concretesym}{\S``Symmetric Encryption''}). It is an
 encrypt-then-MAC composition of the \textsf{ChaCha20} stream cipher
 with the \textsf{Poly1305} one-time MAC, in which the cipher derives
@@ -6887,14 +6950,11 @@ lines), and a counter-chained sequence of HMAC calls then expands
 that key, under a context string, up to RFC~5869's limit of \(255\)
 hash-output-length blocks (the expander stage, justified by HMAC's
 PRF security). The guarantee of \textsf{HKDF} depends on assumptions
-about the source and about HMAC. Zcash does not use it, because the
+about the source and about HMAC. Orchard does not use it, because the
 protocol's requirements are narrower and a single hash call meets them
-in the random-oracle analysis. The
-shielded protocol uses HMAC nowhere: neither the \texttt{orchard} nor
-the \texttt{zcash\_note\_encryption} crate carries an HMAC dependency
-(HMAC enters the wallet stack through the transparent BIP-32
-derivation and BIP-39 mnemonic layers and, transitively, through the
-optional Tor client, never through a shielded crate).
+in the random-oracle analysis. The Orchard protocol uses HMAC nowhere; a
+wallet meets it outside the shielded protocol, in the BIP-32 derivation
+of transparent keys and in BIP-39 mnemonics.
 
 \paragraph{The Zcash KDF.}
 Orchard derives the note-encryption key by one personalised BLAKE2b
@@ -6933,7 +6993,7 @@ extraction from every high-min-entropy source.
 
 \begin{remark}[The role of the KDF in the larger protocol]
 \label{symmetric:rem-kdf-role}
-In the Zcash note-encryption layer the shared secret is a point of the
+In Orchard's note encryption the shared secret is a point of the
 Pallas curve, and the key derived above is the uniform key that
 Theorem~\ref{symmetric:thm-chachapoly} assumes for
 \textsf{ChaCha20-Poly1305}. Section~\ref{sec:keyagreement} composes
@@ -8161,22 +8221,25 @@ This section defines digital signatures and their security against a
 \emph{forger}: an adversary that may obtain the signer's signature on
 messages of its choosing and succeeds if it then exhibits, without the
 secret key, a valid signature the signer never made. In Zcash a forged
-spend authorisation spends coins the forger does not control, and a
+spend authorisation spends notes the forger does not control, and a
 forged balance certificate creates value. The section derives the
 Schnorr signature from an identification protocol, the first
 \emph{proof of knowledge} of this volume, proves it unforgeable in the
 random oracle model (Theorem~\ref{signatures:thm:schnorr-euf}), and
 specialises it to the two RedDSA signatures of Orchard (protocol
 specification
-\href{https://zips.z.cash/protocol/protocol.pdf\#concretereddsa}{\S~5.4.7}):
+\href{https://zips.z.cash/protocol/protocol.pdf\#concretereddsa}{\S``RedDSA,
+RedJubjub, and RedPallas''}):
 the \emph{spend authorisation signature}, whose key pair can be
 \emph{re-randomised} so that successive uses are unlinkable (protocol
 specification
-\href{https://zips.z.cash/protocol/protocol.pdf\#spendauthsig}{\S~4.15}),
+\href{https://zips.z.cash/protocol/protocol.pdf\#spendauthsig}{\S``Spend
+Authorization Signature (Sapling and Orchard)''}),
 and the \emph{binding signature}, which certifies the consistency of a
 transaction's value commitments and proves knowledge of a discrete
 logarithm (protocol specification
-\href{https://zips.z.cash/protocol/protocol.pdf\#orchardbalance}{\S~4.14}).
+\href{https://zips.z.cash/protocol/protocol.pdf\#orchardbalance}{\S``Balance and
+Binding Signature (Orchard)''}).
 Signatures are the last primitive of this volume built directly on the
 discrete logarithm, and lead to the proof systems of Section~\ref{sec:zk}.
 
@@ -9018,7 +9081,8 @@ Theorem~\ref{signatures:thm:schnorr-euf} with \(G\) replaced by
 \begin{remark}[RedDSA as deployed]\label{signatures:rem:redpallas}
 The deployed scheme follows Construction~\ref{signatures:con:reddsa}
 (protocol specification
-\href{https://zips.z.cash/protocol/protocol.pdf\#concretereddsa}{\S~5.4.7}),
+\href{https://zips.z.cash/protocol/protocol.pdf\#concretereddsa}{\S``RedDSA,
+RedJubjub, and RedPallas''}),
 with two additions to verification. It rejects unless \(R\) decodes to a point,
 \(s < q\), and, from the NU5 network upgrade onward, the encoding of
 \(R\) is canonical (ZIP~216); and it checks the equation multiplied
@@ -9231,7 +9295,9 @@ its \emph{net} value change, publishing
 = [v^{\mathrm{old}} - v^{\mathrm{new}}]V + [\rho]P,
 \]
 and \(B = \sum_i \mathrm{cv}^{\mathrm{net},i}\) over the
-transaction's Actions (protocol specification \href{https://zips.z.cash/protocol/protocol.pdf\#concretehomomorphiccommit}{\S~5.4.8.3}). The
+transaction's Actions (protocol specification
+\href{https://zips.z.cash/protocol/protocol.pdf\#concretehomomorphiccommit}{\S``Homomorphic
+Pedersen commitments (Sapling and Orchard)''}). The
 structure of Actions and their assembly into a transaction are
 treated in a later volume.
 In both protocols the homomorphism reduces the sum to
@@ -9322,7 +9388,9 @@ nonzero multiple of \(q\) would pass the test above while creating
 checks} in the same accompanying proofs: in Orchard the per-Action
 circuit constrains \(v^{\mathrm{old}}\) and \(v^{\mathrm{new}}\) to
 \(\{0, \dots, 2^{64}-1\}\) (the Action statement, protocol
-specification \href{https://zips.z.cash/protocol/protocol.pdf\#actionstatement}{\S~4.18.4}), and in Sapling the per-note proofs
+specification
+\href{https://zips.z.cash/protocol/protocol.pdf\#actionstatement}{\S``Action
+Statement (Orchard)''}), and in Sapling the per-note proofs
 constrain each \(v_i\) likewise. A transaction with \(n\) Actions
 (count notes instead for Sapling) therefore has
 \(\abs{\Delta_v} \le n\,(2^{64}-1)\) as an integer,
@@ -9335,7 +9403,9 @@ In deployment the transaction is not internally balanced: it
 declares a public balancing value \(v^{\mathrm{bal}}\), and the
 verifier checks the signature against \(B - [v^{\mathrm{bal}}]V\),
 folding the public value into the verification key
-(protocol specification \href{https://zips.z.cash/protocol/protocol.pdf\#orchardbalance}{\S~4.14}). The
+(protocol specification
+\href{https://zips.z.cash/protocol/protocol.pdf\#orchardbalance}{\S``Balance and
+Binding Signature (Orchard)''}). The
 argument of Theorem~\ref{signatures:thm:bindingpok} applies verbatim
 to the folded key and forces
 \(\Delta_v \equiv v^{\mathrm{bal}} \pmod q\); the balancing value is
@@ -9381,10 +9451,11 @@ the other.
 secp256k1}\label{signatures:subsec:transparent}
 
 Two signature schemes of this section live outside the Pallas group:
-ECDSA, with which the transparent layer authorises spends, and the
-Schnorr signature of BIP-340, which no deployed Zcash protocol uses.
-Both run over secp256k1 and are recorded, not constructed from first
-principles: syntax, conventions, and the status of their security.
+ECDSA, with which the scripts that the transparent layer inherits from
+Bitcoin authorise spends, and the Schnorr signature of BIP-340, Bitcoin's
+variant of Construction~\ref{signatures:con:schnorrsig}, recorded for
+comparison. Both run over secp256k1 and are stated, not constructed from
+first principles: syntax, conventions, and the status of their security.
 
 The curve secp256k1 is the short Weierstrass curve
 \(y^{2} = x^{3} + 7\) over the prime field \(\F_{p}\) with
@@ -9447,11 +9518,14 @@ deployment record in Bitcoin rather than on a reduction.
 \(s\)]\label{signatures:rem:ecdsa-conventions}
 Three conventions fix how the transparent layer uses
 Construction~\ref{signatures:con:ecdsa}, which protocol
-specification \href{https://zips.z.cash/protocol/protocol.pdf\#abstractsig}{\S~4.1.7} names as the script signature scheme.
+specification
+\href{https://zips.z.cash/protocol/protocol.pdf\#abstractsig}{\S``Signature''}
+names as the script signature scheme.
 \begin{enumerate}
 \item \emph{The message is the sighash.} The digest \(e\) is the
   \(32\)-byte SIGHASH transaction hash of protocol specification
-  \href{https://zips.z.cash/protocol/protocol.pdf\#sighash}{\S~4.10} (ZIP~244 for version-5 transactions), so the sighash
+  \href{https://zips.z.cash/protocol/protocol.pdf\#sighash}{\S``SIGHASH
+  Transaction Hashing''} (ZIP~244 for version-5 transactions), so the sighash
   algorithm plays the role of the hash in
   Theorem~\ref{signatures:thm:hashandsign}.
 \item \emph{DER encoding and the sighash-type byte.} On the wire a
@@ -9459,10 +9533,8 @@ specification \href{https://zips.z.cash/protocol/protocol.pdf\#abstractsig}{\S~4
   \texttt{SEQUENCE} of two minimally encoded
   \texttt{INTEGER}s---followed by one trailing byte, the
   \emph{sighash type}, selecting which parts of the transaction the
-  sighash commits to (\(\mathsf{SIGHASH\_ALL}\) for every signature
-  the transaction builder emits; a signer working from a partially
-  created transaction
-  honours whichever valid type the input records). The signer
+  sighash commits to; a partially created transaction records the type
+  that each input requires. The signer
   appends the byte; the verifier splits it off and
   enforces strict DER unconditionally, the BIP-66 rule, so a
   malformed encoding fails script evaluation. The public key travels
@@ -9471,12 +9543,9 @@ specification \href{https://zips.z.cash/protocol/protocol.pdf\#abstractsig}{\S~4
 \item \emph{Low-\(s\) normalisation.} If \((r, s)\) verifies then so
   does \((r, n - s)\), so a third party can re-encode a valid
   signature and change a pre-ZIP-244 transaction id; the
-  normalisation takes the representative \(s \le (n-1)/2\) (BIP-62),
-  which the deployed signer always emits (the \texttt{secp256k1}
-  crate, whose libsecp256k1 backend documents every created signature
-  as lower-\(s\)) and which script evaluation checks only under the
-  \texttt{LowS} flag, one that the consensus check of the
-  \texttt{zcash\_script} and \texttt{zebra-script} crates does not set.
+  normalisation takes the representative \(s \le (n-1)/2\) (BIP-62).
+  It is a convention of signers and not a rule of consensus, which
+  accepts both representatives.
 \end{enumerate}
 \end{remark}
 
@@ -9552,7 +9621,7 @@ verifier accept a false statement. \emph{Interactive proofs} and
 knowledge}, entitles the verifier to conclude that the prover
 \emph{possesses} a witness, not merely that one exists, so that a prover
 holding none---no spendable note, no authorisation, no satisfying
-assignment---cannot mint value, spend another's coins, or certify a
+assignment---cannot mint value, spend another's notes, or certify a
 false computation to validators that accept the proof in place of the
 hidden data.
 
@@ -10763,8 +10832,8 @@ clear, while it stays hidden.
 
 \subsubsection*{The pairing-based route}
 
-The first SNARKs to reach deployment, and the ones the deployed
-Sapling protocol still uses, verify with a bilinear pairing.
+The first SNARKs to reach deployment, among them those of the Sprout and
+Sapling protocols, verify with a bilinear pairing.
 
 \begin{definition}[Bilinear pairing]\label{zk:def:pairing}
 Let \(\G_1, \G_2, \G_T\) be cyclic groups of prime order \(r\), the
@@ -10787,10 +10856,11 @@ groups come from \emph{pairing-friendly} elliptic curves, chosen
 with a small embedding degree (the quantity of
 Definition~\ref{assumptions:def:secure-curve}, there required
 large) so that \(\G_T\) lives in a manageable extension field; the
-curve of the deployed Sapling protocol is BLS12-381, a
+curve of the Sapling protocol is BLS12-381, a
 Barreto--Lynn--Scott curve of embedding degree twelve (protocol
-specification \href{https://zips.z.cash/protocol/protocol.pdf\#blspairing}{\S~5.4.9.2}). The deployed system treats the pairing
-as a black box, and so does this volume.
+specification
+\href{https://zips.z.cash/protocol/protocol.pdf\#blspairing}{\S``BLS12-381 pairing''}).
+The protocol treats the pairing as a black box, and so does this volume.
 \end{definition}
 
 The pairing-based lineage has three generations. The BCTV14 family
@@ -10800,7 +10870,8 @@ fixed arithmetic circuit into a structured reference string of group
 elements, the prover's work is a handful of multiscalar
 multiplications over that string, and the proof is a constant number
 of group elements---eight, in the deployed encoding (protocol specification
-\href{https://zips.z.cash/protocol/protocol.pdf\#bctv}{\S~5.4.10.1})---checked by a constant number of pairing equations,
+\href{https://zips.z.cash/protocol/protocol.pdf\#bctv}{\S``BCTV14''})---checked
+by a constant number of pairing equations,
 whatever the circuit's size. Groth's
 refinement (Groth16) cuts the proof to \emph{three} group elements,
 \(\pi_A, \pi_C \in \G_1\) and \(\pi_B \in \G_2\), and verification
@@ -10808,9 +10879,11 @@ to a single pairing-product equation: three pairings---\(\pi_A\)
 against \(\pi_B\), \(\pi_C\) against a fixed verification-key
 element, and a public-input-weighted combination of verification-key
 elements against another---compared with one pairing precomputed
-once per circuit. Deployed Zcash uses Groth16
-over BLS12-381 for every Sapling spend and output proof (protocol
-specification \href{https://zips.z.cash/protocol/protocol.pdf\#groth}{\S~5.4.10.2}). PLONK, the
+once per circuit. Sapling uses Groth16
+over BLS12-381 for its spend and output proofs (protocol
+specification
+\href{https://zips.z.cash/protocol/protocol.pdf\#groth}{\S``Groth16''}). PLONK,
+the
 third generation, is the recipe of Theorem~\ref{zk:thm:recipe}
 below with the KZG scheme of Construction~\ref{commitments:def:kzg}
 as its commitment: the gate-and-permutation arithmetisation Halo~2
@@ -10837,7 +10910,11 @@ re-randomising the running parameters and destroying its own share,
 so that the waste stays unknown as long as \emph{one} participant
 was honest. Zcash ran such ceremonies for the parameters of its
 earlier proof systems---the BCTV14 Sprout circuit and the Groth16
-Sapling circuits (protocol specification \href{https://zips.z.cash/protocol/protocol.pdf\#bctvparameters}{\S\S~5.7}--\href{https://zips.z.cash/protocol/protocol.pdf\#grothparameters}{5.8})---and each
+Sapling circuits (protocol specification
+\href{https://zips.z.cash/protocol/protocol.pdf\#bctvparameters}{\S``BCTV14
+zk-SNARK Parameters''} and
+\href{https://zips.z.cash/protocol/protocol.pdf\#grothparameters}{\S``Groth16
+zk-SNARK Parameters''})---and each
 remains sound only on that one-honest-participant assumption.
 
 A subverted setup costs soundness but need not cost zero knowledge.
@@ -10849,7 +10926,7 @@ ordinary soundness, is attainable. Deployed BCTV14 attains the
 zero-knowledge half of that combination. The specification's note on
 the BCTV14 vulnerability (CVE-2019-7167) records two facts (protocol
 specification
-\href{https://zips.z.cash/protocol/protocol.pdf\#bctv}{\S~5.4.10.1}).
+\href{https://zips.z.cash/protocol/protocol.pdf\#bctv}{\S``BCTV14''}).
 First, soundness failed independently of the toxic waste: the
 published parameters contained elements from which anyone holding
 them could forge proofs, and with them value, until the activation of
@@ -10868,21 +10945,23 @@ proofs and a linear-time opening check
 (Proposition~\ref{commitments:prop:ipa-props}); the Halo~2 proving
 system deployed in Orchard takes this route.
 
-Table~\ref{tab:zk-deployed} lists the three proof systems Zcash has
-deployed (protocol specification
+Table~\ref{tab:zk-deployed} lists the proof systems of the Sprout,
+Sapling and Orchard protocols (protocol specification
 \href{https://zips.z.cash/protocol/protocol.pdf\#abstractzk}{\S``Zero-Knowledge
 Proving System''}). The curve of BCTV14 is BN-254, a Barreto--Naehrig
 pairing-friendly curve over a \(254\)-bit prime field
-(\href{https://zips.z.cash/protocol/protocol.pdf\#bnpairing}{\S~5.4.9.1});
+(\href{https://zips.z.cash/protocol/protocol.pdf\#bnpairing}{\S``BN-254''});
 Halo~2 commits with points of Vesta, the Pasta curve whose scalar field
 is the base field of Pallas (Definition~\ref{assumptions:def:pasta}).
 The sizes are those of the specification's encodings. A BCTV14 proof is
 seven points of \(33\) bytes and one of \(65\)
-(\href{https://zips.z.cash/protocol/protocol.pdf\#bctvencoding}{\S~5.4.10.1}),
+(\href{https://zips.z.cash/protocol/protocol.pdf\#bctvencoding}{\S``Encoding of
+BCTV14 Proofs''}),
 and a Groth16 proof two points of \(48\) bytes and one of \(96\)
-(\href{https://zips.z.cash/protocol/protocol.pdf\#grothencoding}{\S~5.4.10.2}).
-One Halo~2 proof covers all \(n\) Actions of a transaction in
-\(2720 + 2272\,n\) bytes
+(\href{https://zips.z.cash/protocol/protocol.pdf\#grothencoding}{\S``Encoding of
+Groth16 Proofs''}).
+One Halo~2 proof covers all \(n\) Actions that a transaction carries in
+one shielded pool, in \(2720 + 2272\,n\) bytes
 (\href{https://zips.z.cash/protocol/protocol.pdf\#actionencodingandconsensus}{\S``Action
 Description Encoding and Consensus''}; ZIP~225): \(4992\) bytes for one
 Action, \(7264\) for two.
@@ -10890,8 +10969,8 @@ Action, \(7264\) for two.
 \begin{table}[htbp]
 \centering
 \small
-\caption{The proof systems of deployed Zcash; \(n\) is the number of
-Actions in the transaction.}
+\caption{The proof systems of the Sprout, Sapling and Orchard protocols;
+\(n\) is the number of Actions that the proof covers.}
 \label{tab:zk-deployed}
 \begin{tabular}{@{}lllll@{}}
 \toprule
@@ -11070,7 +11149,8 @@ offsets through batching.
 \begin{remark}[Halo 2 is the recipe, instantiated]
 \label{zk:rem:halo2}
 The proving system deployed in Orchard (protocol specification
-\href{https://zips.z.cash/protocol/protocol.pdf\#halo2}{\S~5.4.10.3}) instantiates the recipe of Theorem~\ref{zk:thm:recipe}.
+\href{https://zips.z.cash/protocol/protocol.pdf\#halo2}{\S``Halo 2''})
+instantiates the recipe of Theorem~\ref{zk:thm:recipe}.
 The Poly-IOP is a PLONKish arithmetisation---custom gates declared as
 polynomial expressions, lookup arguments asserting that witness
 values lie in a declared table, and a permutation argument enforcing
@@ -11097,9 +11177,9 @@ technique, from which \emph{Halo} takes its name, is
 check of each IPA opening, is deferred and carried forward rather
 than performed inside a circuit, one proof attesting to the
 verification of another---which is what makes \emph{recursive}
-composition possible without a trusted setup. Deployed Zcash does
-not use recursion: each Orchard proof is verified directly, and
-what the deployed verifier takes from the Halo idea is the deferral
+composition possible without a trusted setup. The Orchard protocol does
+not use recursion: its proofs are verified directly, and
+what its verifier takes from the Halo idea is the deferral
 alone, used for \emph{batching}---many proofs' deferred final
 checks combined into one multiscalar multiplication
 (consumed for Orchard bundles as described in
@@ -11131,7 +11211,7 @@ logarithmic time (Proposition~\ref{merkle:prop-incremental}), and makes
 membership \emph{private} by hiding the path from leaf to root in a
 zero-knowledge argument of \S\ref{sec:zk}: an observer of an honest
 proof learns nothing about \emph{which} member it concerns, information
-that would trace every coin (Theorem~\ref{merkle:thm-zk-membership}).
+that would trace every note (Theorem~\ref{merkle:thm-zk-membership}).
 The commitments of \S\ref{sec:commitments} are the leaves, and the
 algebraic hashes of \S\ref{sec:hash} and \S\ref{sec:commitments}
 compute the internal nodes; the section ends with an Orchard shielded
@@ -11710,10 +11790,9 @@ list with its tail duplicated can yield the same root. This is
 CVE-2012-2459, a consensus-splitting vulnerability---an attacker could
 present two \emph{different} transaction lists sharing a root, one
 valid and one invalid, and nodes could be made to cache the invalid one
-as permanently rejected (documented in Zebra: the \texttt{zebra-chain}
-crate reproduces the upstream warning that the flawed algorithm must
-not be reused, and the deployed defence in \texttt{zebra-consensus}
-rejects any block whose transaction hashes are not unique).
+as permanently rejected. A chain that keeps this tree rejects every
+list that repeats a transaction hash, and its nodes must not hold that
+failure against the root, which the valid list shares.
 The failure yields three general rules. First, layer-separate leaves
 from internal nodes, as Definition~\ref{merkle:def-domain}
 prescribes. Second, make every
@@ -11755,7 +11834,9 @@ checks), exactly the fixed-length-per-personalisation regime in
 which the deployed Sinsemilla hash is collision resistant
 (\S\ref{commitments:subsec:sinsemilla}), with \emph{all} layers
 sharing one Sinsemilla instance
-(protocol specification \href{https://zips.z.cash/protocol/protocol.pdf\#merklecrh}{\S~5.4.1.3}). Separation between
+(protocol specification
+\href{https://zips.z.cash/protocol/protocol.pdf\#merklecrh}{\S``Merkle Tree Hash
+Function''}). Separation between
 \emph{distinct} Sinsemilla instances comes from the personalisation
 string---here \texttt{z.cash:\allowbreak Orchard-MerkleCRH}---fed to
 hash-to-curve to derive the instance-specific base point \(Q\), while
@@ -11989,8 +12070,8 @@ a spend may prove membership against \emph{any} historical anchor:
 consensus requires the anchor named by a transaction to be the root
 of the Orchard note-commitment tree as it stood at the end of some
 earlier block (protocol specification
-\href{https://zips.z.cash/protocol/protocol.pdf\#actions}{\S~3.7}, `Action
-Transfers and their Descriptions'). The deployed representation of the
+\href{https://zips.z.cash/protocol/protocol.pdf\#actions}{\S``Action Transfers
+and their Descriptions''}). The deployed representation of the
 growing tree, the newest leaf with its left siblings on the path to
 the root, is equivalent to the frontier. When \(m\) is odd these
 labels are exactly the carries of Definition~\ref{merkle:def-frontier}.
@@ -12213,8 +12294,8 @@ previous-layer and sibling hashes on it (protocol specification
 \href{https://zips.z.cash/protocol/protocol.pdf\#cctmerklepath}{\S``Merkle
 path check''}), the path bits being those of the position, least
 significant at the leaf, that select the siblings of a Merkle path
-(\href{https://zips.z.cash/protocol/protocol.pdf\#merklepath}{\S~4.9},
-`Merkle Path Validity').
+(\href{https://zips.z.cash/protocol/protocol.pdf\#merklepath}{\S``Merkle Path
+Validity''}).
 \end{construction}
 
 \begin{theorem}[Privacy-preserving membership]
@@ -12274,11 +12355,12 @@ Pairing-based schemes such as KZG (\S\ref{commitments:subsec:poly}) achieve
 constant-size proofs with fast verification, at the price of a
 trusted setup. Halo~2's IPA-based proofs grow logarithmically in
 size, but their verification is \emph{linear} in the circuit size;
-the deployment amortises it by batch-verifying many proofs in a
+a verifier amortises it by batch-verifying many proofs in a
 single multiexponentiation. The accumulation technique of the Halo
-lineage---which would make per-proof verifier work sublinear by
-deferring the linear check across recursively composed proofs---is
-not deployed: each Orchard proof is verified, in batch, directly.
+lineage would make per-proof verifier work sublinear by
+deferring the linear check across recursively composed proofs; the
+Orchard protocol does not use it, and its proofs are verified directly,
+in batches.
 \end{remark}
 
 \subsection{A shielded spend, end to end}\label{merkle:sec-spend}
@@ -12303,7 +12385,8 @@ a \(255\)-bit Pallas base-field element (\emph{Math Guide},
 Remark~\ref{merkle:rem-poseidon}. The tree as it stands at the end of
 each block has a root, and a transaction names one such root of an
 earlier block as its \emph{anchor} (protocol specification
-\href{https://zips.z.cash/protocol/protocol.pdf\#actions}{\S~3.7}).
+\href{https://zips.z.cash/protocol/protocol.pdf\#actions}{\S``Action Transfers
+and their Descriptions''}).
 
 To spend a note, its owner:
 \begin{enumerate}
@@ -12325,8 +12408,10 @@ To spend a note, its owner:
   constrained to
   equal the public anchor, and the instance carries the anchor and
   the nullifier; protocol specification
-  \href{https://zips.z.cash/protocol/protocol.pdf\#merklepath}{\S~4.9}, `Merkle Path Validity', and \href{https://zips.z.cash/protocol/protocol.pdf\#actionstatement}{\S~4.18.4}, `Action
-  Statement');
+  \href{https://zips.z.cash/protocol/protocol.pdf\#merklepath}{\S``Merkle Path
+  Validity''}, and
+  \href{https://zips.z.cash/protocol/protocol.pdf\#actionstatement}{\S``Action
+  Statement (Orchard)''});
 \item publishes the proof and the nullifier---but neither
   \(\mathsf{cm}\), nor \(i\), nor \(\pi\).
 \end{enumerate}

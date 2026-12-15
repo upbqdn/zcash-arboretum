@@ -259,12 +259,11 @@ non-interactive protocol and its security theorem, with every hypothesis
 named; and states the chain-history commitment of ZIPs 221, 244 and 258, to
 which every Zcash block header after the Heartwood activation block commits.
 Each component of a Zcash FlyClient is classified as specified, designed but
-unspecified, or an open problem. The volume describes the protocol as
-specified for NU7, whose deployment ZIP, ZIP 259, has status Draft. It assumes
-the \emph{Math Guide}, the \emph{Crypto Guide} and the \emph{Consensus Guide},
-and cites the \emph{Ironwood Guide} for network upgrades, ZIP statuses and
-transaction-level objects. It is non-normative: the Zcash Protocol
-Specification and the Zcash Improvement Proposals are authoritative.
+unspecified, or an open problem. The volume assumes the \emph{Math Guide}, the
+\emph{Crypto Guide} and the \emph{Consensus Guide}, and cites the
+\emph{Ironwood Guide} for network upgrades and transaction-level objects. It
+is non-normative: the Zcash Protocol Specification and the Zcash Improvement
+Proposals are authoritative.
 \end{abstract}
 \clearpage
 \tableofcontents
@@ -272,23 +271,23 @@ Specification and the Zcash Improvement Proposals are authoritative.
 
 \section{Introduction}\label{sec:intro}
 
-This section fixes the subject of the volume, its status, its sources and its
-notation before any construction: the scope; the named network upgrades and
-ZIP statuses on which later rules depend; the three classes in which the
-deployment boundary places each component of a Zcash FlyClient; the primary
-paper and the policy for its printed defects; the normative sources; and one
-table of conventions closing with a symbol index.
+This section fixes the subject of the volume, its sources and its notation
+before any construction: the scope; the named network upgrades on which later
+rules depend; the three classes in which the deployment boundary places each
+component of a Zcash FlyClient; the primary paper and the policy for its printed
+defects; the normative sources; and one table of conventions closing with a
+symbol index.
 
 \subsection{Scope and status}\label{sec:intro-scope}
 
 This volume of \emph{The Zcash Arboretum} states three objects and the
 relation between them. The first is the FlyClient protocol of B\"unz,
 Kiffer, Luu and Zamani (ePrint 2019/226). The second is the chain-history
-commitment of ZIP 221 (Final), to which every block header after the
-Heartwood activation block (Definition~\ref{def:upgrades}) commits: directly,
-as the header field $\mathsf{hashLightClientRoot}$, in blocks validated under
-the Heartwood or Canopy rules, and, from NU5, as the first input of the hash
-$\mathsf{hashBlockCommitments}$ of ZIP 244 (Final). The header fields are
+commitment of ZIP 221, to which every block header after the Heartwood
+activation block (Definition~\ref{def:upgrades}) commits: directly, as the
+header field $\mathsf{hashLightClientRoot}$, in blocks validated under the
+Heartwood or Canopy rules, and, from NU5, as the first input of the hash
+$\mathsf{hashBlockCommitments}$ of ZIP 244. The header fields are
 named in ``The header consensus rules'' (\S\ref{sec:history-rules}), and
 their values are defined in ``The epoch tree and its root commitment''
 (\S\ref{sec:history-tree}) and ``The block commitment hash''
@@ -300,130 +299,91 @@ non-normative: the Zcash Protocol Specification, cited as the protocol
 specification with the title of a section, and the Zcash Improvement
 Proposals are authoritative.
 
-The volume assumes the following, each cited by italic volume name and
-section title. From the \emph{Math Guide}: probability, densities and
-asymptotics (\S``Probability, asymptotics, and computation'', with
-\S``Beyond finite spaces: countable additivity, limits, and densities'' and
-\S``Asymptotic notation''). From the \emph{Crypto Guide}: hash functions and
-their security notions (\S``Hash functions and the random oracle model'',
-with \S``Security notions: preimage, second-preimage, and collision
-resistance'' and \S``The random oracle model''); the provable-security
-model (\S``The provable-security model'', with \S``Adversaries and the
-security parameter'', \S``Security as a game'' and \S``Reductions'');
-interactive arguments (\S``Interactive protocols, proofs, and arguments'');
-the Fiat--Shamir transform
-(\S``The Fiat--Shamir transform: from interactive to non-interactive''); and
-the binding and inclusion soundness of Merkle trees (\S``Merkle trees and
-commitments to sets'', with its subsections \S``Binary Merkle trees'',
-\S``Authentication paths and membership proofs'', \S``Soundness: forging a
-path implies a collision'', \S``Layer and domain separation'',
-\S``Append-only and incrementally updatable trees'' and \S``Vector
+The volume assumes the following, each cited by italic volume name and section
+title. From the \emph{Math Guide}: probability, densities and asymptotics
+(\S``Probability, asymptotics, and computation'', with \S``Beyond finite spaces:
+countable additivity, limits, and densities'' and \S``Asymptotic notation'').
+From the \emph{Crypto Guide}: hash functions and their security notions
+(\S``Hash functions and the random oracle model'', with \S``Security notions:
+preimage, second-preimage, and collision resistance'' and \S``The random oracle
+model''); the provable-security model (\S``The provable-security model'', with
+\S``Adversaries and the security parameter'', \S``Security as a game'' and
+\S``Reductions''); interactive arguments (\S``Interactive protocols, proofs, and
+arguments''); the Fiat--Shamir transform (\S``The Fiat--Shamir transform: from
+interactive to non-interactive''); and the binding and inclusion soundness of
+Merkle trees (\S``Merkle trees and commitments to sets'', with its subsections
+\S``Binary Merkle trees'', \S``Authentication paths and membership proofs'',
+\S``Soundness: forging a path implies a collision'', \S``Layer and domain
+separation'', \S``Append-only and incrementally updatable trees'' and \S``Vector
 commitments''). From the \emph{Consensus Guide}: work and the most-work rule
 (\S``The block tree and the most-work rule'' and \S``Work, and the best
 chain''), memoryless clocks (\S``Memoryless clocks and the attribution
-sequence''), the retarget rule under NU7 (\S``Difficulty adjustment'') and
-Equihash (\S``Equihash and the memoryless model''). From the \emph{Ironwood
-Guide}, only for the objects it constructs: block chain, height, network
-upgrades, ZIPs and the status Draft (\S``Scope and status''); the Orchard
-pool and the Ironwood pool (\S``The Orchard protocol and its two pools''); the
-encoding $\mathsf{LEBS2OSP}$ (\S``Fields, groups, and encodings''); pool
-roots, final treestates and anchors (\S``The note commitment tree'' and
-\S``Anchors''); branch IDs and the valid transaction formats, version~5 and
-version~6 under NU7 (\S``The transaction format''; ZIP 2003 (Draft);
-ZIP 259 (Draft)); and transaction identifiers, the personalised hash
-$\mathsf{h}$ and the branch-ID encoding $\beta$ (\S``Transaction digests and
-signatures'').
-The light-client model is cited directly to ZIP 307 (Draft), ``Security
-Model'' and ``Block header validation''.
+sequence''), the retarget rule (\S``Difficulty adjustment'') and Equihash
+(\S``Equihash and the memoryless model''). From the \emph{Ironwood Guide}, only
+for the objects it constructs: block chain, height, network upgrades and ZIPs
+(\S``Scope and status''); the Orchard pool and the Ironwood pool (\S``The
+Orchard protocol and its two pools''); the encoding $\mathsf{LEBS2OSP}$
+(\S``Fields, groups, and encodings''); pool roots, final treestates and anchors
+(\S``The note commitment tree'' and \S``Anchors''); branch IDs and transaction
+formats (\S``The transaction format''); and transaction identifiers, the
+personalised hash $\mathsf{h}$ and the branch-ID encoding $\beta$
+(\S``Transaction digests and signatures''). The light-client model is cited
+directly to ZIP 307, ``Security Model'' and ``Block header validation''.
 
 \begin{definition}[Named network upgrades]\label{def:upgrades}
 A \emph{network upgrade}, its \emph{activation height} and the fixed order in
 which network upgrades activate are those of the \emph{Ironwood Guide},
-\S``Scope and status'', Definition ``Network upgrade'' (ZIP 200 (Final),
-``Terminology'' and ``Activation mechanism''). This volume names the
-following network upgrades, in activation order, each with its deployment ZIP
-and the status of that ZIP:
-\begin{center}
-\small
-\begin{tabular}{@{}l l l@{\qquad}l l l@{}}
-\toprule
-Upgrade & ZIP & Status & Upgrade & ZIP & Status \\
-\midrule
-Sapling & 205 & Final & NU6 & 253 & Final \\
-Blossom & 206 & Final & NU6.1 & 255 & Final \\
-Heartwood & 250 & Final & NU6.2 & 257 & Final \\
-Canopy & 251 & Final & NU6.3 & 258 & Draft \\
-NU5 & 252 & Final & NU7 & 259 & Draft \\
-\bottomrule
-\end{tabular}
-\end{center}
-An upgrade is named only where its name fixes which header rule or tree-node
-rule applies. The \emph{Heartwood activation block} is the block whose height
-is the activation height of Heartwood. No activation height, date or branch
-ID value is given here; the branch IDs of the upgrades from Heartwood on,
-whose upgrade epochs bear an epoch tree (``Upgrade epochs and epoch trees'',
-\S\ref{sec:history-epochs}), are tabulated in Table~\ref{tab:branch-ids}.
+\S``Scope and status'', Definition ``Network upgrade'' (ZIP 200, ``Terminology''
+and ``Activation mechanism''). This volume names an upgrade only where its name
+fixes which header rule, tree rule or retarget parameter applies. The names
+are, in activation order and each with its deployment ZIP: Sapling (ZIP 205),
+Blossom (ZIP 206), Heartwood (ZIP 250), Canopy (ZIP 251), NU5 (ZIP 252), NU6.3
+(ZIP 258) and NU7 (ZIP 259). The list is not complete: other upgrades precede
+these, lie between them and may follow them, and a statement about an arbitrary
+upgrade holds for each. The \emph{Heartwood activation block} is the block whose
+height is the activation height of Heartwood. No activation height is given
+here, and branch IDs appear only as examples (Table~\ref{tab:branch-ids}).
 \end{definition}
 
-\begin{definition}[ZIP statuses]\label{def:zip-status}
-A \emph{ZIP} and its status \emph{Draft}, the status of every ZIP on
-submission, are those of the \emph{Ironwood Guide}, \S``Scope and status'',
-Definition ``ZIP''. Two further statuses occur in this volume
-(ZIP 0 (Active), ``ZIP Status Field''):
-\begin{enumerate}[label=(\roman*)]
-\item \emph{Final}, the status of a Consensus or Standards ZIP that is both
-  implemented and activated on the Zcash network;
-\item \emph{Active}, the status, typically of a Process or Informational
-  ZIP, reached once rough consensus on it has been reached; ZIP 0 itself has
-  this status.
-\end{enumerate}
-The status is a property of the document and does not decide whether its
-rules are in force. The rules of ZIP 258 (Draft) and ZIP 229 (Draft) apply
-from NU6.3 activation: ZIP 258, ``NU6.3 deployment'', lists ZIP 229 among
-the primary sources of the NU6.3 consensus changes, and ZIP 258, ``Changes to
-ZIP 221'', amends the history-tree node of ZIP 221. Every ZIP is cited with
-its status at its first citation in the volume.
-\end{definition}
-
-The volume describes the protocol as specified for NU7, whose deployment ZIP,
-ZIP 259, has status Draft (ZIP 259, preamble). NU6.3 is active.
+A rule that an upgrade introduces is stated from that upgrade on and holds
+until a later upgrade replaces it; a parameter that upgrades change is
+instantiated only under a named upgrade.
 
 \begin{definition}[Epistemic classes]\label{def:classes}
 A \emph{component} of a Zcash FlyClient is a data structure, rule, check or
-proof format of the protocol, or a hypothesis of its security theorem. A
-component is
+proof format of the protocol, or a hypothesis of its security theorem. The
+\emph{normative texts} on the chain commitment are the protocol specification
+and ZIPs 221, 244 and 258, and the classes separate what these texts fix from
+what the paper supplies. A component is
 \begin{enumerate}[label=(\roman*)]
-\item \emph{specified} when normative text of the protocol specification or
-  of a ZIP fixes it, whatever the status of that ZIP
-  (Definition~\ref{def:zip-status});
-\item \emph{designed but unspecified} when a published design with an
-  analysis exists but no ZIP or section of the protocol specification fixes
-  it for Zcash;
-\item an \emph{open problem} when no design exists.
+\item \emph{specified} when the normative texts fix it;
+\item \emph{designed but unspecified} when the paper gives a design with an
+  analysis but the normative texts do not fix it for Zcash;
+\item an \emph{open problem}, or \emph{open}, when neither the normative texts
+  nor the paper supplies it.
 \end{enumerate}
 A property proved in this volume of a specified object is classified by its
 object: the object is specified, and the property is proved here.
 \end{definition}
 
 The class \emph{specified} is that of the \emph{Ironwood Guide}, \S``Scope and
-status'', Definition ``Epistemic classes''; that volume applies
+status'', Definition ``Epistemic classes'', for these texts; that volume applies
 \emph{designed but unspecified} to a property that a deployed construction is
-designed to satisfy but that no specification, ZIP or proof establishes,
-whereas this volume applies it to a component that exists only as a published
-design; the two uses share the condition that no normative text fixes the
-object, and the sense of the \emph{Ironwood Guide} is not used here.
+designed to satisfy but that no specification, ZIP or proof establishes, whereas
+this volume applies it to a component that the paper designs; the two uses share
+the condition that no normative text fixes the object, and the sense of the
+\emph{Ironwood Guide} is not used here.
 
 \subsection{Sources and conventions}\label{sec:intro-sources}
 
 The primary source is B.~B\"unz, L.~Kiffer, L.~Luu and M.~Zamani,
 ``FlyClient: Super-Light Clients for Cryptocurrencies'', IACR ePrint
-2019/226, in its sixth revision, the last revision on the ePrint page and the
-revision of record; the paper also appeared at the IEEE Symposium on Security
-and Privacy. Every statement taken from the paper is cited by the section,
-definition, theorem, lemma, algorithm or printed page of that revision. A
-section of the paper is written ``Section~5.3'', without the section sign,
-which this volume reserves for sections of the protocol specification and of
-the \emph{Arboretum}.
+2019/226, in its sixth revision; the paper also appeared at the IEEE Symposium
+on Security and Privacy. Every statement taken from the paper is cited by the
+section, definition, theorem, lemma, algorithm or printed page of that
+revision. A section of the paper is written ``Section~5.3'', without the section
+sign, which this volume reserves for sections of the protocol specification and
+of the \emph{Arboretum}.
 
 Where a statement of this volume rests on a printed statement of the paper
 that is defective, the volume states the corrected form at that point and
@@ -433,18 +393,12 @@ volume does not prove are stated as the paper's, with their gaps: for
 example Assumption~\ref{ass:rewriting} (``Transition rewriting'') and
 Remark~\ref{rem:lemma1} (``Lemma 1 of the paper'').
 
-The normative sources are the following. The protocol specification, in the
-sections \S``The Block Chain'', \S``Integers, Bit Sequences, and
-Endianness'', \S``Constants'', \S``BLAKE2 Hash Functions'',
-\S``Transaction Encoding and Consensus'', \S``Block Header Encoding and
-Consensus'', \S``Difficulty filter'', \S``Difficulty adjustment'',
-\S``nBits conversion'' and \S``Definition of Work''. ZIP 0 (Active),
-which defines the ZIP process and its statuses; ZIP 200 (Final); ZIP 204
-(Draft); ZIPs 205, 206, 250, 251, 252, 253, 255 and 257 (Final), the
-deployment ZIPs of the upgrades named in Definition~\ref{def:upgrades}
-before NU6.3; ZIP 208 (Final); ZIP 218 (Draft); ZIP 221 (Final); ZIP 229
-(Draft); ZIP 244 (Final); ZIP 258 (Draft); ZIP 259 (Draft); ZIP 307 (Draft);
-and ZIP 2003 (Draft). A ZIP is cited by its number and the title of a section,
+The normative sources are the protocol specification and the ZIPs. ZIP 221
+defines the tree, its root commitment and the header field that carries it;
+ZIP 244 defines the block commitment hash that contains the root from NU5;
+ZIP 258 adds the node fields of the Ironwood pool; ZIP 200 defines the upgrade
+mechanism; and ZIP 307 states the light-client model. Further ZIPs are named
+where they are used. A ZIP is cited by its number and the title of a section,
 the title following the number in the same sentence; the protocol specification
 is cited as protocol specification, \S``Title''.
 
@@ -579,8 +533,6 @@ target $T$, with $n = \eta - \alpha(\eta)$ leaves. \\
 $b(\mathcal{T})$ the branch ID of an epoch tree $\mathcal{T}$. \\
 \raggedright The header consensus rules &
 $A_{\mathrm{NU5}}$ the activation height of NU5. \\
-\raggedright The committed range &
-$A_{\mathrm{NU7}}$ the activation height of NU7. \\
 \bottomrule
 \end{tabular}
 \caption{Conventions and symbol index. Each symbol has the one meaning
@@ -640,8 +592,8 @@ shortest, is valid for $v$: a byte string that decodes to $v$ under one of
 the other three prefixes MUST be rejected (ZIP 204, ``CompactSize'').
 \end{definition}
 
-ZIP 204 has status Draft; the minimal-encoding rule binds block headers
-independently, through the protocol specification,
+ZIP 204 states the rule for the messages of the peer-to-peer protocol. Block
+headers are bound by the same rule through the protocol specification,
 \S``Block Header Encoding and Consensus'', which requires the header field
 $\mathsf{solutionSize}$ to be encoded with the minimum number of bytes.
 That rule prevents a miner from testing several encodings of one Equihash
@@ -793,7 +745,7 @@ $(c, L)$-adversary'', \S\ref{sec:model-adversary}).
 
 \subsection{The light-client model of ZIP 307}\label{sec:problem-zip307}
 
-ZIP 307 (Draft) specifies a light-client protocol in which a light client
+ZIP 307 specifies a light-client protocol in which a light client
 obtains, from a Zcash node and a proxy, \emph{compact blocks}: per-block
 messages that may carry the block header. The trust model is stated in
 ZIP 307, ``Security Model'': the node and proxy combination is assumed to be
@@ -801,11 +753,9 @@ ZIP 307, ``Security Model'': the node and proxy combination is assumed to be
 current best chain state and to faithfully transmit queries and
 responses''.
 
-ZIP 307, ``Block header validation'' describes, as a proposed enhancement
-that the ZIP records as only partially implemented (only check (Z2) is
-made), checks of the SPV kind on each compact block that carries a header. With
-the fields named as in
-Definition~\ref{def:header}, the checks are:
+ZIP 307, ``Block header validation'', describes, as an enhancement of that
+protocol, checks of the SPV kind on each compact block that carries a header.
+With the fields named as in Definition~\ref{def:header}, the checks are:
 \begin{enumerate}[label=(Z\arabic*)]
 \item the field $\mathsf{nVersion}$ is at least the minimum block version;
 \item the field $\mathsf{hashPrevBlock}$ equals the block hash of the
@@ -821,20 +771,22 @@ Definition~\ref{def:header}, the checks are:
 \end{enumerate}
 % [sec:problem-zip307] ThresholdBits(eta) reads heights eta-W-11..eta-1:
 %   W = 17 -> 28 preceding headers; W = 102 (NU7) -> 113
-In that proposal, a compact block that fails a check MUST be discarded. The
-count $27$ of check (Z5) does not suffice. Let $W$ be the averaging window of
-protocol specification, \S``Difficulty adjustment'', $17$ blocks, and $102$ from
-NU7 (ZIP 218, ``Averaging window''). The value $\mathsf{ThresholdBits}(\eta)$
-reads the fields $\mathsf{nBits}$ of heights $\eta - W$ to $\eta - 1$ and,
-through the medians of the timestamps of the eleven heights below $\eta$ and
-below $\eta - W$, the fields $\mathsf{nTime}$ down to height $\eta - W - 11$; it
-therefore reads all $W + 11$ preceding headers, $28$, and $113$ from NU7. The
-same section of ZIP 307 further describes a check that the commitment field
-equals the root of the Sapling note commitment tree recomputed from the compact
-block; from Heartwood that check no longer applies, since the field changes
-meaning (Definition~\ref{def:header}; ZIP 221, ``Block header semantics and
-consensus rules''). Checks (Z1) to (Z6), where made on every header, cost
-communication linear in the chain length $N$, as in Definition~\ref{def:spv}.
+Under that enhancement, a compact block that fails a check MUST be discarded.
+The count $27$ of check (Z5) does not suffice. Let $W$ be the averaging window
+of protocol specification, \S``Difficulty adjustment'', a parameter that
+upgrades change. The value $\mathsf{ThresholdBits}(\eta)$ reads the fields
+$\mathsf{nBits}$ of heights $\eta - W$ to $\eta - 1$ and, through the medians of
+the timestamps of the eleven heights below $\eta$ and below $\eta - W$, the
+fields $\mathsf{nTime}$ down to height $\eta - W - 11$; it therefore reads all
+$W + 11$ preceding headers: $28$ for $W = 17$, the window before NU7, and $113$
+for $W = 102$, the window that NU7 sets (protocol specification,
+\S``Constants''; ZIP 218, ``Averaging window''). The same section of ZIP 307
+further describes a check that the commitment field equals the root of the
+Sapling note commitment tree recomputed from the compact block; from Heartwood
+that check no longer applies, since the field changes meaning
+(Definition~\ref{def:header}; ZIP 221, ``Block header semantics and consensus
+rules''). Checks (Z1) to (Z6), where made on every header, cost communication
+linear in the chain length $N$, as in Definition~\ref{def:spv}.
 
 Of the trust that ZIP 307 places in the node and proxy, a FlyClient verifier
 would replace only the trust in which header chain carries the most work,
@@ -842,8 +794,9 @@ under Assumption~\ref{ass:cl} (``The $(c, L)$-adversary''). It would replace
 the linear header checks by the logarithmic sampling of ``The FlyClient
 protocol'' (\S\ref{sec:protocol}); it does not replace faithful transmission
 of queries and of compact-block contents. Such a verifier is designed but
-unspecified in the sense of Definition~\ref{def:classes}; its status is
-fixed in ``A Zcash verifier'' (\S\ref{sec:boundary-verifier}).
+unspecified in the sense of Definition~\ref{def:classes}; the conditions that
+the normative texts impose on it are stated in ``A Zcash verifier''
+(\S\ref{sec:boundary-verifier}).
 
 \subsection{Statement of the problem}\label{sec:problem-statement}
 
@@ -1885,9 +1838,10 @@ rate $\Lambda' / D$. Fix a time $t_0 > 0$ and let $W = \Lambda t_0$.
 (i) An honest query at target $T$ yields a block of work $D(T)$ with
 probability $T / 2^\kappa = 1 / D(T)$, hence has expected work $1$ whatever
 the target. By linearity of expectation the expected work found in
-$[0, t_0]$ equals the expected number of honest queries in $[0, t_0]$, which
-is $\Lambda t_0 = W$ (\emph{Math Guide}, \S``Exponential clocks, Poisson counts, and the Chernoff method'', Theorem ``Poisson arrival
-counts''). The honest chain carries at most the work found.
+$[0, t_0]$ equals the expected number of honest queries in $[0, t_0]$, which is
+$\Lambda t_0 = W$ (\emph{Math Guide}, \S``Exponential clocks, Poisson counts,
+and the Chernoff method'', Theorem ``Poisson arrival counts''). The honest chain
+carries at most the work found.
 
 (ii) At level $D = W$ the adversary's successes form an exponential clock of
 rate $(\Lambda / 3) / W = 1 / (3 t_0)$. Its first arrival exceeds $t_0$ with
@@ -2011,17 +1965,17 @@ $\mu$ times the honest adoption rate, then for $c > \mu$,
 Corollary~1: for $L = \Theta(\lambda)$ and every $\mu$ there is $c < 1$ for
 which the assumption holds at constant difficulty.
 
-The printed bound is the Chernoff bound of a Poisson variable of mean
-$\mu L$ (\emph{Math Guide}, \S``Exponential clocks, Poisson counts, and the Chernoff method'', Corollary ``Chernoff bound for a
-Poisson variable''). The proof asserts without proof that such a variable
-models $X$, and it switches to the undefined symbols $1 - \delta$ and $n$, a
-footnote setting $\mu = 1 - \delta$. Under independent exponential block
-clocks the count $X$ is negative binomial (same section, Theorem
-``Negative-binomial arrival count''), and the printed expression is not an
-upper bound for it in general: the \emph{Math Guide}'s Example ``The Poisson
-expression is not a bound for the arrival count'', in the same section,
-exhibits $\mu = 1/2$, $c = 3/4$, $L = 200$ and $L = 400$ with the exact tail
-above the printed expression. Lemma~1 and Corollary~1 are therefore
+The printed bound is the Chernoff bound of a Poisson variable of mean $\mu L$
+(\emph{Math Guide}, \S``Exponential clocks, Poisson counts, and the Chernoff
+method'', Corollary ``Chernoff bound for a Poisson variable''). The proof
+asserts without proof that such a variable models $X$, and it switches to the
+undefined symbols $1 - \delta$ and $n$, a footnote setting $\mu = 1 - \delta$.
+Under independent exponential block clocks the count $X$ is negative binomial
+(same section, Theorem ``Negative-binomial arrival count''), and the printed
+expression is not an upper bound for it in general: the \emph{Math Guide}'s
+Example ``The Poisson expression is not a bound for the arrival count'', in the
+same section, exhibits $\mu = 1/2$, $c = 3/4$, $L = 200$ and $L = 400$ with the
+exact tail above the printed expression. Lemma~1 and Corollary~1 are therefore
 unproved as printed; Proposition~\ref{prop:const-bound} replaces them in the
 clock model.
 \end{remark}
@@ -2064,12 +2018,11 @@ the variable-difficulty backbone.
 \begin{proof}
 (i) By memorylessness the clocks restart at $a$, and the bound is the
 \emph{Math Guide}'s Theorem ``Chernoff bound for the arrival count'', with
-the law of Theorem ``Negative-binomial arrival count'' (\S``Exponential clocks, Poisson counts, and the Chernoff method''),
-which also shows $\beta < 1$. That proof attains $\beta$ at
-$e^{t^*} = c (1 + \mu) / (\mu (1 + c)) > 1$ as
-$e^{-t^* c} \Phi_1(t^*) = \beta$, where
-$\Phi_M(t) = (1 + \mu - \mu e^{t})^{-M}$ is the moment generating function of
-$X_{a,M}$; note that $\theta = e^{t^* c}$.
+the law of Theorem ``Negative-binomial arrival count'' (\S``Exponential clocks,
+Poisson counts, and the Chernoff method''), which also shows $\beta < 1$. That
+proof attains $\beta$ at $e^{t^*} = c (1 + \mu) / (\mu (1 + c)) > 1$ as $e^{-t^*
+c} \Phi_1(t^*) = \beta$, where $\Phi_M(t) = (1 + \mu - \mu e^{t})^{-M}$ is the
+moment generating function of $X_{a,M}$; note that $\theta = e^{t^* c}$.
 
 (ii) Fix $a \in A$. At constant difficulty the work of a block is constant,
 so work is block count. Consider a time at which the honest chain has $m$
@@ -2110,15 +2063,14 @@ Definition~\ref{def:backbone}; the counting hypothesis on validly mined
 blocks is returned to in \S\ref{sec:protocol-forks}.
 
 \begin{remark}[Status of the $(c, L)$ assumption]\label{rem:cl-status}
-The paper conjectures that $(c, L)$ can be derived from the backbone
-parameters $(\mu, \gamma, s, \tau, E, f)$ and leaves the derivation out of
-scope (``not trivial and out of the scope of this paper'', ePrint 2019/226,
-Section~3.2, p.~8). No such derivation exists: in the classes of
-Definition~\ref{def:classes} it is an open problem.
-Proposition~\ref{prop:const-bound} covers only the constant-difficulty clock
-model and does not connect the variable-difficulty backbone to
-Assumption~\ref{ass:cl}. Every result of this volume that uses the
-assumption is conditional on it.
+The paper conjectures that $(c, L)$ can be derived from the backbone parameters
+$(\mu, \gamma, s, \tau, E, f)$ and leaves the derivation out of scope (``not
+trivial and out of the scope of this paper'', ePrint 2019/226, Section~3.2,
+p.~8). In the classes of Definition~\ref{def:classes} the derivation is an open
+problem. Proposition~\ref{prop:const-bound} covers only the constant-difficulty
+clock model and does not connect the variable-difficulty backbone to
+Assumption~\ref{ass:cl}. Every result of this volume that uses the assumption is
+conditional on it.
 \end{remark}
 
 \subsection{Security and succinctness of chain proofs}\label{sec:model-defs}
@@ -2259,22 +2211,21 @@ records no root. A full node accepts $B_\eta$ only if its header records
 $\mathsf{rt}_\eta.\mathsf{h}$.
 \end{construction}
 
-The construction has the following invariant: the header of $B_\eta$
-commits, through one root, to exactly the blocks strictly before it, and a
-head $B_\eta$ commits to $n=\eta$ leaves, $n$ denoting this leaf count
-below. The root's fields other than its hash
-field are not recorded; a verifier recomputes the root tuple from its two
-children, which the hash field binds (Lemma~\ref{lem:aggregate-binding}).
-The range of ePrint 2019/226, Section~2, is the instance whose tuples carry
-the hash field alone; the paper's difficulty Merkle mountain range is the
-instance of Definition~\ref{def:diff-mmr}. The one further header field is
-the paper's only consensus change (Section~4.2). The paper indexes the
-committing block and its range inconsistently; the invariant fixes one
-indexing, and the paper's is not carried. In the classes of
-Definition~\ref{def:classes}, this commitment from the genesis block is the
-paper's design and no Zcash rule specifies it; the specified commitment is
-the epoch-scoped instance of ``The chain-history commitment''
-(\S\ref{sec:history}), from which nothing is concluded here.
+The construction has the following invariant: the header of $B_\eta$ commits,
+through one root, to exactly the blocks strictly before it, and a head $B_\eta$
+commits to $n=\eta$ leaves, $n$ denoting this leaf count below. The root's
+fields other than its hash field are not recorded; a verifier recomputes the
+root tuple from its two children, which the hash field binds
+(Lemma~\ref{lem:aggregate-binding}). The range of ePrint 2019/226, Section~2, is
+the instance whose tuples carry the hash field alone; the paper's difficulty
+Merkle mountain range is the instance of Definition~\ref{def:diff-mmr}. The one
+further header field is the paper's only consensus change (Section~4.2). The
+paper indexes the committing block and its range inconsistently; the invariant
+fixes one indexing, and the paper's is not carried. In the classes of
+Definition~\ref{def:classes}, this commitment from the genesis block is designed
+but unspecified; the specified commitment is the epoch-scoped instance of ``The
+chain-history commitment'' (\S\ref{sec:history}), from which nothing is
+concluded here.
 
 One sample at index $j\in\{1,\dots,n\}$ against a head $B_\eta$ must establish
 three facts: that the sampled block is leaf $j$ under the head's root, that
@@ -3214,10 +3165,10 @@ data, and the points are a function of the head.
 
 The paper's statement that ``there only exists a single valid
 non-interactive proof'' (ePrint 2019/226, Section~8.1) holds only under a
-canonical encoding, which no ZIP specifies. ZIP 221, ``Security and Privacy
-Considerations'' records that, because FlyClient proofs are non-interactive
-and publicly verifiable, ``they could be shared among many light clients
-after the initial server interaction''.
+canonical encoding, which ZIP 221 does not specify. ZIP 221, ``Security and
+Privacy Considerations'', records that, because FlyClient proofs are
+non-interactive and publicly verifiable, ``they could be shared among many
+light clients after the initial server interaction''.
 
 \subsection{The security theorem}\label{sec:protocol-theorem}
 
@@ -3422,40 +3373,38 @@ range of blocks to which each header commits.
 
 \subsection{The deployed chain commitment}\label{sec:history-deployed}
 
-ZIP 221 (Final), ``FlyClient - Consensus-Layer Changes'', changes the
-semantics of the block header and the consensus rules from Heartwood. The
-$32$-byte header field that held the root of the Sapling note commitment tree
-instead commits to the root of a Merkle mountain range
-(Definition~\ref{def:mmr}; ZIP 221, ``Terminology'': a binary hash tree that
-admits appends of new leaves ``without changing the value of existing
-nodes'') whose nodes carry aggregated metadata. Its leaves are the blocks from
-the last activation height below the committing block up to the parent of
-that block: the \emph{epoch tree} of Definition~\ref{def:epoch-tree}. ZIP 221
-thus deploys the invariant of Construction~\ref{def:chain-commitment}
-restricted to one \emph{upgrade epoch}, the heights from one activation
-height up to the next (Definition~\ref{def:upgrade-epoch}), and not from the
-genesis block. The tree and its node fields $1$ to $14$ are ZIP 221's; fields
-$15$ to $17$ are ZIP 258's (Draft, in force from NU6.3 by
-Definition~\ref{def:zip-status}); and from NU5 the root is committed as the
-first input of the \emph{block commitment hash}, a personalised hash of the
-root together with the block's authorising-data root (ZIP 244; ``The block
-commitment hash'', \S\ref{sec:history-blockcommit}). Seven node fields serve
-reasoning about difficulty without matching the node of
+ZIP 221, ``FlyClient - Consensus-Layer Changes'', changes the semantics of the
+block header and the consensus rules from Heartwood. The $32$-byte header field
+that held the root of the Sapling note commitment tree instead commits to the
+root of a Merkle mountain range (Definition~\ref{def:mmr}; ZIP 221,
+``Terminology'': a binary hash tree that admits appends of new leaves ``without
+changing the value of existing nodes'') whose nodes carry aggregated metadata.
+Its leaves are the blocks from the last activation height below the committing
+block up to the parent of that block: the \emph{epoch tree} of
+Definition~\ref{def:epoch-tree}. ZIP 221 thus deploys the invariant of
+Construction~\ref{def:chain-commitment} restricted to one \emph{upgrade epoch},
+the heights from one activation height up to the next
+(Definition~\ref{def:upgrade-epoch}), and not from the genesis block. The tree
+and its node fields $1$ to $14$ are ZIP 221's; fields $15$ to $17$, carried from
+NU6.3, are ZIP 258's (``Changes to ZIP 221''); and from NU5 the root is
+committed as the first input of the \emph{block commitment hash}, a personalised
+hash of the root together with the block's authorising-data root (ZIP 244; ``The
+block commitment hash'', \S\ref{sec:history-blockcommit}). Seven node fields
+serve reasoning about difficulty without matching the node of
 Definition~\ref{def:diff-mmr} (ePrint 2019/226, Definition~7) field for field
 (Remark~\ref{rem:flyclient-fields}). Each term of this paragraph carries here
 only its defining clause; its definition is in the subsection named.
 
-The purpose of the commitment, after ZIP 221, ``Motivation'', is to let a
-light client verify, with a number of headers logarithmic rather than linear
-in the chain length and correctly with high probability, the validity of a
-chain received from a full node, the inclusion of a block in it, and metadata
-of any block or range of blocks; the commitment also admits subtree proofs,
-which check only blocks later than the most recently verified one.
-Transaction inclusion within a block is left to ZIP 307 (Draft). No claim of
-this paragraph is proved in this section; the protocol that would realise it
-is that of ``The FlyClient protocol'' (\S\ref{sec:protocol}), and its
-relation to the deployed commitment is classified in ``The deployment
-boundary'' (\S\ref{sec:boundary}).
+The purpose of the commitment, after ZIP 221, ``Motivation'', is to let a light
+client verify, with a number of headers logarithmic rather than linear in the
+chain length and correctly with high probability, the validity of a chain
+received from a full node, the inclusion of a block in it, and metadata of any
+block or range of blocks; the commitment also admits subtree proofs, which check
+only blocks later than the most recently verified one. Transaction inclusion
+within a block is left to ZIP 307. No claim of this paragraph is proved in this
+section; the protocol that would realise it is that of ``The FlyClient
+protocol'' (\S\ref{sec:protocol}), and its relation to the deployed commitment
+is classified in ``The deployment boundary'' (\S\ref{sec:boundary}).
 
 \subsection{Upgrade epochs and epoch trees}\label{sec:history-epochs}
 
@@ -3548,13 +3497,14 @@ $B_{\eta'}$ itself:
   final treestate of $B_{\eta'}$ (\emph{Ironwood Guide}, \S``Anchors'',
   Definition ``Treestate and anchor'');
 \item[(14)] field $\mathsf{nOrchardTxCount}$ is the number of transactions of
-  $B_{\eta'}$ in which $\mathsf{vActionsOrchard}$ is non-empty
-  (\emph{Ironwood Guide}, \S``The transaction format'');
+  $B_{\eta'}$ that contain an Orchard-pool Action, in versions $5$ and~$6$
+  those whose field $\mathsf{vActionsOrchard}$ is non-empty (\emph{Ironwood
+  Guide}, \S``The transaction format'');
 \item[(15)--(17)] fields $\mathsf{hashEarliestIronwoodRoot}$,
   $\mathsf{hashLatestIronwoodRoot}$ and $\mathsf{nIronwoodTxCount}$ are the
-  Ironwood-pool anchor of $B_{\eta'}$ and the number of its transactions in
-  which $\mathsf{vActionsIronwood}$ is non-empty, computed as fields $12$ to
-  $14$.
+  Ironwood-pool anchor of $B_{\eta'}$ and the number of its transactions that
+  contain an Ironwood-pool Action, in version~$6$ those whose field
+  $\mathsf{vActionsIronwood}$ is non-empty, computed as fields $12$ to $14$.
 \end{enumerate}
 The \emph{parent rule}: an internal node with left child $\ell$ and right
 child $r$ takes each earliest field ($2$, $4$, $6$, $9$, $12$, $15$) from
@@ -3563,9 +3513,8 @@ it sums the additive fields, field $8$ modulo $2^{256}$ and the per-pool
 counts $11$, $14$ and $17$ in $\Z$; and it sets field $1$ by
 Construction~\ref{def:history-tree}, the personalised hash of
 $\mathrm{ser}(\ell) \,\|\, \mathrm{ser}(r)$. Fields $12$ to $14$ are
-ZIP 221's own, added at NU5 (ZIP 252). Fields $15$ to $17$ are ZIP 258's,
-``Changes to ZIP 221'' (Draft), whose rules apply from NU6.3 activation
-(Definition~\ref{def:zip-status}).
+ZIP 221's own, carried from NU5. Fields $15$ to $17$ are ZIP 258's, ``Changes
+to ZIP 221'', carried from NU6.3.
 \end{definition}
 
 For field $8$, ZIP 221, ``Tree Node specification'', states that
@@ -3683,45 +3632,48 @@ in minimal form (Definition~\ref{def:compactsize}); and each pool-root field
 as $\mathsf{LEBS2OSP}_{256}$ of the root, as the specification encodes the
 Orchard anchor (protocol specification, \S``Transaction Encoding and
 Consensus''). For a node $v$, $\mathrm{ser}(v)$ is the concatenation of the
-encodings of its fields in field order. The \emph{field vector} of an
-upgrade epoch is:
+encodings of its fields in field order. The \emph{field vector} of an upgrade
+epoch is the one set by the last upgrade, up to and including the upgrade with
+which the epoch begins, that changed it. Of the upgrades that
+Definition~\ref{def:upgrades} names, three set it:
 \begin{enumerate}
-\item fields $1$ to $11$ in the Heartwood and Canopy upgrade epochs;
-\item fields $1$ to $14$ in the NU5, NU6, NU6.1 and NU6.2 upgrade epochs;
-\item fields $1$ to $17$ in the NU6.3 and NU7 upgrade epochs.
+\item Heartwood set fields $1$ to $11$;
+\item NU5 set fields $1$ to $14$;
+\item NU6.3 set fields $1$ to $17$.
 \end{enumerate}
-The vectors are named by their fields. ZIP 221, ``Tree Node
-specification'', omits fields $12$ to $14$ ``before NU5 activation'', and
-ZIP 258, ``Changes to ZIP 221'', omits fields $15$ to $17$ ``before NU6.3
-activation''; neither says whether the height of a leaf's block or that of
-the committing block governs, and the two differ only for the tree committed
-by an activation block. \emph{Adopted reading}, resolving that ambiguity:
-every node of $\mathcal{T}_\eta$ uses the field vector of the upgrade epoch
-beginning at $\alpha(\eta)$, the upgrade epoch of its leaves.
+An upgrade that changes no node field keeps the vector: Canopy kept that of
+Heartwood, and NU7 that of NU6.3. The vectors are named by their fields. ZIP
+221, ``Tree Node specification'', omits fields $12$ to $14$ ``before NU5
+activation'', and ZIP 258, ``Changes to ZIP 221'', omits fields $15$ to $17$
+``before NU6.3 activation''; neither says whether the height of a leaf's block
+or that of the committing block governs, and the two differ only for the tree
+committed by an activation block. \emph{Adopted reading}, resolving that
+ambiguity: every node of $\mathcal{T}_\eta$ uses the field vector of the upgrade
+epoch beginning at $\alpha(\eta)$, the upgrade epoch of its leaves.
 \end{definition}
 
 The reading is adopted for the following reason. Under the other reading the
 tree $\mathcal{T}_A$ committed by $B_A$, at an activation height $A$ that adds
-fields, would serialise every node of the previous upgrade epoch with the
-added fields; every internal node would change value, and $\mathcal{T}_A$
-would not be an append of $\mathcal{T}_{A-1}$, contrary to the property by
-which ZIP 221, ``Terminology'', defines a Merkle mountain range. The ZIP's
-pseudocode, which takes a leaf's Orchard fields from the leaf's own block and
-serialises them only when present, is consistent with the reading. Two
-consequences rest on it: $\mathcal{T}_A$ uses the previous upgrade epoch's
-vector, and $\mathcal{T}_{A+1}$ is the first tree with the new one; under the
-other reading $\mathcal{T}_A$ would carry the new vector. For NU7, no ZIP among
-the sources of NU7 consensus changes listed in ZIP 259 (Draft), ``NU7 consensus
-changes'', amends ZIP 221 or ZIP 244, so the nodes of the trees of the NU7
-upgrade epoch carry fields $1$ to $17$ under either reading.
+fields, would serialise every node of the previous upgrade epoch with the added
+fields; every internal node would change value, and for $A - 1 > \alpha(A)$ the
+tree $\mathcal{T}_A$ would not be an append of $\mathcal{T}_{A-1}$, contrary to
+the property by which ZIP 221, ``Terminology'', defines a Merkle mountain range.
+The ZIP's pseudocode, which takes a leaf's Orchard fields from the leaf's own
+block and serialises them only when present, is consistent with the reading, as
+is the branch ID under which ZIP 221 hashes the tree, that of the leaves'
+upgrade epoch (Definition~\ref{def:tree-branch}). Two consequences rest on it:
+$\mathcal{T}_A$ uses the previous upgrade epoch's vector, and
+$\mathcal{T}_{A+1}$ is the first tree with the new one; under the other reading
+$\mathcal{T}_A$ would carry the new vector. At an activation height whose
+upgrade changes no node field the two readings agree.
 
-The fixed-width fields occupy $144$, $208$ and $272$ bytes in the three
-vectors, and the three, four and five CompactSize fields $1$ to $9$ bytes
-each, so a serialised node has $147$ to $171$, $212$ to $244$ and $277$ to
-$317$ bytes, the ranges that ZIP 221 and ZIP 258 state. A toy chain computed
-by script illustrates the reading, with an
-activation block that commits a tree of the previous vector and the next
-block the first to commit a tree of the new one; it establishes nothing.
+The fixed-width fields occupy $144$, $208$ and $272$ bytes in these three
+vectors, and the three, four and five CompactSize fields $1$ to $9$ bytes each,
+so a serialised node has $147$ to $171$, $212$ to $244$ and $277$ to $317$
+bytes, the ranges that ZIP 221 and ZIP 258 state. A toy chain computed by script
+illustrates the reading, with an activation block that commits a tree of the
+previous vector and the next block the first to commit a tree of the new one; it
+establishes nothing.
 
 % compute/mmr.py:
 % [sec:history-nodes] every node of the Bag_L tree over consecutive heights,
@@ -3776,73 +3728,60 @@ states the identity.
 % [sec:history-nodes] median-time-past never decreases and rises by >= 1 s
 %   every 11 blocks; blocks >= 11 * 5399 = 59389 heights apart have
 %   non-strictly ordered timestamps, >= 11 * 5400 = 59400 strictly ordered
+% evergreen/flyclient/numbers.py: 5400 > 11 s iff s <= 490 (whole seconds)
 \begin{remark}[Non-monotone timestamps]\label{rem:timestamps}
-Consensus bounds the field $\mathsf{nTime}$ of a block below, strictly above
-the median of the timestamps of the preceding eleven blocks, and above, by
-that median plus $90$ minutes (protocol specification, \S``Block Header
-Encoding and Consensus''; \emph{Consensus Guide}, \S``Difficulty adjustment''). It orders two timestamps only at a distance: the
-median-time-past never decreases and rises by at least one second every
-eleven blocks, so a block at least $11 \cdot 5{,}400 = 59{,}400$ heights
-after another has the strictly later timestamp. By the same count,
-$\mathsf{nLatestTimestamp} \ge \mathsf{nEarliestTimestamp}$ holds for every node
-with $\mathsf{nLatestHeight} - \mathsf{nEarliestHeight} \ge 11 \cdot 5{,}399 =
-59{,}389$, and for a leaf, whose two timestamps are equal; for smaller spans
-this argument gives no order. ZIP 221, ``Tree Node specification'', says that
-the reverse order ``may occur within subtrees smaller than
-$\mathsf{PoWMedianBlockSpan}$ blocks''; this is an
-example, not a bound. A block whose timestamp lies up to $90$ minutes ahead
-of the median exceeds the timestamps of the later blocks whose timestamps
-track real time, until real time passes it, and $90$ minutes spans more than
-eleven target spacings (protocol specification, \S``Constants''; from NU7,
-ZIP 218).
+Consensus bounds the field $\mathsf{nTime}$ of a block below, strictly above the
+median of the timestamps of the preceding eleven blocks, and above, by that
+median plus $90$ minutes (protocol specification, \S``Block Header Encoding and
+Consensus''; \emph{Consensus Guide}, \S``Difficulty adjustment''). It orders two
+timestamps only at a distance: the median-time-past never decreases and rises by
+at least one second every eleven blocks, so a block at least $11 \cdot 5{,}400 =
+59{,}400$ heights after another has the strictly later timestamp. By the same
+count, $\mathsf{nLatestTimestamp} \ge \mathsf{nEarliestTimestamp}$ holds for
+every node with $\mathsf{nLatestHeight} - \mathsf{nEarliestHeight} \ge 11 \cdot
+5{,}399 = 59{,}389$, and for a leaf, whose two timestamps are equal; for smaller
+spans this argument gives no order. ZIP 221, ``Tree Node specification'', says
+that the reverse order ``may occur within subtrees smaller than
+$\mathsf{PoWMedianBlockSpan}$ blocks''; this is an example, not a bound. A block
+whose timestamp lies up to $90$ minutes ahead of the median exceeds the
+timestamps of the later blocks whose timestamps track real time, until real time
+passes it, and $90$ minutes spans more than eleven target spacings for every
+spacing of at most $490$ seconds, among them the $75$ seconds that Blossom set
+and the $25$ seconds that NU7 set (protocol specification, \S``Constants'').
 \end{remark}
 
 \subsection{The epoch tree and its root commitment}\label{sec:history-tree}
 
 The tree is defined from the prose of ZIP 221, ``Background'',
 ``Specification'', ``Tree Node specification'' and ``Block header semantics
-and consensus rules'', with ZIP 258, ``Changes to ZIP 221''. That prose is
-ambiguous at two points, both at an activation block: the field vector,
-settled by the adopted reading of Definition~\ref{def:field-vector}, and the
-branch ID of the personalisation, settled by
-Definition~\ref{def:tree-branch}. The pseudocode of ZIP 221 is cited only as
-corroboration of the two readings; it carries editorial defects, among them
-in the serialisation of the Orchard fields, none of which bears on either
-reading.
+and consensus rules'', with ZIP 258, ``Changes to ZIP 221''. That prose
+leaves one point open, the field vector at an activation block, which the
+adopted reading of Definition~\ref{def:field-vector} settles. The pseudocode of
+ZIP 221 is cited only as corroboration.
 
 \begin{definition}[Branch ID of a tree]\label{def:tree-branch}
-ZIP 221, ``Tree Node specification'', states that the personalisation
-encodes ``the consensus branch ID for the epoch of the block containing the
-commitment'', and continues: ``Which is to say, each node in the tree
-commits to the consensus branch that produced it.'' The two sentences agree
-at every $\eta > A_H$ that is not an activation height, since $B_\eta$ and
-the leaves of $\mathcal{T}_\eta$ then lie in one upgrade epoch. At an
-activation height $A > A_H$ the first names the upgrade epoch beginning at
-$A$ and the second the upgrade epoch of the leaves
-$B_{\alpha(A)}, \dots, B_{A-1}$. At $A_H$ no epoch tree is defined
-(Definition~\ref{def:epoch-tree}). \emph{Adopted reading}, resolving an
-ambiguity of specified text: the branch ID $b(\mathcal{T})$ of an epoch tree
-$\mathcal{T}$ is the consensus branch ID of the upgrade epoch whose blocks
-are the leaves of $\mathcal{T}$, and every internal node and the root
-commitment of $\mathcal{T}$ are hashed under it.
+The \emph{branch ID} $b(\mathcal{T})$ of an epoch tree $\mathcal{T}$ is the
+consensus branch ID of the upgrade epoch whose blocks are the leaves of
+$\mathcal{T}$, and every internal node and the root commitment of $\mathcal{T}$
+are hashed under it (ZIP 221, ``Tree Node specification''). At a height $\eta >
+A_H$ that is not an activation height, the committing block $B_\eta$ lies in the
+upgrade epoch of the leaves of $\mathcal{T}_\eta$. At an activation height $A >
+A_H$ it does not: the leaves $B_{\alpha(A)}, \dots, B_{A-1}$ of $\mathcal{T}_A$
+form the upgrade epoch that ends below $A$, and $b(\mathcal{T}_A)$ is the branch
+ID of that epoch, not that of $B_A$. At $A_H$ no epoch tree is defined
+(Definition~\ref{def:epoch-tree}).
 \end{definition}
 
-The reading is adopted for three reasons. (1) ``Which is to say'' introduces
-the second sentence as a restatement of the first, and it is the sentence
-that assigns a branch ID to each node. (2) Under the first reading the tree
-committed by $B_A$ would not be an append of the tree committed by
-$B_{A-1}$, every internal node changing value, contrary to the property by
-which ZIP 221, ``Terminology'', defines a Merkle mountain range (the reason
-for which Definition~\ref{def:field-vector} adopts the leaves' vector); and
-the whole previous upgrade epoch would be rehashed in one block, the cost
-that ZIP 221, ``Header Format Change'', calls impractical and avoids by a
-special case at the Heartwood activation block and at no later one. (3) The
-pseudocode of ZIP 221 hashes each parent under the branch ID of its left
-child and the root commitment under that of the root node, each leaf
-carrying the branch ID of its own block. Every later statement about the
-tree committed by an activation block rests on this reading and cites it;
-under the first reading each holds with the branch ID of the new upgrade
-epoch in place of $b(\mathcal{T}_A)$.
+The rule preserves the property by which ZIP 221, ``Terminology'', defines a
+Merkle mountain range, the reason for which Definition~\ref{def:field-vector}
+adopts the leaves' vector: for $A - 1 > \alpha(A)$ the tree committed by $B_A$
+is an append of the tree committed by $B_{A-1}$. Under the branch ID of $B_A$
+every internal node would change value, and the whole previous upgrade epoch
+would be rehashed in one block, the cost that ZIP 221, ``Header Format Change'',
+calls impractical and avoids by a special case at the Heartwood activation block
+and at no later one. The pseudocode of ZIP 221 accordingly hashes each parent
+under the branch ID of its left child and the root commitment under that of the
+root node, each leaf carrying the branch ID of its own block.
 
 % compute/history.py:
 % [sec:history-tree] 12 ASCII bytes + 4-byte little-endian branch ID = 16
@@ -3884,12 +3823,6 @@ $\mathtt{0B}\ \mathtt{23}\ \mathtt{B9}\ \mathtt{F5}$.
 %   personalisation 'ZcashHistory' || A6 75 FF E9
 % [sec:history-tree] NU5 0xC2D6D0B4 (ZIP 252, fields 1 to 14):
 %   personalisation 'ZcashHistory' || B4 D0 D6 C2
-% [sec:history-tree] NU6 0xC8E71055 (ZIP 253, fields 1 to 14):
-%   personalisation 'ZcashHistory' || 55 10 E7 C8
-% [sec:history-tree] NU6.1 0x4DEC4DF0 (ZIP 255, fields 1 to 14):
-%   personalisation 'ZcashHistory' || F0 4D EC 4D
-% [sec:history-tree] NU6.2 0x5437F330 (ZIP 257, fields 1 to 14):
-%   personalisation 'ZcashHistory' || 30 F3 37 54
 % [sec:history-tree] NU6.3 0x37A5165B (ZIP 258, fields 1 to 17):
 %   personalisation 'ZcashHistory' || 5B 16 A5 37
 % [sec:history-tree] NU7 0x77190AD9 (ZIP 259, fields 1 to 17):
@@ -3908,24 +3841,19 @@ Canopy & $\mathtt{0xE9FF75A6}$ & ZIP 251 & $\mathtt{A6\ 75\ FF\ E9}$ &
   $1$ to $11$ \\
 NU5 & $\mathtt{0xC2D6D0B4}$ & ZIP 252 & $\mathtt{B4\ D0\ D6\ C2}$ &
   $1$ to $14$ \\
-NU6 & $\mathtt{0xC8E71055}$ & ZIP 253 & $\mathtt{55\ 10\ E7\ C8}$ &
-  $1$ to $14$ \\
-NU6.1 & $\mathtt{0x4DEC4DF0}$ & ZIP 255 & $\mathtt{F0\ 4D\ EC\ 4D}$ &
-  $1$ to $14$ \\
-NU6.2 & $\mathtt{0x5437F330}$ & ZIP 257 & $\mathtt{30\ F3\ 37\ 54}$ &
-  $1$ to $14$ \\
-NU6.3 & $\mathtt{0x37A5165B}$ & ZIP 258 (Draft) &
-  $\mathtt{5B\ 16\ A5\ 37}$ & $1$ to $17$ \\
-NU7 & $\mathtt{0x77190AD9}$ & ZIP 259 (Draft) &
-  $\mathtt{D9\ 0A\ 19\ 77}$ & $1$ to $17$ \\
+NU6.3 & $\mathtt{0x37A5165B}$ & ZIP 258 & $\mathtt{5B\ 16\ A5\ 37}$ &
+  $1$ to $17$ \\
+NU7 & $\mathtt{0x77190AD9}$ & ZIP 259 & $\mathtt{D9\ 0A\ 19\ 77}$ &
+  $1$ to $17$ \\
 \bottomrule
 \end{tabular}
-\caption{The branch IDs entering the personalisation
-$\texttt{ZcashHistory} \,\|\, \beta$ of Construction~\ref{def:history-tree}:
-one row per upgrade epoch that bears an epoch tree, each tree hashed under
-its own personalisation, with the ZIP that fixes the branch ID (ZIP 258,
-``NU6.3 deployment''; ZIP 259, ``NU7 network constants''), the
-little-endian bytes $\beta$ and the field vector of
+\caption{Examples of the personalisation
+$\texttt{ZcashHistory} \,\|\, \beta$ of Construction~\ref{def:history-tree}.
+Every upgrade epoch from Heartwood on bears epoch trees, hashed under its own
+personalisation, whose last four bytes are the little-endian encoding $\beta$
+of the branch ID; the ZIP that deploys the upgrade fixes the branch ID (ZIP 200,
+``Specification''). The rows are the upgrades from Heartwood on that
+Definition~\ref{def:upgrades} names; the last column is the field vector of
 Definition~\ref{def:field-vector}.}
 \label{tab:branch-ids}
 \end{table}
@@ -3942,9 +3870,9 @@ specification''). It is not field $1$ of the root node: the committed value
 covers the root's aggregates, namely the total work modulo $2^{256}$, the
 first and last timestamps, target bits and heights, the boundary pool roots
 and the per-pool counts. When $\alpha(\eta) = \eta - 1$ the tree has one
-leaf, which is its root node, and the value is defined there too. ZIP 258,
-``Changes to ZIP 221'', leaves the definition unchanged apart from the added
-fields.
+leaf, which is its root node, and the value is defined there too. Added node
+fields change the value only through $\mathrm{ser}$, as ZIP 258, ``Changes to
+ZIP 221'', states for NU6.3.
 \end{definition}
 
 \begin{definition}[History input of a block]\label{def:history-input}
@@ -3976,48 +3904,45 @@ block hashes bind the headers of the leaf blocks.
 \end{proposition}
 
 \begin{proof}
-The proposition is the ZIP 221 instance of
-Lemma~\ref{lem:aggregate-binding}(1), whose hypotheses are checked as
-follows. \emph{Serialisation.} The branch ID $b$ fixes one upgrade epoch and
-hence one field vector for both trees (Table~\ref{tab:branch-ids};
-Definitions~\ref{def:tree-branch} and~\ref{def:field-vector}). Its field
-order is fixed, and each field is of fixed width or a minimal CompactSize,
-whose first byte fixes its length (Definition~\ref{def:compactsize}). A
-serialised node therefore parses field by field: $\mathrm{ser}$ is
-injective, and no serialised node is a proper prefix of another, since the
-two parse to the same fields up to the end of the shorter and the number of
-fields is fixed; minimality makes $\mathrm{ser}$ a function of the node.
-\emph{Root and shape.} If the root commitments are equal, then the two root
-serialisations are equal, or they are distinct inputs with equal images, a
+The proposition is the ZIP 221 instance of Lemma~\ref{lem:aggregate-binding}(1),
+whose hypotheses are checked as follows. \emph{Serialisation.} The branch ID
+$b$, unique to one upgrade (ZIP 200, ``Specification''), fixes one upgrade epoch
+and hence one field vector for both trees (Definitions~\ref{def:tree-branch}
+and~\ref{def:field-vector}). Its field order is fixed, and each field is of
+fixed width or a minimal CompactSize, whose first byte fixes its length
+(Definition~\ref{def:compactsize}). A serialised node therefore parses field by
+field: $\mathrm{ser}$ is injective, and no serialised node is a proper prefix of
+another, since the two parse to the same fields up to the end of the shorter and
+the number of fields is fixed; minimality makes $\mathrm{ser}$ a function of the
+node. \emph{Root and shape.} If the root commitments are equal, then the two
+root serialisations are equal, or they are distinct inputs with equal images, a
 collision. Equal root nodes have equal $\mathsf{nEarliestHeight}$ and
 $\mathsf{nLatestHeight}$, hence equal leaf count $n$ by
-Lemma~\ref{lem:leaf-count}, hence the same shape $M^L_n$. The shape fixes
-which positions are leaves, so no leaf of one tree is compared with an
-internal node of the other, although the tree carries no layer tags
-(ZIP 221, ``Tree nodes'', identifies leaves by their block range of $1$).
-\emph{Extraction.} Lemma~\ref{lem:aggregate-binding}(1) then yields a
-collision at the first level of disagreement. \emph{Headers.} Field $1$ of
-each leaf is the SHA-256d block hash of its header
-(Definition~\ref{def:header}; \emph{Crypto Guide}, \S``The transparent
-layer's hashes''); equal leaves with distinct headers are a collision of
-SHA-256d.
+Lemma~\ref{lem:leaf-count}, hence the same shape $M^L_n$. The shape fixes which
+positions are leaves, so no leaf of one tree is compared with an internal node
+of the other, although the tree carries no layer tags (ZIP 221, ``Tree nodes'',
+identifies leaves by their block range of $1$). \emph{Extraction.}
+Lemma~\ref{lem:aggregate-binding}(1) then yields a collision at the first level
+of disagreement. \emph{Headers.} Field $1$ of each leaf is the SHA-256d block
+hash of its header (Definition~\ref{def:header}; \emph{Crypto Guide}, \S``The
+transparent layer's hashes''); equal leaves with distinct headers are a
+collision of SHA-256d.
 \end{proof}
 
 \begin{proposition}[Binding of range transaction counts]\label{prop:counts}
 Let a node $v$ of $\mathcal{T}_\eta$ be authenticated by an inclusion path
 (Definition~\ref{def:mmr-path}, in the tuple form of
 Definition~\ref{def:aggregating}, siblings as full node vectors) accepted
-against the chain-history root of the epoch tree of a chain the client
-trusts. Barring a collision as in Proposition~\ref{prop:history-binding},
-$v.\mathsf{nSaplingTxCount}$, and where present $v.\mathsf{nOrchardTxCount}$
-and $v.\mathsf{nIronwoodTxCount}$, equal the numbers of transactions in the
-blocks of the height range of $v$ in which $\mathsf{vSpendsSapling}$ or
-$\mathsf{vOutputsSapling}$, $\mathsf{vActionsOrchard}$ and
-$\mathsf{vActionsIronwood}$, respectively, are non-empty. Hence a client that
-obtains the transactions of those blocks, each authenticated against its
-block's transaction root, detects the withholding of any such transaction
-by a count mismatch, and a range whose count is zero contains none and may
-be skipped; the count does not identify the missing transaction.
+against the chain-history root of the epoch tree of a chain the client trusts.
+Barring a collision as in Proposition~\ref{prop:history-binding},
+$v.\mathsf{nSaplingTxCount}$, and where present $v.\mathsf{nOrchardTxCount}$ and
+$v.\mathsf{nIronwoodTxCount}$, equal the numbers of transactions in the blocks
+of the height range of $v$ that contain a Sapling spend or output, an
+Orchard-pool Action and an Ironwood-pool Action, respectively. Hence a client
+that obtains the transactions of those blocks, each authenticated against its
+block's transaction root, detects the withholding of any such transaction by a
+count mismatch, and a range whose count is zero contains none and may be
+skipped; the count does not identify the missing transaction.
 \end{proposition}
 
 \begin{proof}
@@ -4066,26 +3991,29 @@ statements about parallel consensus branches''.
 The header field $\mathsf{hashMerkleRoot}$ (Definition~\ref{def:header}) is
 the root of Bitcoin's SHA-256d transaction Merkle tree over the transaction
 identifiers of the block (protocol specification, \S``Block Header Encoding
-and Consensus''). The identifier of a version-$5$ or version-$6$ transaction
+and Consensus''). From version~$5$ on, the identifier of a transaction
 excludes its authorising data (ZIP 244; \emph{Ironwood Guide},
 \S``Transaction digests and signatures'', Definition ``Authorising-data
 digest; effecting and authorising data''), so for such transactions
 $\mathsf{hashMerkleRoot}$ does not commit to the authorising data; the
-identifier of a version-$4$ transaction covers its whole encoding. The
-version-$4$ format is valid until NU7, from which ZIP 2003 (Draft), deployed
-by ZIP 259 (Draft), makes it invalid.
+identifier of a transaction of an earlier version covers its whole encoding
+(protocol specification, \S``Transaction Identifiers''). From NU7 no
+transaction of a version before~$5$ is valid (ZIP 2003; protocol specification,
+\S``Transaction Consensus Rules'').
 
 \begin{construction}[Authorising-data root]\label{def:authdata-root}
 Let a block have the transactions $t_1, \dots, t_m$, where $m \ge 1$ because
 of the coinbase transaction. Leaf $i$ is the \emph{authorising-data
-commitment} of $t_i$: for version $5$, the digest $\mathsf{auth\_digest}$ of
-ZIP 244, ``Authorizing Data Commitment''; for version $6$, the digest of the
-\emph{Ironwood Guide}'s Definition ``Authorising-data digest; effecting and
-authorising data'' (ZIP 229 (Draft), ``Block Commitments'':
-$\mathsf{hashAuthDataRoot}$ takes the version-$6$ digest ``with no further
-structural change''); and for a transaction of a version before $5$, the
-$32$ bytes $\mathtt{0xFF}$, a placeholder used only in this tree and
-occurring only in blocks before NU7. The leaves are padded with leaves of
+commitment} of $t_i$. For a transaction of version $5$ or later it is the
+digest of the authorising data that the definition of its format fixes: for
+version $5$, the digest $\mathsf{auth\_digest}$ of ZIP 244, ``Authorizing Data
+Commitment''; for version $6$, the digest of the \emph{Ironwood Guide}'s
+Definition ``Authorising-data digest; effecting and authorising data''
+(ZIP 229, ``Block Commitments'': $\mathsf{hashAuthDataRoot}$ takes the
+version-$6$ digest ``with no further structural change''). For a transaction
+of a version before $5$ it is the $32$ bytes $\mathtt{0xFF}$, a placeholder
+used only in this tree and, as no such transaction is valid from NU7,
+occurring only in blocks before it. The leaves are padded with leaves of
 $32$ zero bytes to $2^{\lceil \log_2 m \rceil}$, and
 $\mathsf{hashAuthDataRoot}$ is the root of the binary Merkle tree of height
 $\lceil \log_2 m \rceil$ over them, each non-leaf node being
@@ -4137,8 +4065,8 @@ In this subsection $0^{32}$ denotes the string of $32$ zero bytes.
 %   (hashAuthDataRoot) + 32 (zero terminator) = 96 bytes; 'ZcashBlockCommit'
 %   is 16 bytes, no branch ID
 \begin{definition}[Block commitment hash]\label{def:block-commitments}
-For a block $B_\eta$ at a height in or after the NU5 upgrade epoch, the
-\emph{block commitment hash} is
+For a block $B_\eta$ at a height from NU5 on, the \emph{block commitment hash}
+is
 \begin{multline*}
   \mathsf{hashBlockCommitments}(B_\eta) := \\
   \mathsf{h}\bigl(\texttt{ZcashBlockCommit},\
@@ -4148,7 +4076,8 @@ For a block $B_\eta$ at a height in or after the NU5 upgrade epoch, the
 with $\mathsf{hashLightClientRoot}(\eta)$ the history input of
 Definition~\ref{def:history-input}, $\mathsf{hashAuthDataRoot}(B_\eta)$ the
 root of Construction~\ref{def:authdata-root} for $B_\eta$, and $0^{32}$ the
-\emph{terminator} (ZIP 244, ``Block Header Changes''). The input has
+\emph{terminator}, which a later upgrade may replace
+(Remark~\ref{rem:terminator}; ZIP 244, ``Block Header Changes''). The input has
 $32 + 32 + 32 = 96$ bytes, and the $16$-byte personalisation carries no
 branch ID. The history input is a function of the blocks before $B_\eta$;
 the authorising-data root is a function of $B_\eta$ itself.
@@ -4185,16 +4114,20 @@ inputs, and two accepted pairs with equal image $c$ are a collision.
 ZIP 244, ``Block Header Changes'', treats the value as ``a linked list of
 hashes terminated by arbitrary data'': a later upgrade may replace the
 terminator by the hash of a new structure that ends in its own terminator.
-The same section states two interoperability rules: fully validating nodes
-MUST always use the entire structure defined by the latest activated
-protocol version they support, and a third-party server that supports a
-later protocol version SHOULD provide a value that can be used in place of
+Definition~\ref{def:block-commitments} and Proposition~\ref{prop:reopen} then
+hold with that hash in place of $0^{32}$, a verifier being given it with the
+pair $(r, a)$. The same section states two interoperability rules: fully
+validating nodes MUST always use the entire structure defined by the latest
+activated protocol version they support, and a third-party server that supports
+a later protocol version SHOULD provide a value that can be used in place of
 the all-zero terminator, so that a light client can validate the parts it
-needs. No upgrade through NU7 replaces the terminator: ZIP 258, ``Changes to
-ZIP 221'', leaves $\mathsf{hashBlockCommitments}$ ``unaffected'' beyond the
-added node fields; ZIP 229, ``Block Commitments'', changes no structure; and
-no source of NU7 consensus changes listed in ZIP 259, ``NU7 consensus
-changes'', amends ZIP 244.
+needs.
+
+A change of the node fields or of the transaction formats needs no such
+replacement. Node fields enter through the history input: beyond them, ZIP 258,
+``Changes to ZIP 221'', leaves $\mathsf{hashBlockCommitments}$ ``unaffected''.
+A new transaction format enters through its leaves in the authorising-data
+root, as version~$6$ does (ZIP 229, ``Block Commitments'').
 \end{remark}
 
 \subsection{The header consensus rules}\label{sec:history-rules}
@@ -4237,10 +4170,9 @@ In the NU5 activation block $B_{A_{\mathrm{NU5}}}$, $A_{\mathrm{NU5}}$ the NU5
 activation height, the history input is
 $\mathsf{hashChainHistoryRoot}(\mathcal{T}_{A_{\mathrm{NU5}}})$, the root of
 the completed tree of the Canopy upgrade epoch. It is hashed under the Canopy
-branch ID $\mathtt{0xE9FF75A6}$ (ZIP 251) by the adopted reading of
-Definition~\ref{def:tree-branch}, the first sentence of ZIP 221 giving the
-NU5 branch ID instead, and it is built from nodes of fields $1$ to $11$ by
-the adopted reading of Definition~\ref{def:field-vector}. By
+branch ID $\mathtt{0xE9FF75A6}$ by Definition~\ref{def:tree-branch}, and it is
+built from nodes of fields $1$ to $11$ by the adopted reading of
+Definition~\ref{def:field-vector}. By
 Definition~\ref{def:commitment-rule} every valid block after the Heartwood
 activation block commits to the root of its epoch tree: directly in the
 Heartwood and Canopy upgrade epochs, and from NU5 as the first input of the
@@ -4287,8 +4219,8 @@ one. Then:
 \begin{enumerate}
 \item $B_A$ commits to the complete tree $\mathcal{T}_A$ over
   $B_{A'}, \dots, B_{A-1}$, the whole upgrade epoch beginning at $A'$,
-  hashed under that upgrade epoch's branch ID $b(\mathcal{T}_A)$ by the adopted
-  reading of Definition~\ref{def:tree-branch} and built with that upgrade
+  hashed under that upgrade epoch's branch ID $b(\mathcal{T}_A)$
+  (Definition~\ref{def:tree-branch}) and built with that upgrade
   epoch's field vector by the adopted reading of
   Definition~\ref{def:field-vector}; the commitment field equals
   $\mathsf{hashChainHistoryRoot}(\mathcal{T}_A)$ before NU5, and
@@ -4298,8 +4230,8 @@ one. Then:
   prefix of those of $\mathcal{T}_A$, so every ended upgrade epoch from
   Heartwood on is committed completely by exactly one header, that of the
   next activation block;
-\item the reset occurs at every upgrade, including those that leave the
-  field vector unchanged (Canopy, NU6, NU6.1, NU6.2 and NU7).
+\item the reset occurs at every upgrade after Heartwood, whether or not the
+  upgrade changes the field vector.
 \end{enumerate}
 \end{theorem}
 
@@ -4386,35 +4318,28 @@ Definition~\ref{def:commitment-rule}, item~(ii).
 % [sec:history-range] NU7 at A_NU7 = 26: B_{A_NU7} commits the NU6.3 upgrade
 %   epoch [22, 25] under 0x37A5165B; B_{A_NU7 + 1} starts the tree over [26]
 %   under 0x77190AD9 with the 17-field vector
-\begin{corollary}[The NU7 upgrade epoch]\label{cor:nu7-epoch}
-Let $A_{\mathrm{NU7}}$ be the NU7 activation height. The block
-$B_{A_{\mathrm{NU7}}}$ commits, as the first input of its block commitment
-hash, to the completed tree of the NU6.3 upgrade epoch, hashed under the
-NU6.3 branch ID $\mathtt{0x37A5165B}$ by the adopted reading of
-Definition~\ref{def:tree-branch}. The block $B_{A_{\mathrm{NU7}} + 1}$
-commits to a new tree over $B_{A_{\mathrm{NU7}}}$, hashed under the NU7
-branch ID $\mathtt{0x77190AD9}$ (ZIP 259, Draft) with the field vector of
-Definition~\ref{def:field-vector} for the NU7 upgrade epoch.
-\end{corollary}
-
-\begin{proof}
-The instance $A = A_{\mathrm{NU7}}$ of Theorem~\ref{thm:epoch-reset}, NU6.3
-being the upgrade that precedes NU7 (Definition~\ref{def:upgrades}), with the
-constants of ZIP 259, ``NU7 network constants'', and ZIP 258, ``NU6.3
-deployment''.
-\end{proof}
+\begin{example}[An upgrade that keeps the field vector]\label{cor:nu7-epoch}
+Let $A$ be the NU7 activation height; NU6.3 is the upgrade that precedes NU7.
+By Theorem~\ref{thm:epoch-reset} the block $B_A$ commits, as the first input of
+its block commitment hash, to the completed tree of the NU6.3 upgrade epoch,
+hashed under the NU6.3 branch ID $\mathtt{0x37A5165B}$ (ZIP 258, ``NU6.3
+deployment''). The block $B_{A+1}$ commits to a new tree, over $B_A$ alone,
+hashed under the NU7 branch ID $\mathtt{0x77190AD9}$ (ZIP 259, ``NU7 network
+constants''). The nodes of both trees have fields $1$ to $17$
+(Definition~\ref{def:field-vector}); the trees differ in their leaves and their
+personalisation.
+\end{example}
 
 \section{The deployment boundary}\label{sec:boundary}
 
-This section classifies every component of a Zcash FlyClient in the classes
-of Definition~\ref{def:classes}. It opens with one table that places each
+This section classifies every component of a Zcash FlyClient in the classes of
+Definition~\ref{def:classes}. It opens with one table that places each
 hypothesis of Theorem~\ref{thm:flyclient} and each obligation of
-Remark~\ref{rem:proof-obligations} in its class, with the cited fact that
-places it there. The subsections that follow elaborate the rows: the
-specified commitment and the absence of a specified consumer, the
-differences between the paper's commitment and the deployed one, the
-conditions that the ZIPs impose on any sample check of a Zcash verifier, and
-the open problems.
+Remark~\ref{rem:proof-obligations} in its class, with the cited fact that places
+it there. The subsections that follow elaborate the rows: the specified
+commitment and its unspecified consumers, the differences between the paper's
+commitment and the deployed one, the conditions that the ZIPs impose on any
+sample check of a Zcash verifier, and the open problems.
 
 \subsection{Classification of the security hypotheses}
 \label{sec:boundary-classes}
@@ -4439,8 +4364,8 @@ follows.
   (Definition~\ref{def:epoch-tree}, Construction~\ref{def:history-tree}), to
   whose chain-history root every header after the Heartwood activation block
   commits under Definition~\ref{def:commitment-rule}, enforced by consensus
-  (ZIPs 221 and 244; ZIP 258, Draft, whose rules are in force from NU6.3 by
-  Definition~\ref{def:zip-status}).
+  (ZIPs 221 and 244; for the fields carried from NU6.3, ZIP 258, ``Changes to
+  ZIP 221'').
 \item \emph{Collision resistance of the hash functions}: the functions are
   specified, namely personalised BLAKE2b-256 $\mathsf{h}$ for tree nodes, the
   chain-history root, the authorising-data root and the block commitment hash
@@ -4452,16 +4377,16 @@ follows.
 \item \emph{O1, binding within one upgrade epoch}: the commitment is
   specified (Definition~\ref{def:commitment-rule}), and the property is
   proved here of the specified object
-  (Proposition~\ref{prop:history-binding}); no normative text fixes the
-  property. \emph{O2, fork structure for ZIP 221 trees}: open, since it is
-  conditional on a sufficient sample check for those trees, which no
-  specification or result supplies
+  (Proposition~\ref{prop:history-binding}); the normative texts do not state
+  the property. \emph{O2, fork structure for ZIP 221 trees}: open, since it is
+  conditional on a sufficient sample check for those trees, which neither the
+  normative texts nor the paper supplies
   (Proposition~\ref{prop:zcash-sample}); Lemmas~\ref{lem:no-honest}
   and~\ref{lem:no-reuse} are stated for the paper's construction only.
   Hypothesis~6 of Theorem~\ref{thm:flyclient}, leaf--internal separation,
   enters only through Lemma~\ref{lem:no-honest} and shares the class of O2:
-  it is stated for the paper's construction, and for ZIP 221 trees no
-  specification or result supplies its counterpart.
+  it is stated for the paper's construction, and for ZIP 221 trees neither
+  supplies its counterpart.
 \item \emph{Composition across upgrade epochs}: open. Each upgrade epoch has
   its own tree (Theorem~\ref{thm:epoch-reset}), and ZIP 221 states no rule
   that chains them.
@@ -4479,18 +4404,18 @@ follows.
   Proposition~\ref{prop:total-work}).
 \item \emph{Assumption~\ref{ass:cl}, the transition checks of O3
   (Construction~\ref{def:node-checks}) and Assumption~\ref{ass:rewriting}
-  under the Zcash retarget rule}, in both of its regimes: open (protocol
-  specification, \S``Difficulty adjustment''; ZIP 218, Draft).
-\item \emph{Assumption~\ref{ass:discretisation}}: open for Zcash; no
-  analysis relates the work of individual blocks to the invalid segments of
-  a Zcash fork.
+  under the Zcash retarget rule}, whatever its averaging window and target
+  spacing: open (protocol specification, \S``Difficulty adjustment'').
+\item \emph{Assumption~\ref{ass:discretisation}}: open; the paper asserts the
+  step from the continuum to blocks without proof, and does not relate the
+  work of individual blocks to the invalid segments of a Zcash fork.
 \item \emph{O4, catch probability and sample count}: designed but
   unspecified, and proved in the paper's model under its hypotheses
   (Theorem~\ref{thm:optimal}; Proposition~\ref{prop:sample-count}).
-\item \emph{The random-oracle hypothesis on the sampling hash}: open. No ZIP
-  or specification section fixes a sampling hash for Zcash, so the
-  hypothesis has no object; the model is that of the \emph{Crypto Guide},
-  \S``The random oracle model''.
+\item \emph{The random-oracle hypothesis on the sampling hash}: open. The
+  normative texts fix no sampling hash for Zcash, so the hypothesis has no
+  object; the model is that of the \emph{Crypto Guide}, \S``The random oracle
+  model''.
 \item \emph{O5, grinding}: the transform of
   Construction~\ref{def:noninteractive} is designed but unspecified. Its
   Zcash transcript (header bytes, hash, domain separation, and map from
@@ -4554,11 +4479,11 @@ for the reasons stated above.
   Proposition~\ref{prop:total-work} \tabularnewline
 (7) & \raggedright $(c, L)$, transition checks, transition rewriting
   & \raggedright open problem
-  & \raggedright retarget rule of the specification; ZIP~218
+  & \raggedright retarget rule of the specification
   \tabularnewline
 (8) & \raggedright discretisation
   & \raggedright open problem
-  & \raggedright no analysis for Zcash \tabularnewline
+  & \raggedright asserted by the paper without proof \tabularnewline
 (9) & \raggedright O4: catch probability, sample count
   & \raggedright designed but unspecified
   & \raggedright Theorem~\ref{thm:optimal};
@@ -4590,49 +4515,46 @@ in full.}
 \end{table}
 
 The verifier as a whole is designed but unspecified. The protocol of ``The
-FlyClient protocol'' (\S\ref{sec:protocol}) exists with the paper's theorem
-in the paper's model; no ZIP specifies a Zcash instantiation; and the paper's
-model does not cover Zcash's retarget rule. The paper proves security only
-for its model of retargeting once per retarget epoch
+FlyClient protocol'' (\S\ref{sec:protocol}) exists with the paper's theorem in
+the paper's model; the normative texts specify no Zcash instantiation; and the
+paper's model does not cover Zcash's retarget rule. The paper proves security
+only for its model of retargeting once per retarget epoch
 (Definition~\ref{def:retarget}), places rules that retarget from a moving
-average outside it, and credits them with heuristic guarantees only
-(ePrint 2019/226, Section~3.1, pages~7--8); it names Ethereum there and does
-not name Zcash. ZIP 221, ``Security and Privacy Considerations'', names Zcash
-among the chains ``with rapidly adjusting difficulty'' that the paper leaves
-open.
+average outside it, and credits them with heuristic guarantees only (ePrint
+2019/226, Section~3.1, pages~7--8); it names Ethereum there and does not name
+Zcash. ZIP 221, ``Security and Privacy Considerations'', names Zcash among the
+chains ``with rapidly adjusting difficulty'' that the paper leaves open.
 
 \subsection{The specified commitment and its consumers}
 \label{sec:boundary-specified}
 
-Row (1) of Remark~\ref{rem:hypotheses} is the following. ZIP 221 (Final)
-specifies the tree, with FlyClient as its stated motivation (ZIP 221,
-``Motivation''). ZIP 221, ``FlyClient Requirements and Recommendations'',
-designates seven fields for reasoning about the difficulty adjustment over a
-range of blocks: $\mathsf{nEarliestTimestamp}$, $\mathsf{nLatestTimestamp}$,
+Row (1) of Remark~\ref{rem:hypotheses} is the following. ZIP 221 specifies the
+tree, with FlyClient as its stated motivation (ZIP 221, ``Motivation''). ZIP
+221, ``FlyClient Requirements and Recommendations'', designates seven fields for
+reasoning about the difficulty adjustment over a range of blocks:
+$\mathsf{nEarliestTimestamp}$, $\mathsf{nLatestTimestamp}$,
 $\mathsf{nEarliestTargetBits}$, $\mathsf{nLatestTargetBits}$,
 $\mathsf{nEarliestHeight}$, $\mathsf{nLatestHeight}$ and
-$\mathsf{nSubTreeTotalWork}$ (Remark~\ref{rem:flyclient-fields}). The pool
-roots and transaction counts are its ``Non-FlyClient Commitments''. No ZIP or
-specification section specifies a consumer of the tree, a proof object or a
-verifier. The specified class depends on no implementation:
-Definition~\ref{def:zip-status} places the fields of ZIP 258 (Draft) in force
-from NU6.3.
+$\mathsf{nSubTreeTotalWork}$ (Remark~\ref{rem:flyclient-fields}). The pool roots
+and transaction counts are its ``Non-FlyClient Commitments''. The normative
+texts specify the commitment and no consumer of it: they define neither a proof
+object nor a verifier.
 
 \begin{remark}[Recomputation against proof verification]\label{rem:recompute}
 The consensus rule of Definition~\ref{def:commitment-rule} is an equality
 between the commitment field of a header and a value that the validator
 recomputes from the chain it holds: $\mathsf{hashChainHistoryRoot}(
 \mathcal{T}_\eta)$ in the Heartwood and Canopy upgrade epochs, and the block
-commitment hash from NU5 (protocol specification, \S``Block Header Encoding
-and Consensus''; ZIP 221, ``Block header semantics and consensus rules'';
-ZIP 244, ``Block Header Changes''). No ZIP or specification section defines
-an inclusion proof for the tree, a proof object or a verification
-algorithm. The operation that the paper's verifier performs,
-Construction~\ref{def:per-sample}, is therefore unspecified for Zcash.
+commitment hash from NU5 (protocol specification, \S``Block Header Encoding and
+Consensus''; ZIP 221, ``Block header semantics and consensus rules''; ZIP 244,
+``Block Header Changes''). The normative texts define no inclusion proof for the
+tree and no verification algorithm. The operation that the paper's verifier
+performs, Construction~\ref{def:per-sample}, is therefore unspecified for Zcash.
 \end{remark}
 
-No specified light-client protocol consumes the commitment. ZIP 307 (Draft)
-does not reference ZIP 221, while ZIP 221, ``Motivation'', defers the
+The light-client protocol of ZIP 307 does not consume the commitment: the checks
+of ZIP 307, ``Block header validation'', are those of
+\S\ref{sec:problem-zip307}. ZIP 221, ``Motivation'', in turn defers the
 verification of transaction inclusion to ZIP 307: it ``follows the usual
 reference protocol''.
 
@@ -4772,8 +4694,8 @@ also violates the conclusion named.
   the recomputation are unbound. With the siblings supplied as field-$1$
   digests and the path checked on field $1$ alone, the siblings' field $8$,
   which fixes the interval of Lemma~\ref{lem:weight-interval}, and the
-  leaf's pool fields ($6$, $7$ and, where the vector carries them, $11$ to
-  $17$), which its header does not determine, are chosen freely; two
+  leaf's pool fields ($6$, $7$, $11$ and every later field that the vector
+  carries), which its header does not determine, are chosen freely; two
   passing samples at $j$ then carry distinct leaf tuples, contrary to
   Proposition~\ref{prop:sample-check}(i). If the
   recomputation starts from a node other than the leaf matched in (i) and
@@ -4820,15 +4742,16 @@ check, which is open.
 % [sec:boundary-verifier] n = 2^20: header share 18.2%; n = 2^20 - 1: header
 %   share 10.7%
 \begin{example}[Per-sample size]\label{ex:sample-size}
-The size is evaluated at the scale of one upgrade epoch, since $n$ is the
-leaf count of one epoch tree and never the length of the chain. The message
-of Proposition~\ref{prop:zcash-sample} for one sample consists of the
+The size is evaluated at the scale of one upgrade epoch, since $n$ is the leaf
+count of one epoch tree and never the length of the chain. The message of
+Proposition~\ref{prop:zcash-sample} for one sample consists of the
 $1{,}487$-byte header (\S\ref{sec:problem-spv}), the sampled leaf's own
-serialisation of at most $317$ bytes (Definition~\ref{def:field-vector}), at
-most $\lfloor \log_2 n \rfloor + \mathrm{popcount}(n) - 1$ siblings of at
-most $317$ bytes each (Lemma~\ref{lem:bag-depth}), and the $32$ bytes of the
-sampled block's $\mathsf{hashAuthDataRoot}$. For $n = 2^{20}$ a path has at
-most $20$ siblings, and a sample at most
+serialisation, at most $317$ bytes under fields $1$ to $17$, the vector that
+NU6.3 set (Definition~\ref{def:field-vector}), at most $\lfloor \log_2 n \rfloor
++ \mathrm{popcount}(n) - 1$ siblings of at most $317$ bytes each
+(Lemma~\ref{lem:bag-depth}), and the $32$ bytes of the sampled block's
+$\mathsf{hashAuthDataRoot}$. For $n = 2^{20}$ a path has at most $20$ siblings,
+and a sample at most
 \[
   1{,}487 + 317 + 20 \cdot 317 + 32 = 8{,}176 \text{ bytes},
 \]
@@ -4844,29 +4767,28 @@ proof format, which is open. The figures are computed by script.
 
 \subsection{Open problems}\label{sec:boundary-open}
 
-The following open items, each a row of Remark~\ref{rem:hypotheses} except
-the serving interface, are derived below from cited rules: epoch composition,
-the anchor below the Heartwood activation height, total work, the proof format,
-the serving interface, the
-Fiat--Shamir transcript, and the security analysis under Zcash's retarget
-rule with its NU7 regime. Composition with compact-block scanning follows.
-Availability of prover data is not a protocol question.
+The following open items, each a row of Remark~\ref{rem:hypotheses} except the
+serving interface, are derived below from cited rules: epoch composition, the
+anchor below the Heartwood activation height, total work, the proof format, the
+serving interface, the Fiat--Shamir transcript, and the security analysis under
+Zcash's retarget rule, with the effect of an upgrade that changes its
+parameters. Composition with compact-block scanning follows. Availability of
+prover data is not a protocol question.
 
 \begin{remark}[Epoch composition]
 Epoch trees are hashed under distinct branch IDs, and each complete root is
-committed only by the next activation header
-(Theorem~\ref{thm:epoch-reset}). No specified rule chains them, and ZIP 221,
-``Specification'', is silent. Composition is needed for prefix proofs and for
-difficulty checks: the averaging window and the median-time span of the
-first blocks of an upgrade epoch reach into the previous upgrade epoch
-(protocol specification, \S``Difficulty adjustment''), so a transition
-check at an upgrade boundary needs two epoch trees.
+committed only by the next activation header (Theorem~\ref{thm:epoch-reset}).
+ZIP 221, ``Specification'', states no rule that chains them. Composition is
+needed for prefix proofs and for difficulty checks: the averaging window and the
+median-time span of the first blocks of an upgrade epoch reach into the previous
+upgrade epoch (protocol specification, \S``Difficulty adjustment''), so a
+transition check at an upgrade boundary needs more than one epoch tree.
 Proposition~\ref{thm:subchain} needs an inclusion path of the accepted head
 against the later head's root, and so applies within one epoch tree. Across
-epoch trees it does not apply: no tree of a later upgrade epoch contains a
-leaf of an earlier one (Definition~\ref{def:epoch-tree}), and only the
-activation header commits to the completed earlier tree. No design exists:
-the item is open.
+epoch trees it does not apply: no tree of a later upgrade epoch contains a leaf
+of an earlier one (Definition~\ref{def:epoch-tree}), and only the activation
+header commits to the completed earlier tree. The paper, whose one range starts
+at the genesis block, gives no design for the composition: the item is open.
 \end{remark}
 
 \begin{remark}[Anchor]
@@ -4897,7 +4819,7 @@ Let $\eta > A_H$.
   below $A_H$, which no tree commits
   (Corollary~\ref{cor:pre-heartwood}).
 \end{enumerate}
-No ZIP addresses the item; it is open.
+The normative texts do not address the item; it is open.
 \end{proposition}
 
 \begin{proof}
@@ -4926,73 +4848,73 @@ to the total work: that commitment is through the linkage of every header,
 which a sampling verifier does not receive.
 
 \begin{remark}[Proof format]
-The proof format is open; no ZIP or specification section defines one. From
-NU5 any format carries, for every header whose commitment it opens, the
-$32$-byte $\mathsf{hashAuthDataRoot}$ needed to reopen the block commitment
-hash (Proposition~\ref{prop:reopen}).
+The proof format is open: neither the normative texts nor the paper fixes an
+encoding. From NU5 any format carries, for every header whose commitment it
+opens, the $32$-byte $\mathsf{hashAuthDataRoot}$ needed to reopen the block
+commitment hash (Proposition~\ref{prop:reopen}).
 \end{remark}
 
 \begin{remark}[Serving interface]
-The serving interface is open: no ZIP or specification section defines a
+The serving interface is open: neither the normative texts nor ZIP 307 defines a
 message for requesting or serving tree nodes, inclusion paths or assembled
-proofs. Availability of prover data is not a protocol question. Every node,
-and hence every inclusion path, of $\mathcal{T}_\eta$ is a function of the
-chain up to its last leaf $B_{\eta-1}$, not of the blocks of the upgrade
-epoch alone, since the pool-root fields ($6$, $7$, $12$, $13$, $15$ and
-$16$) are roots of final treestates, which depend on every note commitment
+proofs. Availability of prover data is not a protocol question. Every node, and
+hence every inclusion path, of $\mathcal{T}_\eta$ is a function of the chain up
+to its last leaf $B_{\eta-1}$, not of the blocks of the upgrade epoch alone,
+since the pool-root fields ($6$ and $7$ and their counterparts for the later
+pools) are roots of final treestates, which depend on every note commitment
 since the activation of the pool (Definition~\ref{def:node-vector};
-Construction~\ref{def:history-tree}; ZIP 221, ``Tree Node specification'';
-ZIP 258, ``Changes to ZIP 221''). Any party that holds that chain computes
-them; what is unspecified is the message.
+Construction~\ref{def:history-tree}; ZIP 221, ``Tree Node specification''; ZIP
+258, ``Changes to ZIP 221''). Any party that holds that chain computes them;
+what is unspecified is the message.
 \end{remark}
 
 \begin{remark}[Transcript]
 The transcript is open. Construction~\ref{def:noninteractive} derives the
-sampling randomness from a hash of the head (ePrint 2019/226, Section~6.2).
-For Zcash no ZIP or specification section fixes the header bytes, the hash,
-the domain separation or the map from output to weight points across upgrade
-epochs, so Proposition~\ref{prop:grinding} has no Zcash instance.
+sampling randomness from a hash of the head (ePrint 2019/226, Section~6.2). For
+Zcash the normative texts do not fix the header bytes, the hash, the domain
+separation or the map from output to weight points across upgrade epochs, so
+Proposition~\ref{prop:grinding} has no Zcash instance.
 \end{remark}
 
 \begin{remark}[Security analysis]
 The security analysis is open. Zcash retargets after every block from an
-averaging window with median-time spans, damping and asymmetric clamps,
-which is not Definition~\ref{def:retarget}. The blocks of the upgrade epochs
-from Heartwood through NU6.3 are governed by a $17$-block window at a
-$75$-second target spacing (protocol specification, \S``Difficulty
-adjustment''); NU7 as specified uses $102$ blocks at $25$ seconds (ZIP 218,
-Draft, ``Averaging window''; \emph{Consensus Guide}, \S``Difficulty adjustment''). Neither regime is covered by Theorem~\ref{thm:flyclient}, and the
-paper contains no derivation of $(c, L)$ from either
-(Remark~\ref{rem:cl-status}). The published analysis of a Zcash instantiation
-(Perazzo and Capecchi, arXiv 2604.26736, Section~IV-A, Definition~IV.1) assumes
-its adversarial work budget rather than deriving it from the retarget rule, so
-it does not close the gap; it is recorded here because the open
-classification must account for it. ZIP 221, ``Security and Privacy
-Considerations'', records that the paper leaves such chains with only
-heuristic guarantees, that ``The use of these fields has not been analysed
-in the academic security literature'', and that ``A more in-depth security
-analysis of FlyClient should be performed before designing a
-FlyClient-based light client ecosystem for Zcash''. No ZIP addresses the
-gap.
+averaging window with median-time spans, damping and asymmetric clamps (protocol
+specification, \S``Difficulty adjustment''; \emph{Consensus Guide},
+\S``Difficulty adjustment''), which is not Definition~\ref{def:retarget}. The
+window and the target spacing are parameters that upgrades set: $17$ blocks at
+$75$ seconds from Blossom until NU7, and $102$ blocks at $25$ seconds as NU7
+sets them (protocol specification, \S``Constants''). Under no choice of them
+does Theorem~\ref{thm:flyclient} cover the rule, and the paper contains no
+derivation of $(c, L)$ from it (Remark~\ref{rem:cl-status}). One published
+analysis of a Zcash instantiation (Perazzo and Capecchi, arXiv 2604.26736,
+Section~IV-A, Definition~IV.1) assumes its adversarial work budget rather than
+deriving it from the retarget rule, so it does not close the gap. ZIP 221,
+``Security and Privacy Considerations'', records that the paper leaves such
+chains with only heuristic guarantees, that ``The use of these fields has not
+been analysed in the academic security literature'', and that ``A more in-depth
+security analysis of FlyClient should be performed before designing a
+FlyClient-based light client ecosystem for Zcash''.
 \end{remark}
 
-\begin{remark}[NU7]
-ZIP 218 (Draft) changes the target spacing from $75$ to $25$ seconds, the
-averaging window from $17$ to $102$ blocks and the expected stale rate
-(ZIP 218, ``Block target spacing'', ``Averaging window'', ``Stale block
-rate''). These bear on the $(c, L)$ that an instantiation could assume, not
-on Theorem~\ref{thm:optimal}, which is stated in $c$ and $\delta$. Transition
-checks must use the height-dependent spacing and window, span two regimes
-across one more upgrade boundary (Corollary~\ref{cor:nu7-epoch}), and meet
-first adjustments that ZIP 218, ``Effect on difficulty adjustment'', expects
-to be limited by $\mathsf{PoWMaxAdjustDown}$ (\emph{Consensus Guide},
-\S``NU7: 25-second blocks and bounded shielded work'').
+\begin{remark}[Upgrades that change the retarget parameters]
+An upgrade may change the target spacing, the averaging window and, through the
+spacing, the expected stale rate, as NU7 changes the spacing from $75$ to $25$
+seconds and the window from $17$ to $102$ blocks (ZIP 218, ``Block target
+spacing'', ``Averaging window'', ``Stale block rate''). Such a change bears on
+the $(c, L)$ that an instantiation could assume, not on
+Theorem~\ref{thm:optimal}, which is stated in $c$ and $\delta$. Transition
+checks must use the spacing and the window of each height, span two regimes
+across the upgrade boundary, where the epoch tree also restarts
+(Theorem~\ref{thm:epoch-reset}), and meet first adjustments that the clamps may
+limit: for NU7, ZIP 218, ``Effect on difficulty adjustment'', expects the limit
+to be $\mathsf{PoWMaxAdjustDown}$ (\emph{Consensus Guide}, \S``Difficulty
+adjustment'').
 \end{remark}
 
 \begin{remark}[Compact-block scanning]
 Composition with compact-block scanning is open. A FlyClient replaces trust
 in the header chain, not in the channel through which a wallet detects its
-transactions (ZIP 307, Draft).
+transactions (ZIP 307).
 \end{remark}
 
 \end{document}

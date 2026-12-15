@@ -269,10 +269,10 @@ the Zcash Improvement Proposals are authoritative.
 
 \section{Introduction}\label{sec:intro}
 
-This section fixes the subject of the volume, its status and the vocabulary
-that every later section uses.
+This section fixes the subject of the volume and the vocabulary that every
+later section uses.
 
-\subsection{Scope and status}\label{sec:intro-scope}
+\subsection{Scope}\label{sec:intro-scope}
 
 This volume states the protocols by which a wallet, in the sense of
 ``Parties, pools, and classifications'' (\S\ref{sec:intro-model}), performs
@@ -299,8 +299,13 @@ interface, and tree storage is the information that a wallet retains; no
 implementation is described. The volume is non-normative: the protocol
 specification and the ZIPs are authoritative.
 
-The volume describes the protocols as specified for NU7, whose deployment
-ZIP, ZIP 259, has status Draft.
+The rules stated are those that hold from NU7 on, unless a rule names another
+network upgrade (\emph{Ironwood Guide}, \S``Scope and status'', Definition
+``Network upgrade''). A quantity that an upgrade or a revision of a ZIP sets,
+such as the block target spacing or the marginal fee, is kept as a symbol in
+definitions and proofs and is given its value under a named upgrade or
+revision; the statements on the format and the digests of a transaction
+concern versions~$5$ and~$6$ (ZIP 225; ZIP 229).
 
 ZIP 307 specifies the compact format for the Sapling pool only: a compact
 block of height, block hash and transactions, and a compact transaction of
@@ -311,70 +316,6 @@ in the sense of the \emph{Ironwood
 Guide}, Definition ``Epistemic classes'' (``Scope and status''), and the
 volume states them abstractly in ``Compact blocks (ZIP 307)''
 (\S\ref{sec:sync-compact}).
-
-Rules of the Ironwood pool and of NU6.3 are cited to the NU6.3 edition of
-the protocol specification, labelled ``NU6.3 proposal'', whose section
-numbers equal those of the default edition; the text on
-$\mathsf{use\_qsk}$ for protocol specification, \S``Orchard Key
-Components'', is in no edition and is cited to ZIP 2005, ``Changes to the
-Protocol Specification'', directly.
-
-Table~\ref{tab:intro-zips} gives the status, and only the status, of each
-ZIP that the volume cites. Every later citation of these ZIPs relies on the
-table for status. ZIP 258 activates ZIP 2005 with NU6.3 (ZIP 258, ``ZIP 2005
-activation'').
-
-\begin{table}[htbp]
-\centering
-\small
-\begin{tabular}{@{}r p{0.64\textwidth} p{0.22\textwidth}@{}}
-\toprule
-ZIP & Title & Status \\
-\midrule
-32 & Shielded Hierarchical Deterministic Wallets & Final \\
-48 & Transparent Multisig Wallets & Draft \\
-173 & Bech32 Format & Final \\
-203 & Transaction Expiry & Final \\
-204 & Zcash P2P Network Protocol & Draft \\
-211 & Disabling Addition of New Value to the Sprout Chain Value Pool
-  & Final \\
-212 & Allow Recipient to Derive Ephemeral Secret from Note Plaintext
-  & Final \\
-218 & 25-second Block Target Spacing & Draft \\
-225 & Version 5 Transaction Format & Final \\
-227 & Issuance of Zcash Shielded Assets & Draft \\
-229 & Version 6 Transaction Format & Draft \\
-231 & Memo Bundles & Draft \\
-235 & Remove 60\% of Transaction Fees From Circulation & Draft \\
-244 & Transaction Identifier Non-Malleability & Final \\
-248 & Extensible Transaction Format & Draft \\
-256 & Deployment of Consensus Bug Fixes Between NU6.1 and NU6.2 & Final \\
-258 & Deployment of the NU6.3 Network Upgrade & Draft \\
-259 & Deployment of the NU7 Network Upgrade & Draft \\
-302 & Standardized Memo Field Format & Draft \\
-307 & Light Client Protocol for Payment Detection & Draft \\
-312 & FROST for Spend Authorization Multisignatures & Draft \\
-314 & Privacy upgrades to the Zcash light client protocol & Reserved \\
-315 & Best Practices for Wallet Implementations & Draft \\
-316 & Unified Addresses and Unified Viewing Keys
-  & Revision~$0$ Active;\newline Revision~$1$ Withdrawn;\newline
-    Revision~$2$ Draft \\
-317 & Proportional Transfer Fee Mechanism
-  & Revision~$0$ Active;\newline Revisions~$1$ and~$2$ Draft \\
-318 & Orchard to Ironwood Migration & Draft \\
-320 & Defining an Address Type to which funds can only be sent from
-  Transparent Addresses & Active \\
-321 & Payment Request URIs & Active \\
-326 & NU6.3 Consequences for Wallets & Draft \\
-374 & Partially Created Zcash Transaction Format & Revision~$0$ Draft \\
-401 & Addressing Mempool Denial-of-Service & Active \\
-2003 & Disallow version 4 transactions & Draft \\
-2005 & Ironwood Quantum Recoverability & Proposed \\
-\bottomrule
-\end{tabular}
-\caption{Status of the ZIPs cited, as given in the preamble of each ZIP.}
-\label{tab:intro-zips}
-\end{table}
 
 \subsection{Parties, pools, and classifications}\label{sec:intro-model}
 
@@ -410,19 +351,17 @@ anchor height, the expiry height) is defined where it is first used.
 The classes \emph{specified} and \emph{designed but unspecified} are those
 of the \emph{Ironwood Guide}, Definition ``Epistemic classes'' (``Scope and
 status''), applied here to wallet rules as well as to claims about the
-deployed protocol. A wallet rule is \emph{specified} when normative text of
-a ZIP or of the protocol specification fixes it, the status of the ZIP being
-that of Table~\ref{tab:intro-zips}. A wallet rule is \emph{designed but
+protocol. A wallet rule is \emph{specified} when normative text of a ZIP or
+of the protocol specification fixes it. A wallet rule is \emph{designed but
 unspecified} when wallets are designed to follow it and no normative text
 fixes it. This volume adds a third class: a question is an \emph{open
 problem} when neither a ZIP nor a stated design settles it.
 \end{definition}
 
-Every design-stage statement of the volume carries one class of
-Definition~\ref{def:intro-classes}, and every deployed rule is cited at its
-use to the section of the protocol specification or of the ZIP that fixes
-it. A specified rule keeps the normative level of its source (MUST, SHOULD,
-MAY).
+A specified rule is cited at its use to the section of the protocol
+specification or of the ZIP that fixes it, and keeps the normative level of
+its source (MUST, SHOULD, MAY). A rule or question of another class is
+labelled with its class where it is stated.
 
 \section{Hierarchical key derivation (ZIP 32)}\label{sec:keys-zip32}
 
@@ -933,24 +872,23 @@ at key generation. For a spending key $\mathsf{sk}$, in both branches
     \mathsf{BLAKE3.derive\_key}(\mathit{context}, \mathit{material},
     \mathit{length})
   \]
-  is the function that ZIP 2005 specifies, cited to it and
-  not constructed; no property of it is assumed.
+  is the key-derivation mode of BLAKE3, which the specification cites and
+  this volume does not construct; no property of it is assumed.
 \end{enumerate}
 The components $\ivk$, $\dk$, $\ovk$ and every address are computed from
 $(\aksym, \nksym, \rivk)$ by the \emph{Ironwood Guide}'s constructions in
-both branches, so they depend on $\mathsf{use\_qsk}$ (ZIP 2005, ``Changes to
-the Protocol Specification'', \S 4.2.3 ``Orchard Key Components'', and
-``Usage with FROST''). No edition of the protocol specification carries
-this branch.
+both branches, so they depend on $\mathsf{use\_qsk}$ (protocol
+specification, \S``Orchard Key Components''; ZIP 2005, ``Usage with
+FROST'').
 
-Wallet rules. A wallet MUST generate every key of one ZIP 32 account with
-the same value of $\mathsf{use\_qsk}$ (ZIP 326, ``Wallet key-generation
-restrictions''). The rule of the same section on Orchard-pool funds and
-$\mathsf{use\_qsk} = \mathsf{true}$ keys is stated once, with routing
-(\S\ref{sec:pipeline-routing}). The value of $\mathsf{use\_qsk}$ is not part
-of the recovery information, so a wallet restoring from a seed scans with
-both values (ZIP 326, ``Scanning when restoring from seed'';
-\S\ref{sec:scan-keys}).
+Wallet rules. A wallet MUST generate every key of one ZIP 32 account with the
+same value of $\mathsf{use\_qsk}$ (ZIP 326, ``Restrictions on key generation
+and exposure''). The rule that keeps Orchard-pool funds away from
+$\mathsf{use\_qsk} = \mathsf{true}$ keys (ZIP 326, ``Restrictions on sending'')
+is stated once, with routing (\S\ref{sec:pipeline-routing}). The value of
+$\mathsf{use\_qsk}$ is not part of the recovery information, so a wallet
+restoring from a seed scans with both values (ZIP 326, ``Scanning when
+restoring from seed''; \S\ref{sec:scan-keys}).
 
 Class (Definition~\ref{def:intro-classes}): how an account whose keys are
 to be recoverable from the seed with $\mathsf{use\_qsk} = \mathsf{true}$
@@ -994,9 +932,8 @@ $(\aksym, \nksym, \rivk)$; and of the \emph{Ironwood Guide}'s constructions
 from $(\aksym, \nksym, \rivk)$ (\S``Viewing keys'' and \S``Diversified
 addresses''). The keys of the internal scope are a function of $\fvk$
 (\S\ref{sec:zip32-internal}), and the composition only adds that function.
-ZIP 2005, ``Changes to the Protocol Specification'', \S 4.2.3 ``Orchard Key
-Components'', notes, and ``Usage with FROST'' state the same requirements
-for recovery.
+The same requirements for recovery are stated in the protocol specification,
+\S``Orchard Key Components'', and in ZIP 2005, ``Usage with FROST''.
 \end{proof}
 
 % compute/zip32.py:
@@ -1266,15 +1203,15 @@ first two conditions are discard conditions of the \emph{Ironwood Guide},
 key generation''; the third is the specification's condition on the internal key
 of Construction~\ref{def:zip32-internal}, which that Definition names without
 constructing (protocol specification, \S``Orchard Key Components''; ZIP 32,
-``Orchard internal key derivation''). ZIP 2005 amends the derivation for
-$\mathsf{use\_qsk} = \mathsf{true}$ (``Changes to the Protocol Specification'',
-\S 4.2.3), for which this volume states no validity condition. Child
-derivation reads only the spending key and chain code of an intermediate
-path node (ZIP 32, ``Orchard child key derivation''), so derivation needs
-valid keys only where a wallet uses them. The encoding of an extended
-spending key does expand its parent node, whose tag it carries
-(Construction~\ref{def:zip32-fvfp}), and the \textsf{orchard} crate rejects
-a path through any node whose key fails these conditions.
+``Orchard internal key derivation''). For $\mathsf{use\_qsk} =
+\mathsf{true}$ the specification keeps the conditions on $\ivk$ and
+$\ivk_{\mathsf{int}}$ and has none on $\ask$, which it does not derive (same
+section); this volume bounds no probability in that case. Child derivation
+reads only the spending key and chain code of an intermediate path node
+(ZIP 32, ``Orchard child key derivation''), so derivation needs valid keys
+only where a wallet uses them. The encoding of an extended spending key,
+which carries the tag of its parent node, does need the full viewing key of
+that node (Construction~\ref{def:zip32-fvfp}).
 \end{definition}
 
 \begin{remark}[Derivation failure]\label{rem:zip32-failure}
@@ -1332,7 +1269,7 @@ field reductions''). For the $n$ accounts a wallet uses, $\Pr[\text{some key is
 invalid}] \le n\varepsilon + \delta_n$, where $\delta_n$ is the corresponding
 sum for the $n$ paths jointly; the union runs over the keys used, not over path
 nodes. The bound averages over generators modelled as random and is not a
-frequency for the fixed deployed generators.
+frequency for the fixed generators of the protocol.
 \end{proposition}
 
 \begin{proof}
@@ -1415,11 +1352,11 @@ Table~\ref{tab:zip32-leadbytes} lists the expansions and personalisations
 that this volume constructs. The expansions of the key components and of
 notes are the rows of the \emph{Ironwood Guide}'s Construction ``Domain
 bytes of PRF expansion'' (\S``Pseudorandom functions and field reductions'') and
-are not restated. The list of expansion bytes that the protocol
-specification maintains, as amended by ZIP 2005, is
+are not restated. The protocol specification keeps the list of the expansion
+bytes in use in
 \href{https://zips.z.cash/protocol/protocol.pdf#abstractprfs}%
-{\S``Pseudo Random Functions''} (ZIP 2005, ``Changes to the Protocol
-Specification'', \S 4.1.2); bytes this volume does not use are not listed.
+{\S``Pseudo Random Functions''}; bytes this volume does not use are not
+listed.
 
 \begin{table}[tp]
 \centering\small
@@ -1473,7 +1410,8 @@ $\mathtt{0xD0}$ & \raggedright transparent chain code $\mathsf{c}$
 \caption{Domains of key derivation. Upper part: each expansion
 $\mathsf{PRFexpand}_{\mathrm{key}}(b \,\|\, \mathrm{message})$ that this
 volume constructs, with its lead byte $b$, key, message and output; the
-rows $\mathtt{0x0C}$ and $\mathtt{0x0D}$ are those of ZIP 2005. Lower part:
+rows $\mathtt{0x0C}$ and $\mathtt{0x0D}$ occur only under
+$\mathsf{use\_qsk} = \mathsf{true}$. Lower part:
 the $16$-byte BLAKE2b personalisations of key derivation, with the
 function, output and constructing environment of each.}
 \label{tab:zip32-leadbytes}
@@ -1878,11 +1816,9 @@ One Orchard raw address serves both pools of the Orchard protocol
 ZIP 316 defines Revision~$0$, the format of this subsection and of
 \S\ref{sec:addr-string}, and Revision~$2$, which adds metadata items,
 splits the address prefix into a shielded-only and a transparent-enabled
-form, and renames the viewing-key prefixes (\S\ref{sec:addr-rev2});
-Revision~$1$ is withdrawn (ZIP 316, ``Revisions''). The revision of a
-container is read from its human-readable part. The status of ZIP 316 is
-that of Table~\ref{tab:intro-zips}; everything Revision~$2$ adds is
-specified in the sense of Definition~\ref{def:intro-classes}.
+form, and renames the viewing-key prefixes (\S\ref{sec:addr-rev2}) (ZIP 316,
+``Revisions''). The revision of a container is read from its human-readable
+part.
 
 % compute/ua.py:
 % [sec:addr-ua] typecode and length each <= 0x2000000: compactSize(0x2000000)
@@ -1922,7 +1858,10 @@ encodings of Definition~\ref{def:addr-raw} under the typecodes of
 Table~\ref{tab:addr-typecodes}. A \emph{unified full viewing key} (UFVK) and
 a \emph{unified incoming viewing key} (UIVK) are containers whose
 non-metadata items are full, respectively incoming, viewing keys
-(\S\ref{sec:addr-uvk}); UVK denotes either. No typecode exists for Sprout.
+(\S\ref{sec:addr-uvk}); UVK denotes either. The registry of typecodes is
+open to assignment by other ZIPs (ZIP 316, ``Typecode Registry''); this
+volume names the typecodes that its constructions use. No typecode exists
+for Sprout.
 
 Validity. Every container holds at least one non-metadata item. A
 Revision~$0$ UA, and a Revision~$0$ UVK, holds at least one shielded item. A
@@ -1991,23 +1930,23 @@ Addresses'' and ``Encoding of Unified Full/Incoming Viewing Keys'').}
 \end{table}
 
 Receiver selection. The Sender of a payment to a UA MUST use the receiver of
-the most preferred type that it supports, by the Priority List Orchard
-($\mathtt{0x03}$), Sapling ($\mathtt{0x02}$), then P2SH ($\mathtt{0x01}$)
-or P2PKH ($\mathtt{0x00}$); an unrecognised item is treated as absent, with
-the exception of \S\ref{sec:addr-rev2}. A wallet MAY let its users configure
-which receiver types it can send to, and MUST NOT let them change the order
-of the Priority List except by opting into an experiment, whose
-specification MAY add to the list and SHOULD keep the preference for more
-recent shielded protocols (ZIP 316, ``Encoding of Unified Addresses'',
-``Transfers'' and ``Experimental Usage''). The Orchard receiver belongs to
-the Orchard protocol, not to a pool: one $\ivk$ trial-decrypts both
-Orchard-pool and Ironwood-pool note ciphertexts (ZIP 326, ``Scanning for
-Ironwood-pool and Orchard-pool notes''), and the Ironwood pool changes no
-address structure or encoding (ZIP 229, ``Abstract''). The pool in which a
-payment to an Orchard receiver is made is fixed by the routing rule of
-\S\ref{sec:pipeline-routing}, which carries the prohibition of ZIP 326,
-``Wallet key-generation restrictions'', on paying external receivers in the
-Orchard pool; the Priority List is unchanged.
+the most preferred type that it supports, by the Priority List, which places
+Orchard ($\mathtt{0x03}$) before Sapling ($\mathtt{0x02}$), and Sapling
+before P2SH ($\mathtt{0x01}$) and P2PKH ($\mathtt{0x00}$); an unrecognised
+item is treated as absent, with the exception of \S\ref{sec:addr-rev2}. A
+wallet MAY let its users configure which receiver types it can send to, and
+MUST NOT let them change the order of the Priority List except by opting
+into an experiment, whose specification MAY add to the list and SHOULD keep
+the preference for more recent shielded protocols (ZIP 316, ``Encoding of
+Unified Addresses'', ``Transfers'' and ``Experimental Usage''). The Orchard
+receiver belongs to the Orchard protocol, not to a pool: one $\ivk$
+trial-decrypts both Orchard-pool and Ironwood-pool note ciphertexts (ZIP 326,
+``Scanning for Ironwood-pool and Orchard-pool notes''), and the Ironwood pool
+changes no address structure or encoding (ZIP 229, ``Abstract''). The pool in
+which a payment to an Orchard receiver is made is fixed by the routing rule of
+\S\ref{sec:pipeline-routing}, which carries the rule of ZIP 326,
+``Restrictions on sending'', that such a payment is made in the Ironwood pool
+and never in the Orchard pool; the Priority List is unchanged.
 
 \subsection{String encoding: F4Jumble and Bech32m}\label{sec:addr-string}
 
@@ -2200,8 +2139,8 @@ for a UFVK and \texttt{uivk} for a UIVK on Mainnet; on Testnet
 \texttt{test} is appended (\texttt{utest}, \texttt{uviewtest},
 \texttt{uivktest}). Let $\mathsf{raw}$ be the raw encoding of
 Definition~\ref{def:addr-container}, $\mathit{hrp}$ the human-readable part
-and $\mathsf{padding}$ the human-readable part in US-ASCII right-padded
-with zero bytes to $16$ bytes.
+and $\mathsf{padding}$ the lowercase human-readable part in US-ASCII,
+right-padded with zero bytes to $16$ bytes.
 \begin{enumerate}
 \item Producer. It MUST ensure $\mathrm{length}(\mathsf{raw}) \le
   \ell_{\mathsf{MAX}} - 16 = 4194352$, and outputs
@@ -2209,17 +2148,24 @@ with zero bytes to $16$ bytes.
     \mathrm{Bech32m}(\mathit{hrp}, \mathsf{F4Jumble}(\mathsf{raw} \,\|\,
     \mathsf{padding})),
   \]
-  the Bech32m encoding of BIP 350 with its length restriction ignored.
+  the Bech32m encoding of BIP 350 under the encoding and case rules of ZIP
+  173, without the limit of $90$ characters. The result MUST be all
+  lowercase; an all-uppercase form may be made from it for presentation.
 \item Consumer. It MUST decode as follows, rejecting the string at the
   first failure:
   \begin{enumerate}[label=(\arabic*)]
-  \item decode with Bech32m, rejecting an incorrect checksum;
+  \item decode with Bech32m under the decoding and case rules of ZIP 173,
+    again without the length limit: reject a string that mixes cases, and
+    read an all-uppercase string as its lowercase form; reject an incorrect
+    checksum, one that is valid only for Bech32 included; reject a data part
+    whose incomplete last group has more than $4$ bits or a non-zero bit;
   \item reject a decoded byte string shorter than $38$ or longer than
     $\ell_{\mathsf{MAX}}$ bytes;
   \item apply $\mathsf{F4Jumble}^{-1}$
     (Proposition~\ref{prop:addr-f4jumble});
   \item reject a result that does not end in the $16$-byte padding of the
-    string's human-readable part, and remove that padding;
+    lowercase human-readable part, with no second attempt under the
+    uppercase one, and remove that padding;
   \item parse the rest as a raw encoding, rejecting the whole string if
     any rule of Definition~\ref{def:addr-container} fails.
   \end{enumerate}
@@ -2227,7 +2173,7 @@ with zero bytes to $16$ bytes.
 UFVKs and UIVKs use the same procedure under their own human-readable parts
 (ZIP 316, ``Encoding of Unified Addresses'', ``Encoding of Unified
 Full/Incoming Viewing Keys'' and ``Usage for Unified Addresses, UFVKs, and
-UIVKs''; BIP 350).
+UIVKs''; ZIP 173, ``Uppercase/lowercase'' and ``Decoding''; BIP 350).
 \end{construction}
 
 The padding supplies the redundancy that defeats the generic
@@ -2239,20 +2185,18 @@ substitution and against confusion of an address with a viewing key (ZIP 316,
 
 Length rules (ZIP 316, ``Rationale for length restrictions'' and
 ``Efficiency''). The $38$-byte minimum is Revision~$2$'s: one P2PKH item of
-$22$ bytes and the padding. Revision~$0$ specified $48$ bytes. Since only
-typecodes $\mathtt{0x02}$ and $\mathtt{0x03}$ are shielded, no set of items
-valid in Revision~$0$ has an encoding of $22$ to $31$ bytes (the smallest
-Revision~$0$ input is $45 + 16 = 61$ bytes), so the difference is
-unobservable except in the error reported, and a Consumer supporting
-Revision~$2$ MAY apply either minimum to Revision~$0$ strings. ZIP 316
-argues from the same reading. A Consumer that requires of a Revision~$0$
-UA only an item that is not transparent, as the \textsf{zcash\_address}
-crate does, and that applies the $38$-byte minimum accepts a $38$-byte input
-holding one $22$-byte item of an unrecognised typecode, and observes the
-difference. A Consumer
-that cannot support strings up to $\ell_{\mathsf{MAX}}$ MUST support those
-with $\ell_M$ of at least $256$ bytes; a full implementation supports
-$\ell_{\mathsf{MAX}}$.
+$22$ bytes and the padding. Revision~$0$ specified $48$ bytes. Since the
+shielded items of Revision~$0$ are those of typecodes $\mathtt{0x02}$ and
+$\mathtt{0x03}$, no set of items valid in Revision~$0$ has an encoding of $22$
+to $31$ bytes (the smallest Revision~$0$ input is $45 + 16 = 61$ bytes), so the
+difference is unobservable except in the error reported, and a Consumer
+supporting Revision~$2$ MAY apply either minimum to Revision~$0$ strings. ZIP
+316 argues from the same reading. A Consumer that requires of a Revision~$0$ UA
+only an item that is not transparent, and that applies the $38$-byte minimum,
+accepts a $38$-byte input holding one $22$-byte item of an unrecognised
+typecode, and observes the difference. A Consumer that cannot support strings
+up to $\ell_{\mathsf{MAX}}$ MUST support those with $\ell_M$ of at least $256$
+bytes; a full implementation supports $\ell_{\mathsf{MAX}}$.
 
 % compute/ua.py:
 % [sec:addr-string] display: 20 - |'uview'| - |'1'| = 14 characters = 70 bits
@@ -2409,8 +2353,8 @@ are the following.
   the account level of BIP 44, and the UIVK item its external (non-change)
   child at $m/44'/\mathit{coin\_type}'/a'/0$.
 \end{enumerate}
-The current viewing-key types reuse the receiver typecodes; future types MAY
-use others. The Priority List does not govern viewing keys: a Consumer
+These viewing-key types reuse the receiver typecodes; another type MAY
+use its own. The Priority List does not govern viewing keys: a Consumer
 normally takes the union of the information of all items (ZIP 316,
 ``Encoding of Unified Full/Incoming Viewing Keys'').
 \end{definition}
@@ -2639,8 +2583,8 @@ moves between wallets depends on this. Its use in restoration is stated in
 \subsection{Revision 2 containers}\label{sec:addr-rev2}
 
 \begin{definition}[Metadata items]\label{def:addr-metadata}
-The following is Revision~$2$ of ZIP 316, specified
-(Definition~\ref{def:intro-classes}).
+The following rules are those of Revision~$2$ of ZIP 316, unless a rule
+names Revision~$0$.
 \begin{enumerate}
 \item Human-readable parts. A UA is either \emph{shielded-only}, with
   human-readable part \texttt{zu}, which MUST NOT hold a transparent item
@@ -2658,16 +2602,25 @@ The following is Revision~$2$ of ZIP 316, specified
   regard the whole container as unsupported and not process it further.
   This is the exception to the ignore rule of
   Definition~\ref{def:addr-container}.
-\item Registry. Typecodes $\mathtt{0x04}$ to $\mathtt{0xBF}$ are
-  unassigned; $\mathtt{0xC0}$ to $\mathtt{0xDF}$ are metadata that need not
-  be understood, none assigned; $\mathtt{0xE0}$ is the Address Expiry
-  Height and $\mathtt{0xE1}$ the Address Expiry Time, permitted in
-  \texttt{zu} and \texttt{tu} addresses and not in Revision~$0$;
-  $\mathtt{0xE2}$ to $\mathtt{0xFC}$ are unassigned MUST-understand
-  metadata; $\mathtt{0xFD}$ to $\mathtt{0xFFF9}$ are unassigned; and
-  $\mathtt{0xFFFA}$ to $\mathtt{0xFFFF}$ are experimental. Producers MUST
-  NOT include items whose typecodes are unassigned or not permitted for the
-  type of the container.
+\item Registry. Metadata items of typecodes $\mathtt{0xC0}$ to
+  $\mathtt{0xDF}$ need not be understood, and those of $\mathtt{0xE0}$ to
+  $\mathtt{0xFC}$ must be; typecodes $\mathtt{0xFFFA}$ to $\mathtt{0xFFFF}$
+  are experimental. Within the ranges the registry of ZIP 316 fixes the
+  assignments, and an item type that some unified addresses may hold but
+  \texttt{zu} addresses may not is assigned in the MUST-understand range.
+  Producers MUST NOT include items whose typecodes are unassigned or not
+  permitted for the type of the container.
+\item Viewing-key items. Items of the following typecodes need not be
+  understood, may appear in a viewing key of any revision and MUST NOT
+  appear in a UA. An item of typecode $\mathtt{0xC0}$, in a UFVK or UIVK,
+  holds the \emph{birthday height} of the key, an unsigned $32$-bit
+  little-endian height at which a holder of the key should start to scan
+  (Definition~\ref{def:scan-birthday}). Items of typecodes $\mathtt{0xC1}$
+  and $\mathtt{0xC2}$, both present or both absent, in a UFVK only, hold the
+  seed fingerprint (Construction~\ref{def:zip32-seedfp}) and the derivation
+  paths of the items of the UFVK, so that a wallet without the seed can name
+  the key to an external signer; they link the UFVKs of one seed, and a
+  Producer SHOULD NOT include them in a UFVK exported only for viewing.
 \item Address expiry items. An item of typecode $\mathtt{0xE0}$ holds the
   \emph{Address Expiry Height}, an unsigned $32$-bit little-endian integer;
   a UA carrying it MUST be considered expired when the height of the chain
@@ -2679,14 +2632,16 @@ The following is Revision~$2$ of ZIP 316, specified
   MUST-understand metadata item, and a Consumer MUST reject one that does.
 \item Derivation. To derive a UIVK from a UFVK, or a UA from a UFVK or UIVK,
   a Consumer MUST understand every MUST-understand item of the source. The
-  derived container MUST be Revision~$2$ if the source holds any metadata
-  item, and SHOULD be Revision~$2$ if the source is. A UIVK derived from a
-  UFVK MUST retain its $\mathtt{0xE0}$ and $\mathtt{0xE1}$ items unmodified.
-  A UA derived from a UFVK or UIVK that carries $\mathtt{0xE0}$
-  (respectively $\mathtt{0xE1}$) MUST carry $\mathtt{0xE0}$ (respectively
-  $\mathtt{0xE1}$) with a value at most that of the viewing key. Metadata
-  items that need not be understood and are unrecognised are dropped under
-  Constructions~\ref{def:addr-attenuate} and~\ref{def:addr-ua-at-index}.
+  derived container MUST be Revision~$2$ if the source holds any
+  MUST-understand item, and SHOULD be Revision~$2$ if the source is. A UIVK
+  derived from a UFVK SHOULD retain its $\mathtt{0xC0}$ item unmodified, MUST
+  NOT carry $\mathtt{0xC1}$ or $\mathtt{0xC2}$, and MUST retain its
+  $\mathtt{0xE0}$ and $\mathtt{0xE1}$ items unmodified. A UA derived from a
+  UFVK or UIVK that carries $\mathtt{0xE0}$ (respectively $\mathtt{0xE1}$) MUST
+  carry $\mathtt{0xE0}$ (respectively $\mathtt{0xE1}$) with a value at most
+  that of the viewing key. Metadata items that need not be understood and are
+  unrecognised are dropped under Constructions~\ref{def:addr-attenuate}
+  and~\ref{def:addr-ua-at-index}.
 \item Containment. Revision~$2$ drops the rule that a UVK holds a shielded
   item, and admits a \texttt{tu} UA that consists of one P2PKH receiver
   (Definition~\ref{def:addr-container}). Revision~$2$ also admits a P2SH
@@ -2694,6 +2649,7 @@ The following is Revision~$2$ of ZIP 316, specified
   Table~\ref{tab:addr-typecodes} is that of Revision~$0$.
 \end{enumerate}
 Sources: ZIP 316, ``Revisions'', ``Metadata Items'', ``Address Expiration
+Metadata'', ``Viewing Key Birthday Height Metadata'', ``Key Derivation
 Metadata'', ``Typecode Registry'', ``Requirements for both Unified Addresses
 and Unified Viewing Keys'', ``Deriving a UIVK from a UFVK'' and ``Deriving a
 Unified Address from a UIVK''.
@@ -2748,9 +2704,11 @@ A \emph{recipient address} is one of the following:
   P2PKH address. It is obtained from a Base58Check P2PKH address whose
   decoding has $22$ bytes beginning with the lead bytes
   $[\mathtt{0x1C}, \mathtt{0xB8}]$ (Testnet $[\mathtt{0x1D},
-  \mathtt{0x25}]$) by removing them, and it is parsed by requiring the
-  human-readable part and exactly $20$ decoded bytes (ZIP 320,
-  ``Specification'').
+  \mathtt{0x25}]$) by removing them; any other address, P2SH included, MUST
+  be rejected. It is parsed by Bech32m decoding under the rules of ZIP 173,
+  as in Construction~\ref{def:addr-string}, and a Consumer MUST reject it
+  unless the human-readable part is that of its own network and exactly $20$
+  bytes result (ZIP 320, ``Specification'').
 \end{enumerate}
 Sprout addresses are not recipient addresses: no transaction adds value to
 the Sprout pool, and no typecode exists for them (\S\ref{sec:zip321-params};
@@ -2761,7 +2719,7 @@ SHOULD send only to transparent outputs (ZIP 320, ``Specification'';
 \S\ref{sec:pipeline-tex}).
 
 Two predicates on recipient addresses, defined here, are used by payment
-construction and by ZIP 321 (ZIP 321, ``memo''; \S\ref{sec:zip321-params}).
+construction and by ZIP 321 (``Query Keys''; \S\ref{sec:zip321-params}).
 \begin{enumerate}[label=(\roman*)]
 \item An address is \emph{memo-capable} if and only if it is a Sapling
   payment address or a unified address that contains a Sapling or Orchard
@@ -2792,7 +2750,7 @@ A \emph{compact block} carries only the data of a block that a wallet needs
 to detect payments to its addresses, to detect spends of its notes and to
 maintain the witnesses of its notes (ZIP 307, ``Compact Stream Format''); for
 the transparent pool it carries, on request, the data needed to detect
-spends of the wallet's transparent coins.
+spends of the wallet's transparent UTXOs.
 
 \begin{remark}[Normative status of the compact format]%
 \label{rem:compact-status}
@@ -2812,8 +2770,7 @@ message of the format served by light-client servers, with the fields and
 the $148$-byte payload of Definition~\ref{def:compact-elements}; a
 rationale is not normative, so the classification stands. The volume states
 the format as an abstract message format, not as a serialisation, and
-states no field number, field width or encoded size. The status of each ZIP
-cited is that of Table~\ref{tab:intro-zips}.
+states no field number, field width or encoded size.
 \end{remark}
 
 \begin{definition}[Compact block]\label{def:compact-block}
@@ -3109,14 +3066,15 @@ Incoming Viewing Key (Sapling and Orchard)'' (ZIP 212, ``Changes to the
 process of sending Sapling or Orchard notes''); for the Ironwood pool to the
 \emph{Ironwood Guide}, \S``Trial decryption and note acceptance'', Construction
 ``Acceptance of an Ironwood-pool output'', whose checks~(i), (ii) with~(iv),
-and~(iii) are checks~(i), (ii) and~(iii) here (ZIP 2005, ``Changes to the
-Protocol Specification''). The method of comparison is not part of the rule.
+and~(iii) are checks~(i), (ii) and~(iii) here (protocol specification,
+\S``Decryption using an Incoming Viewing Key (Sapling and Orchard)''). The
+method of comparison is not part of the rule.
 \end{definition}
 
 Check~(iii) is a step of the specification's decryption procedure and of
 ZIP 307, not an addition (ZIP 212, ``Changes to the process of receiving
-Sapling or Orchard notes''). For an Ironwood-pool note it is made directly
-after the computation of $\gd$, in the order of ZIP 2005. Without it a
+Sapling or Orchard notes''); the specification makes it directly after the
+computation of $\gd$, before it derives $\psi$ and $\rcm$. Without it a
 sender could agree the key with one address of a recipient while naming
 the diversifier of another, and link the two addresses by observing
 acceptance (\emph{Ironwood Guide}, \S``Trial decryption and note acceptance'',
@@ -3636,11 +3594,11 @@ ZIP 307, ``Proxy operation'', specifies the queries $\mathsf{Tip}$,
 $\mathsf{Block}$, $\mathsf{Blocks}$ and $\mathsf{Tx}$. No ZIP specifies
 $\mathsf{TreeState}$, $\mathsf{SubtreeRoots}$, $\mathsf{Submit}$,
 $\mathsf{Status}$ or the transparent query $\mathsf{Utxos}$, and ZIP 307,
-``Client-server interaction'', leaves the acquisition of a starting tree
-state open: ``Or, it has to set X to the block height at which Sapling
-activated, so as to be sent the entire commitment tree. [TODO: Decide which
-to specify.]'' These queries, and pool selection in $\mathsf{Blocks}$, are
-designed but unspecified (Definition~\ref{def:intro-classes}).
+``Client-server interaction'', does not decide whether a wallet obtains a
+starting tree state or scans from the activation of Sapling, so as to be sent
+the entire commitment tree. These queries, and pool selection in
+$\mathsf{Blocks}$, are designed but unspecified
+(Definition~\ref{def:intro-classes}).
 \end{remark}
 
 \begin{remark}[Minimal query set]
@@ -3652,7 +3610,7 @@ its addresses in the clear (``Key independence of queries'',
 \S\ref{sec:priv-keyindep}). This set is the requirement of the
 synchronisation protocols of ``Note discovery''
 (\S\ref{sec:sync-scanning}) and ``Commitment-tree synchronisation''
-(\S\ref{sec:sync-tree}), not a deployed fact.
+(\S\ref{sec:sync-tree}); no ZIP states it.
 \end{remark}
 
 \section{Note discovery}\label{sec:sync-scanning}
@@ -3733,17 +3691,17 @@ wallet is the minimum of the birthdays of its accounts.
 
 \begin{remark}[Choosing a birthday]\label{rem:scan-birthday-depth}
 Let the tip be at height $T$ when an account is created, and let $d$ be at
-least the wallet's assumed maximum reorganisation depth. The birthday of
-the new account is taken as $B \le T - d + 1$, with stored chain state
-$C(B - 1)$ at height $T - d$ or below. A reorganisation that replaces at
-most $d$ blocks re-mines no transaction below height $T - d + 1$; with $B$
-closer to the tip, such a reorganisation could re-mine a transaction paying
-the account at a height below $B$, which the wallet never scans, and the
-payment would be missed. Consensus imposes no maximum reorganisation depth
-(\emph{Consensus Guide}, \S``Rollback limits, coinbase maturity, and finality''), so $d$ is a wallet parameter, not a guarantee. The rollback
-window of $600$ blocks that ZIP 218, ``Block-count-based constants'',
-recommends concerns nodes and bounds no wallet's choice of $d$. An earlier
-birthday is always safe for discovery and costs scanning work
+least the wallet's assumed maximum reorganisation depth. The birthday of the
+new account is taken as $B \le T - d + 1$, with stored chain state $C(B - 1)$
+at height $T - d$ or below. A reorganisation that replaces at most $d$ blocks
+re-mines no transaction below height $T - d + 1$; with $B$ closer to the tip,
+such a reorganisation could re-mine a transaction paying the account at a
+height below $B$, which the wallet never scans, and the payment would be
+missed. Consensus imposes no maximum reorganisation depth (\emph{Consensus
+Guide}, \S``Rollback limits, coinbase maturity, and finality''), so $d$ is a
+wallet parameter, not a guarantee; a rollback window that a node supports
+(ZIP 218, ``Block-count-based constants'') bounds no wallet's choice of $d$.
+An earlier birthday is always safe for discovery and costs scanning work
 (\S\ref{sec:scan-cost}).
 \end{remark}
 
@@ -3845,21 +3803,25 @@ locality'').
 \end{definition}
 
 \begin{remark}[Omitted keys and conformant senders]
-Rules~(R2), (R4) and~(R5) omit a key only where the restrictions of ZIP 326,
-``Wallet key-generation restrictions'', exclude an output of the account
-under it. Every key of an account has one $\mathsf{use\_qsk}$ value (MUST).
-No wallet sends Orchard-pool funds to $\mathsf{use\_qsk} = \mathsf{true}$
-keys, or to any external receiver after NU6.3 activation (MUST NOT).
-Internal receivers are exposed to no party outside the wallet (ZIP 326,
-``Scanning for Ironwood-pool and Orchard-pool notes''), so before the
-account's first Ironwood-pool funds a note at its internal Ironwood receiver
-arises only from the account's own transaction, funded by a negative
-$\mathsf{valueBalanceIronwood}$ (``First-funds scanning in the Ironwood
-pool''). No value enters the Orchard pool after NU6.3 activation, so a zero
-Orchard-pool balance stays zero (``Scan ranges''). An output created in
-violation of these restrictions by a non-conformant sender may be missed;
-this is the cost of the SHOULD NOT rules, and it is part of the statement of
-Theorem~\ref{thm:scan-discovery}.
+Rules~(R2), (R4) and~(R5) omit a key only where ZIP 326, ``Restrictions on key
+generation and exposure'' and ``Restrictions on sending'', excludes an output
+of the account under it. Every key of an account has one $\mathsf{use\_qsk}$
+value (MUST). No wallet sends Orchard-pool funds to $\mathsf{use\_qsk} =
+\mathsf{true}$ keys, to any external receiver after NU6.3 activation, or to an
+internal address of another account (MUST NOT). Internal receivers are exposed
+to no party outside the wallet (ZIP 326, ``Scanning for Ironwood-pool and
+Orchard-pool notes''), so before the account's first Ironwood-pool funds a note
+at its internal Ironwood receiver arises only from the account's own
+transaction, funded by a negative $\mathsf{valueBalanceIronwood}$
+(``First-funds scanning in the Ironwood pool''). An Orchard-pool balance of the
+account that is zero at or after NU6.3 activation stays zero (``Scan ranges''):
+no value enters the pool from then on; only a holder of the account's spending
+key can move value in the pool to the account's receivers, since every
+Orchard-pool Action is restricted to one address (\emph{Ironwood Guide},
+\S``Bundle flags''); and value of another account is excluded by the
+restrictions just named. An output created in violation of these restrictions
+by a non-conformant sender may be missed; this is the cost of the SHOULD NOT
+rules, and it is part of the statement of Theorem~\ref{thm:scan-discovery}.
 \end{remark}
 
 \begin{proposition}[Spend detection requires the nullifier key]%
@@ -4149,9 +4111,9 @@ Construction~\ref{def:scan-block} from the chain state below the last range
 that ends at $T$, which~(a) makes the true one, by induction over the
 ranges. For the last clause, a key omitted by~(R2), (R4) or the last clause
 of~(R5) in one order and tried in another accepts no output of the account
-(the Remark on omitted keys above; for~(R5), no value enters the Orchard
-pool after NU6.3 activation, so a zero Orchard-pool balance stays zero), so
-both orders accept the same outputs.
+(Remark ``Omitted keys and conformant senders'', which for~(R5) shows that a
+zero Orchard-pool balance stays zero), so both orders accept the same
+outputs.
 \end{proof}
 
 \begin{theorem}[Soundness and completeness of note discovery]%
@@ -4275,7 +4237,7 @@ number of trials. Restoring an account repeats this work from its birthday.
 Retrieval of full transactions and the maintenance of authentication paths
 scale with the wallet's own notes, the latter linearly in its unspent notes.
 
-% compute/compact.py; .wip/repin/scripts/wallet_zip218.py (zips 660b3f80):
+% compute/compact.py; .wip/repin/scripts/wallet_zip218.py:
 % [sec:scan-cost] 3456 target blocks per day at 25 s
 % [sec:scan-cost] Orchard-pool + Ironwood-pool Actions per block <= 330; per
 %   target day <= 1,140,480; compact payload <= 168,791,040 bytes; per block
@@ -4283,37 +4245,32 @@ scale with the wallet's own notes, the latter linearly in its unspent notes.
 % [sec:scan-cost] Actions of both pools + Sapling spends and outputs per
 %   block <= 330
 \begin{proposition}[Scanning work per target day]\label{prop:scan-cost}
-At NU7's target spacing of $25$ seconds (ZIP 218, ``Block target spacing'';
-\emph{Consensus Guide}, \S``Confirmation times at 25-second spacing''), a target
-day of $86{,}400$ seconds holds $3456$ blocks. A block holds at most $330$
-Actions of the Orchard pool and the Ironwood pool together (ZIP 218, ``Shielded
-pool action limits''), so a target day holds at most $1{,}140{,}480$ compact
-Actions of the two pools, with at most $168{,}791{,}040$ bytes of their compact
-payload at $148$ bytes each (Definition~\ref{def:compact-elements}), and
-requires at most $1{,}140{,}480$ trial decryptions of Actions per candidate
-$\ivk$; the number of candidate keys of an account is fixed by
-Definition~\ref{def:scan-keys}. The same bounds hold for Actions, Sapling spends
-and Sapling outputs together, since the shared budget of the same section limits
-their sum to $330$ per block, and a compact Sapling output ($116$ bytes) or
-spend ($32$ bytes) is smaller than a compact Action. The figures count target
-blocks: the number of blocks mined in a day varies, and the target spacing is
-not a rate limit.
+Let $T_0$ be the target spacing in seconds, and let a block hold at most $G$
+Orchard-pool Actions, Ironwood-pool Actions, Sapling spends and Sapling
+outputs together. A target day of $86{,}400$ seconds holds $86{,}400/T_0$
+blocks. Its compact blocks hold at most $86{,}400\,G/T_0$ compact Actions,
+spends and outputs, with a compact payload of at most $148$ bytes each
+(Definition~\ref{def:compact-elements}), and require at most
+$86{,}400\,G/T_0$ trial decryptions per candidate $\ivk$; the number of
+candidate keys of an account is fixed by Definition~\ref{def:scan-keys}. At
+the values that NU7 sets, $T_0 = 25$ and $G = 330$ (ZIP 218, ``Block target
+spacing'' and ``Shielded pool action limits''), these are $3456$ blocks, at
+most $1{,}140{,}480$ compact Actions, spends and outputs, at most
+$168{,}791{,}040$ bytes, and at most $1{,}140{,}480$ trial decryptions per
+candidate key. The figures count target blocks: the number of blocks mined in
+a day varies, and the target spacing is not a rate limit.
 \end{proposition}
 
 \begin{proof}
-The counts are $86{,}400 / 25 = 3456$, $330 \cdot 3456 = 1{,}140{,}480$ and
-$148 \cdot 1{,}140{,}480 = 168{,}791{,}040$. The per-block limits are those
-of ZIP 218, ``Shielded pool action limits'': each pool of the Orchard
-protocol is limited separately by
-\[
-  \mathsf{OrchardProtocolBlockActionLimit} = 330,
-\]
-and every Orchard-pool Action, Ironwood-pool Action, Sapling spend and
-Sapling output consumes one unit of a single shared budget
-$\mathsf{GlobalShieldedBudget} = 330$, so the two pools of the Orchard
-protocol together hold at most $330$ Actions. Each compact Action, and each
+A compact Action has a payload of $148$ bytes, and a compact Sapling output
+($116$ bytes) or spend ($32$ bytes) is smaller. Each compact Action, and each
 compact Sapling output, costs one trial decryption per candidate key
 (Construction~\ref{def:compact-trial}); a compact Sapling spend costs none.
+In ZIP 218, ``Shielded pool action limits'', every Orchard-pool Action,
+Ironwood-pool Action, Sapling spend and Sapling output consumes one unit of a
+single budget $\mathsf{GlobalShieldedBudget} = 330$ of the block, which is
+$G$. The counts are $86{,}400 / 25 = 3456$, $330 \cdot 3456 = 1{,}140{,}480$
+and $148 \cdot 1{,}140{,}480 = 168{,}791{,}040$.
 \end{proof}
 
 \section{Commitment-tree synchronisation}\label{sec:sync-tree}
@@ -5219,17 +5176,17 @@ Theorem~\ref{thm:scan-discovery} characterises the notes found.
 \end{proof}
 
 \begin{remark}[The rollback window]\label{rem:tree-window}
-Consensus bounds no reorganisation depth, and node rollback windows are
-local policy (\emph{Consensus Guide}, \S``Rollback limits, coinbase maturity, and finality''). ZIP 307, ``Local processing'', advises caching tree and
-witness state for $100$ recent blocks, on the ground that no full node
-rolls back the chain by more than $100$ blocks. That ground no longer
-holds: ZIP 218, ``Block-count-based constants'', recommends a node rollback
-limit of $600$ blocks at its $25$-second target spacing and keeps coinbase
-maturity at $100$ blocks, and neither figure bounds the window of a wallet.
-The depth that a wallet repairs from its retained information is the span
-of its retained block boundaries, a wallet parameter; a chain state fetched
-by $\mathsf{TreeState}$ at a height whose hash the wallet has recorded
-extends it under clause~(a) of Assumption~\ref{ass:service-hbc}
+Consensus bounds no reorganisation depth, and node rollback windows are local
+policy (\emph{Consensus Guide}, \S``Rollback limits, coinbase maturity, and
+finality''). ZIP 307, ``Local processing'', advises caching tree and witness
+state for $100$ recent blocks, on the ground that no full node rolls back the
+chain by more than $100$ blocks. That ground is a policy and not a rule: from
+NU7, nodes SHOULD support a rollback of at least $600$ blocks (ZIP 218,
+``Block-count-based constants''). Neither figure bounds the window of a wallet.
+The depth that a wallet repairs from its retained information is the span of
+its retained block boundaries, a wallet parameter; a chain state fetched by
+$\mathsf{TreeState}$ at a height whose hash the wallet has recorded extends it
+under clause~(a) of Assumption~\ref{ass:service-hbc}
 (Construction~\ref{def:tree-recover}).
 \end{remark}
 
@@ -5334,15 +5291,11 @@ whose Remark ``Non-claims'' excludes wallet and network metadata, the
 subject of this section.
 \end{remark}
 
-\begin{remark}[Scope and status]
+\begin{remark}[Scope of the goal]
 ZIP 307, ``Security Model'', does not address how to spend notes
 privately. Submission through the same server is nevertheless part of the
 view of Definition~\ref{def:priv-view} and is analysed in ``The submission
-channel'' (\S\ref{sec:priv-submit}). The status of ZIP 307 and of ZIP 314
-is that of Table~\ref{tab:intro-zips}. ZIP 314, titled ``Privacy upgrades
-to the Zcash light client protocol'', carries no specification text, so a
-specified successor to the privacy treatment of ZIP 307 is an open problem
-(Definition~\ref{def:intro-classes}).
+channel'' (\S\ref{sec:priv-submit}).
 \end{remark}
 
 ZIP 307 makes two statements about its interaction of phases~A to~D
@@ -5563,13 +5516,11 @@ of Corollary~\ref{cor:priv-compact} is a property of the shielded layer
 only.
 \end{remark}
 
-% compute/OUTPUT.md, compact.py:
-% [sec:scan-cost] target day at 25 s spacing: 86400 / 25 = 3456 blocks
 \begin{proposition}[Transparent-address queries]\label{prop:priv-taddr}
 Let a wallet watch $n$ transparent addresses and query them one address per
 query, in rounds that visit every address once in a uniformly random
 order, at times whose successive gaps are independent draws of law
-$\mathrm{Exp}(1/T)$ with $T = 86400/n$ seconds, of mean $T$, one expected
+$\mathrm{Exp}(1/m)$ with $m = 86400/n$ seconds, of mean $m$, one expected
 query per address per day (\emph{Math Guide}, \S``Beyond finite spaces:
 countable additivity, limits, and densities'', Example ``A jittered
 schedule''). Then no query argument contains two addresses, and the server
@@ -5930,8 +5881,7 @@ An output mined in a block of the best chain leaves the chain when a
 reorganisation replaces that block (\emph{Ironwood Guide}, \S``Anchors'',
 Definition ``Reorganisation''), so a wallet spends an output only once it has a
 number of confirmations fixed by a policy. The rules of this subsection are
-those of ZIP 315 and are specified (Definition~\ref{def:intro-classes}); the
-status of ZIP 315 is that of Table~\ref{tab:intro-zips}.
+those of ZIP 315 and are specified (Definition~\ref{def:intro-classes}).
 
 \begin{definition}[Confirmation policy]\label{def:spend-policy}
 A \emph{confirmation policy} is a triple $(c_{\mathrm{tr}},
@@ -5951,7 +5901,7 @@ communicates to the user in a clear form (``Trusted and untrusted TXOs'').
 \end{definition}
 
 \begin{definition}[Trusted and untrusted outputs]\label{def:spend-trust}
-A \emph{TXO} is an output, transparent coin or shielded note, of a
+A \emph{TXO} is an output, a UTXO or a shielded note, of a
 transaction of the best chain or of a mempool visible to the wallet (ZIP
 315, ``Terminology''). A TXO received by the wallet is \emph{trusted} if it
 is an output of a transaction created by the wallet itself, which a wallet
@@ -5982,12 +5932,10 @@ Guide}, \S``Wallet confirmation policy''); it is not a guarantee.
 % compute/OUTPUT.md, heights.py:
 % [sec:spend-confirmations] 3 blocks x 25 s = 75 s
 % [sec:spend-confirmations] 10 blocks x 25 s = 250 s
-Confirmation counts are in blocks, not in time. At the $25$-second target
-spacing (ZIP 218, ``Block target spacing''; \emph{Consensus Guide},
-\S``Confirmation times at 25-second spacing''), $10$ blocks are $10 \times 25 = 250$~s
-and $3$ blocks are $3 \times 25 = 75$~s. ZIP 218 does not argue for reducing
-confirmation counts (ZIP 218, ``Motivation'') and keeps the anchor depth at
-$3$ blocks (ZIP 218, ``Anchor selection depth''). Neither an equal count nor
+Confirmation counts are in blocks, not in time; their expected duration is
+the count times the target spacing. At the $25$-second spacing of NU7 (ZIP
+218, ``Block target spacing''), $10$ blocks are $10 \times 25 = 250$~s and
+$3$ blocks are $3 \times 25 = 75$~s. Neither an equal count nor
 an equal elapsed time establishes an equal risk, whose model is that of the
 \emph{Consensus Guide}.
 
@@ -6125,10 +6073,10 @@ The rule for the anchor is specified: a wallet SHOULD choose an anchor a
 number of blocks back from the head of the chain equal to the trusted
 confirmation depth, the ZIP's instance being the final treestate of the
 block at height $H_{315} - 3$ when the current block is at height $H_{315}$
-(ZIP 315, ``Anchor selection''). ZIP 218 recommends that the depth stay $3$
-blocks at the $25$-second spacing, $3 \times 25 = 75$~s (ZIP 218, ``Anchor
-selection depth''). The rule is a recommendation to the builder, not a consensus
-rule: the anchor rules admit the final treestate of any earlier block.
+(ZIP 315, ``Anchor selection''). The depth is a count of blocks, which does
+not scale with the target spacing (ZIP 218, ``Anchor selection depth''). The
+rule is a recommendation to the builder, not a consensus rule: the anchor
+rules admit the final treestate of any earlier block.
 
 \begin{remark}[The anchor convention]\label{rem:spend-anchor-convention}
 ZIP 315 counts the anchor depth back from the head of the chain, and ZIP
@@ -6201,40 +6149,24 @@ $T < N$. The second claim is the rule itself.
 \begin{construction}[Expiry height of a wallet transaction]
 A wallet sets $\mathsf{nExpiryHeight} := H + \delta$, where $H$ is the
 target height (Definition~\ref{def:spend-target}) and $\delta \ge 1$ is an
-\emph{expiry delta} chosen by the wallet. Reading ZIP 203's ``current
-height'' as the target height is designed but unspecified
-(Definition~\ref{def:intro-classes}). Every later rule that depends on the
+\emph{expiry delta} chosen by the wallet, whose default ZIP 315,
+``Expiration height'', as amended by ZIP 218, ``Default expiry delta'', also
+counts from the target height. Every later rule that depends on the
 delta, the locking of notes (\S\ref{sec:spend-locks}) and the polling and
 re-sending of transactions (\S\ref{sec:lifecycle}), uses the $\delta$
 actually chosen.
 \end{construction}
 
-% compute/OUTPUT.md, heights.py:
-% [sec:spend-confirmations] 40 blocks x 25 s = 1000 s (17 min)
-% [sec:spend-confirmations] 120 blocks x 25 s = 3000 s (50 min)
-% [sec:tx-expiry] default delta readings at NU7: 40 blocks = 1000 s (about
-%   17 min); 120 blocks = 3000 s = 40 x 75 s (50 min, ZIP 218's scaled
-%   default)
-% .wip/repin/scripts/wallet_zip218.py (zips 660b3f80):
-% [sec:tx-expiry] 40 x 25 = 1000 s; 3 x 40 = 120 blocks; 120 x 25 = 3000 s
-%   = 40 x 75 s
-ZIP 315 specifies (SHOULD) that a wallet create transactions using the
-default expiration height of ZIP 203, which it gives as $40$ blocks from
-the current height (ZIP 315, ``Expiration height''). ZIP 218 changes the
-default of node implementations that create transactions to
-$\mathsf{NU7PoWTargetSpacingRatio} \times 40 = 120$ blocks (SHOULD), to keep
-an expiry of about $50$ minutes, and keeps an explicitly configured delta
-(ZIP 218, ``Default expiry delta''). ZIP 203, ``Changes for NU7'', records
-that change for implementations creating transactions, from $40$ to $120$
-blocks at NU7 activation, and leaves the expiry consensus rule unchanged.
-ZIP 315 is not updated for the $25$-second spacing. At that spacing, ZIP
-315's SHOULD therefore has two readings: its literal $40$ blocks, about $40
-\times 25 = 1000$~s, and the default of ZIP 203 that it cites, which ZIP 203
-gives as $120$ blocks from NU7 activation, about $120 \times 25 = 3000$~s.
-ZIPs 203, 218 and 401 support the second; which one ZIP 315 intends is an
-open problem
-(Definition~\ref{def:intro-classes}). Either time is an estimate, since
-block intervals vary, and not a guaranteed period of validity.
+% compute/OUTPUT.md, heights.py; .wip/repin/scripts/wallet_zip218.py:
+% [sec:tx-expiry] 3 x 40 = 120 blocks; 120 x 25 = 3000 s = 40 x 75 s (50 min)
+The default value of $\delta$ is specified for a period of time and converted
+to blocks by the target spacing: a wallet SHOULD use $40$ blocks before NU7
+activation and $120$ blocks from it, and SHOULD use a delta that the user has
+configured in place of either (ZIP 218, ``Default expiry delta''; ZIP 203,
+``Changes for NU7''). The two defaults last equally long at the spacings of
+$75$ and $25$ seconds, $40 \times 75 = 120 \times 25 = 3000$~s, or $50$
+minutes. The time is an estimate, since block intervals vary, and not a
+guaranteed period of validity.
 
 The choice of delta has a privacy consequence, specified. ZIP 315 lists the
 expiry height, with the anchor position, among the data that reveal to which
@@ -6283,10 +6215,9 @@ The record is information that the wallet retains, not a storage layout.
 \end{definition}
 
 \begin{definition}[Locked note]\label{def:spend-lock}
-Fix an expiry delta $\delta \ge 1$, a parameter of the definition, whose
-default at the $25$-second spacing is the open problem of
-\S\ref{sec:tx-expiry}. At target height $H$, a note is \emph{locked} if and
-only if some recorded transaction $t$ that spends it satisfies one of:
+Fix an expiry delta $\delta \ge 1$, a parameter of the definition, with the
+default of \S\ref{sec:tx-expiry}. At target height $H$, a note is \emph{locked}
+if and only if some recorded transaction $t$ that spends it satisfies one of:
 \begin{enumerate}[label=(\alph*)]
 \item $t$ is mined, necessarily at a height below $H$;
 \item $N_t = 0$;
@@ -6299,7 +6230,7 @@ A locked note is excluded from selection.
 % compute/OUTPUT.md, heights.py:
 % [sec:spend-locks] unmined t: locked at H iff N = 0 or N >= H iff t is
 %   includable at H; fallback for unknown N: N = H_t + delta, delta a
-%   parameter (40 or 120 blocks at NU7, open)
+%   parameter
 \begin{proposition}[Locks follow includability]\label{prop:spend-lock}
 Let $t$ be a recorded transaction with known expiry height $N_t$ that
 spends a note. At target height $H = T + 1$, the conditions of
@@ -6451,16 +6382,15 @@ note selection.
 
 \begin{remark}[Spending before the nullifier set is complete]
 \label{rem:spend-before-sync}
-A policy that admits a note once the block extent of its own subtree is
-scanned up to $A$ (Definition~\ref{def:tree-extent}), before every range up
-to $T$ is scanned, departs from clause~(a) of
-Definition~\ref{def:spend-spendable} and from ZIP 315, whose clause on an
-up-to-date view carries an open TODO in the ZIP. The departure fails as
+A policy that admits a note once the block extent of its own subtree is scanned
+up to $A$ (Definition~\ref{def:tree-extent}), before every range up to $T$ is
+scanned, departs from clause~(a) of Definition~\ref{def:spend-spendable} and
+from the clause of ZIP 315 on an up-to-date view. The departure fails as
 follows. A note whose spend was mined in a range not yet scanned passes the
 policy; a transaction that spends it again is rejected by the consensus rule
-that a nullifier must not repeat (\emph{Ironwood Guide}, \S``Nullifier
-sets''), and its repeated nullifier links it to the earlier spend for every
-party that sees it. The departure is designed but unspecified
+that a nullifier must not repeat (\emph{Ironwood Guide}, \S``Nullifier sets''),
+and its repeated nullifier links it to the earlier spend for every party that
+sees it. The departure is designed but unspecified
 (Definition~\ref{def:intro-classes}).
 \end{remark}
 
@@ -6481,8 +6411,8 @@ shielded pools, minus the sum of its transparent output values (protocol
 specification, \S``Transactions and Treestates''; \emph{Ironwood Guide},
 Definition ``Transparent transaction value pool'' and Definition ``Balancing
 value'', in ``The balancing value''). Consensus requires it to be
-non-negative. No transaction field encodes it, and every term of the sum is
-public, so the fee is public.
+non-negative. No field of a transaction of version~$5$ or~$6$ encodes it;
+every term of the sum is public, so the fee is public.
 
 A fee rule for a shielded protocol meets the requirements of ZIP 317,
 ``Requirements'': the fee is computable from the public data of the
@@ -6502,8 +6432,10 @@ consensus rule. ZIP 317, ``Fee calculation'', states that it is not a
 consensus requirement that fees follow the formula, and that wallets SHOULD
 create transactions that pay it, to reduce information leakage, unless
 overridden by the user. It binds through relay and block-template policy
-only (\S\ref{sec:fees-relay}). ZIP 259, ``NU7 consensus changes'', changes
-neither the formula nor its parameters.
+only (\S\ref{sec:fees-relay}). Its parameters and the list of the parts of a
+transaction that it counts are set by the revisions of ZIP 317. The rule is
+stated below in the parameters, and Remark~\ref{rem:fees-revisions} gives
+their values.
 
 In what follows, $\lceil x \rceil$ is the least integer $\ge x$ and
 $\lfloor x \rfloor$ the greatest integer $\le x$, for real $x$.
@@ -6514,7 +6446,7 @@ $\lfloor x \rfloor$ the greatest integer $\le x$, for real $x$.
 %   + 1 margin) + 4 (sequence) = 150
 % [sec:fees-conventional] p2pkh_standard_output_size = 8 (value) + 26
 %   (1 length + 25 script) = 34
-% Cited numbers: 5000, 2, 150, 34: ZIP 317, 'Fee calculation';
+% Cited numbers: 5000, 1000, 2, 150, 160, 34: ZIP 317, 'Fee calculation';
 %   150 = 36 + 110 + 4 and 34 = 8 + 26: ZIP 317, 'Rationale for the chosen
 %   parameters'
 \begin{definition}[Logical actions]\label{def:fees-logical}
@@ -6534,28 +6466,31 @@ non-negative integer:
 \item $\mathit{nActionsIronwood}$, the number of Ironwood-pool Actions,
   $0$ in a version~$5$ transaction.
 \end{itemize}
-With the parameters $\mathit{p2pkh\_standard\_input\_size} := 150$ and
-$\mathit{p2pkh\_standard\_output\_size} := 34$, in bytes, the number of
-\emph{logical actions} of the transaction is
+Let $\ell_{\mathrm{in}}$ and $\ell_{\mathrm{out}}$, in bytes, be the
+parameters of ZIP 317 for the sizes of a standard P2PKH input and output,
+\[
+  \ell_{\mathrm{in}} := \mathit{p2pkh\_standard\_input\_size}, \qquad
+  \ell_{\mathrm{out}} := \mathit{p2pkh\_standard\_output\_size}.
+\]
+The number of \emph{logical actions} of the transaction is
 \begin{align*}
   \mathit{logical\_actions} :=\;
-  &\max\bigl(\lceil \mathit{tx\_in\_total\_size} / 150 \rceil,\,
-    \lceil \mathit{tx\_out\_total\_size} / 34 \rceil\bigr) \\
+  &\max\bigl(\lceil \mathit{tx\_in\_total\_size} / \ell_{\mathrm{in}} \rceil,\,
+    \lceil \mathit{tx\_out\_total\_size} / \ell_{\mathrm{out}} \rceil\bigr) \\
   &+ 2\,\mathit{nJoinSplit}
     + \max(\mathit{nSpendsSapling},\, \mathit{nOutputsSapling}) \\
   &+ \mathit{nActionsOrchard} + \mathit{nActionsIronwood},
 \end{align*}
 the sum of the transparent, Sprout, Sapling, Orchard and Ironwood
-contributions, in that order (ZIP 317, ``Fee calculation'', the
-contributions of Revision~$0$ and Revision~$1$).
+contributions, in that order (ZIP 317, ``Fee calculation'').
 \end{definition}
 
-The Sprout contribution $2\,\mathit{nJoinSplit}$ is $0$ in every valid
-transaction: transactions of version~$5$ and version~$6$ have no JoinSplit
-field, and transactions of version~$4$ are invalid under NU7 (ZIP 2003; ZIP
-259, ``NU7 consensus changes''). The term is kept so that the definition is
-that of ZIP 317. The two divisors are the maximal encoded sizes of a P2PKH
-input and output (ZIP 317, ``Rationale for the chosen parameters''):
+The Sprout contribution $2\,\mathit{nJoinSplit}$ is $0$ here, since
+transactions of version~$5$ and version~$6$ have no JoinSplit field; the
+term is kept so that the sum is that of ZIP 317. The divisors derive from
+the maximal encoded sizes of a P2PKH input and output, which are, with one
+byte of margin in the input (ZIP 317, ``Rationale for the chosen
+parameters''),
 \begin{align*}
   150 &= 36\ (\text{outpoint: } 32\text{-byte txid},\ 4\text{-byte index})
     + 110\ (\text{script}) + 4\ (\text{sequence}), \\
@@ -6566,57 +6501,66 @@ input and output (ZIP 317, ``Rationale for the chosen parameters''):
   34 &= 8\ (\text{value}) + 1\ (\text{script length})
     + 25\ (\text{P2PKH script}).
 \end{align*}
-Charging transparent parts by size rather than by count charges a large
-script in proportion to its size, and a P2SH multisig input is counted so
-(same section).
+The revisions of Remark~\ref{rem:fees-revisions} have $\ell_{\mathrm{in}} \ge
+150$ and $\ell_{\mathrm{out}} = 34$. Charging transparent parts by size rather
+than by count charges a large script in proportion to its size, and a P2SH
+multisig input is counted so (same section).
 % .wip/leftovers/scripts/wallet_multisig_input.py: P2SH multisig input,
 %   compressed keys, 72-byte signatures: 2-of-3 = 299 bytes (+99.3% over
 %   150), 2-of-2 = 262 bytes (+74.7%)
 A 2-of-3 input with compressed keys has at most $36 + 3 + 256 + 4 = 299$
 bytes, its script of $256$ bytes, with a $3$-byte length, being the opcode
 $\mathsf{OP\_0}$, two signature pushes of $74$ bytes and a $107$-byte push
-of the $105$-byte redeem script. It is thus nearly twice the $150$ bytes of
-a P2PKH input, not, as ZIP 317 states, about $70\%$ larger.
+of the $105$-byte redeem script. It is thus nearly twice as long as a P2PKH
+input and counts as two.
 
 \begin{definition}[Conventional fee]\label{def:fees-conventional}
-Let $\mathit{marginal\_fee} := 5000$ zatoshi per logical action and
-$\mathit{grace\_actions} := 2$. The \emph{conventional fee} of a transaction
-with $\mathit{logical\_actions}$ as in Definition~\ref{def:fees-logical} is
+Let $\mu$ be the parameter $\mathit{marginal\_fee}$ of ZIP 317, a positive
+integer in zatoshi per logical action, and let $\mathit{grace\_actions} := 2$.
+The \emph{conventional fee} of a transaction with $\mathit{logical\_actions}$
+as in Definition~\ref{def:fees-logical} is
 \[
   \mathit{conventional\_fee} :=
-  \mathit{marginal\_fee} \cdot
+  \mu \cdot
   \max(\mathit{grace\_actions},\, \mathit{logical\_actions})
   \text{ zatoshi}
 \]
 (ZIP 317, ``Fee calculation'').
 \end{definition}
 
-The parameter values and their rationale are ZIP 317's (``Rationale for the
-chosen parameters'').
-
 \begin{remark}[Revisions of the fee rule]\label{rem:fees-revisions}
-ZIP 317, ``Fee calculation'', defines $\mathit{logical\_actions}$ as the sum
-of the contributions of the applicable revision, and a contribution defined
-by a revision is included in every later one (ZIP 317, ``Revisions'').
-Revision~$0$ defines the transparent, Sprout, Sapling and Orchard
-contributions. Revision~$1$ adds the Ironwood contribution
-$\mathit{nActionsIronwood}$: Ironwood-pool Actions have the Action structure
-of Orchard-pool Actions and are counted identically. Revision~$2$ adds a
-contribution for memo bundles (ZIP 231), defined on the transaction format
-of ZIP 248, which NU7 does not introduce (ZIP 259, ``Rationale for no new
-transaction format''). Definition~\ref{def:fees-logical} is therefore
-Revision~$0$ with the Revision~$1$ term. The statuses of these ZIPs are those
-of Table~\ref{tab:intro-zips}.
+For transactions of versions~$5$ and~$6$, a revision of ZIP 317 adds a
+contribution to $\mathit{logical\_actions}$, which every later revision
+keeps, or sets a parameter anew (ZIP 317, ``Revisions'' and ``Fee
+calculation''). The values of the parameters above and the starting points of
+the revisions are the following.
+\begin{enumerate}[label=(\roman*)]
+\item Revision~$0$ defines the transparent, Sprout, Sapling and Orchard
+  contributions, with $\mu = 5000$, $\ell_{\mathrm{in}} = 150$ and
+  $\ell_{\mathrm{out}} = 34$.
+\item Revision~$1$, from NU6.3, adds the Ironwood contribution
+  $\mathit{nActionsIronwood}$: Ironwood-pool Actions have the Action
+  structure of Orchard-pool Actions and are counted identically.
+\item Revision~$2$, from a block height that ZIP 317 fixes and no network
+  upgrade sets, has $\mu = 1000$.
+\item Revision~$3$, from NU8, has $\ell_{\mathrm{in}} = 160$.
+\end{enumerate}
+A wallet applies the revision of the height at which it expects the
+transaction to be mined, which is the target height
+(Definition~\ref{def:spend-target}) or a later one; a node applies that of
+its next block.
 \end{remark}
 
 % compute/OUTPUT.md, fees.py:
 % [sec:fees-conventional] conventional_fee = 5000 x max(2, logical_actions);
 %   every transaction of at most 2 logical actions pays 5000 x 2 = 10,000
 %   zatoshi
+% .wip/evergreen/wallet/fees.py: at marginal fee 1000: 1000 x 2 = 2,000
 \begin{corollary}[The minimum fee]\label{cor:fees-minimum}
 Every transaction with $\mathit{logical\_actions} \le 2$ has conventional
-fee $\mathit{marginal\_fee} \cdot \mathit{grace\_actions} = 5000 \cdot 2 =
-10{,}000$ zatoshi, and no transaction has a smaller conventional fee.
+fee $\mu \cdot \mathit{grace\_actions} = 2\mu$, and no transaction has a
+smaller conventional fee. The minimum is $10{,}000$ zatoshi at $\mu = 5000$
+and $2000$ zatoshi at $\mu = 1000$.
 \end{corollary}
 
 \begin{proof}
@@ -6639,8 +6583,9 @@ Let a wallet fix, before signing, every field of a transaction except the
 scripts of its transparent inputs $1, \dots, k$, and assign to each input
 $i$ a bound $b_i \in \N$ on its encoded size after signing, as follows:
 \begin{enumerate}[label=(\roman*)]
-\item $b_i = 150$ for a P2PKH input spending a public key with a compressed
-  $33$-byte encoding, such as each of the wallet's own transparent keys;
+\item $b_i = \ell_{\mathrm{in}}$ for a P2PKH input spending a public key
+  with a compressed $33$-byte encoding, such as each of the wallet's own
+  transparent keys;
 \item otherwise any $b_i$ known to bound the encoded size of the signed
   input.
 \end{enumerate}
@@ -6653,18 +6598,17 @@ transaction.
 \begin{proof}
 Signatures enter only the scripts of the transparent inputs, so the field
 $\mathtt{tx\_out}$ and every shielded count of
-Definition~\ref{def:fees-logical} are the same in the unsigned and the
-signed transaction. A DER-encoded signature has at most $72$ bytes, so the
-script of a P2PKH input with a compressed key has at most
-$1 + 1 + 72 + 1 + 1 + 33 = 109$ bytes and the input at most
-$36 + 109 + 4 = 149 \le 150$ bytes; under clause~(ii) the bound holds by
-hypothesis. The signed $\mathit{tx\_in\_total\_size}$ is therefore at most
-$\sum_i b_i$. The maps $x \mapsto \lceil x / 150 \rceil$,
-$(a, b) \mapsto \max(a, b)$, the addition of the unchanged remaining
-contributions, and $n \mapsto 5000 \cdot \max(2, n)$ are each
-non-decreasing in every argument, so their composition is, and
-$\mathit{fee}_{\mathsf{est}}$ is at least the conventional fee of the signed
-transaction.
+Definition~\ref{def:fees-logical} are the same in the unsigned and the signed
+transaction. A DER-encoded signature has at most $72$ bytes, so the script of a
+P2PKH input with a compressed key has at most $1 + 1 + 72 + 1 + 1 + 33 = 109$
+bytes and the input at most $36 + 109 + 4 = 149 < \ell_{\mathrm{in}}$ bytes;
+under clause~(ii) the bound holds by hypothesis. The signed
+$\mathit{tx\_in\_total\_size}$ is therefore at most $\sum_i b_i$. The maps $x
+\mapsto \lceil x / \ell_{\mathrm{in}} \rceil$, $(a, b) \mapsto \max(a, b)$, the
+addition of the unchanged remaining contributions, and $n \mapsto \mu \cdot
+\max(2, n)$ are each non-decreasing in every argument, so their composition is,
+and $\mathit{fee}_{\mathsf{est}}$ is at least the conventional fee of the
+signed transaction.
 \end{proof}
 
 Hypothesis~(i) does not extend to a P2PKH input with an uncompressed
@@ -6709,8 +6653,8 @@ transfers are disabled: the note an Action creates has the expanded receiver of
 the note it consumes, so each real spend occupies an Action with a
 fabricated zero-valued output at its own receiver, and each real output an
 Action with a fabricated zero-valued spend at its receiver (ZIP 326,
-``Fabricated same-address outputs and randomized note ciphertexts''; ZIP
-374, ``Fabricated same-address outputs (NU6.3)''), respectively. Every
+``Spending from and rebalancing within the Orchard pool''; ZIP
+374, ``Fabricated same-address outputs (NU6.3)''). Every
 Orchard-pool bundle has $\mathsf{enableCrossAddress} = 0$
 (\emph{Ironwood Guide}, ``Chain state and pool rules'', rule~(i); ZIP 258,
 ``Consensus rules from NU6.3 activation''); an Ironwood-pool bundle may set
@@ -6734,30 +6678,30 @@ favours no pool (ZIP 317, ``Rationale for logical actions'').
 
 % compute/OUTPUT.md, fees.py:
 % [sec:fees-padded] canonical migration transaction: 2 Orchard-pool Actions
-%   + 1 Ironwood-pool Action = 3 logical actions, fee 15,000 zatoshi; at
-%   10,000 it has 1 unpaid action
+%   + 1 Ironwood-pool Action = 3 logical actions, fee 15,000 zatoshi at
+%   marginal fee 5000; at 10,000 it has 1 unpaid action
 ZIP 318 specifies two exceptions. Under ``Canonical migration transaction
-structure'', a canonical migration transaction has one Orchard-pool spend in
-an Orchard-pool bundle of exactly two Actions, one spend Action and one
-output Action that carries either change or a zero-valued dummy output (ZIP
-318, ``Rationale for the canonical transaction shape''), and one
+structure'', a canonical migration transaction out of the Orchard pool has one
+Orchard-pool spend in an Orchard-pool bundle of exactly two Actions, one spend
+Action and one output Action that carries either change or a zero-valued dummy
+output (ZIP 318, ``Rationale for the canonical transaction shape''), and one
 Ironwood-pool output in an unpadded Ironwood-pool bundle of one Action. Its
-$\mathit{logical\_actions}$ is $3$ and its conventional fee $15{,}000$
-zatoshi. The ``canonical fee (provisionally the ZIP 317 minimum fee)'' of
-ZIP 318 is read here as this conventional fee: read as $10{,}000$ zatoshi,
-it leaves one unpaid action (Definition~\ref{def:fees-unpaid}). A
-note-preparation transaction SHOULD have an Orchard-pool bundle of exactly
-$16$ Actions, padded as needed (ZIP 318, ``Note preparation
-transactions''), so its count is $16$, not $n(s, o)$.
+$\mathit{logical\_actions}$ is $3$ and its conventional fee $3\mu$. The
+``canonical fee'' of ZIP 318 is read here as this conventional fee: the minimum
+fee $2\mu$ of Corollary~\ref{cor:fees-minimum} would leave one unpaid action
+(Definition~\ref{def:fees-unpaid}). A note-preparation transaction of the same
+migration SHOULD have an Orchard-pool bundle of exactly $16$ Actions, padded as
+needed (ZIP 318, ``Note preparation transactions''), so its count is $16$, not
+$n(s, o)$.
 
 % compute/OUTPUT.md, fees.py:
 % [sec:fees-padded] one input, one payment output, with or without change:
 %   Ironwood pool max(2, max(1, o)) = 2 Actions, Sapling max(1, max(o, 2))
-%   = 2: fee 10,000 zatoshi
+%   = 2: 2 logical actions
 % [sec:fees-padded] payment funded by one Orchard-pool note: Orchard-pool
 %   bundle max(2, 1 + o) = 2 Actions, Ironwood-pool bundle with the payment
-%   max(2, o') = 2 Actions: 4 logical actions, fee 20,000 zatoshi (change,
-%   if any, in the Orchard or Ironwood pool)
+%   max(2, o') = 2 Actions: 4 logical actions (change, if any, in the
+%   Orchard or Ironwood pool)
 \begin{proposition}[Fee of a single-pool payment]\label{prop:fees-single-pool}
 Consider a transaction with no transparent inputs or outputs, one input note
 and one payment output, with or without one change output, whose bundles
@@ -6765,10 +6709,10 @@ are padded as in Definition~\ref{def:fees-actions}.
 \begin{enumerate}[label=(\alph*)]
 \item If the input note and every output lie in the Ironwood pool, in a
   bundle with $\mathsf{enableCrossAddress} = 1$, or all lie in the Sapling
-  pool, the conventional fee is $10{,}000$ zatoshi.
+  pool, the conventional fee is the minimum $2\mu$.
 \item If the input is a single Orchard-pool note, the payment output lies in
   the Ironwood pool, and the change output, if any, lies in the Orchard pool
-  or the Ironwood pool, then the conventional fee is $20{,}000$ zatoshi.
+  or the Ironwood pool, then the conventional fee is $4\mu$.
 \end{enumerate}
 \end{proposition}
 
@@ -6776,7 +6720,7 @@ are padded as in Definition~\ref{def:fees-actions}.
 (a)~In the Ironwood pool $s = 1$ and $o \in \{1, 2\}$, so
 $r = \max(1, o) \le 2$ and $n = 2$. In the Sapling pool the contribution is
 $\max(1, \max(o, 2)) = 2$. In either case $\mathit{logical\_actions} = 2$,
-and Corollary~\ref{cor:fees-minimum} gives $10{,}000$ zatoshi.
+and Corollary~\ref{cor:fees-minimum} gives $2\mu$.
 
 (b)~No value enters the Orchard pool, since $\mathsf{valueBalanceOrchard}
 \ge 0$ for every transaction (\emph{Ironwood Guide}, ``Chain state and pool
@@ -6787,8 +6731,7 @@ the full routing rule is that of \S\ref{sec:pipeline-routing}. The
 payment lies in the Ironwood pool by hypothesis. The Orchard-pool
 bundle has $s = 1$ and $o \in \{0, 1\}$, so $r = s + o \le 2$ and $n = 2$.
 The Ironwood-pool bundle has $s = 0$ and $o \in \{1, 2\}$, so $n = 2$. Hence
-$\mathit{logical\_actions} = 4$ and the conventional fee is
-$5000 \cdot 4 = 20{,}000$ zatoshi.
+$\mathit{logical\_actions} = 4$ and the conventional fee is $4\mu$.
 \end{proof}
 
 \subsection{Relay, mempool, and block template}\label{sec:fees-relay}
@@ -6815,7 +6758,7 @@ transaction, and otherwise
   \mathit{unpaid\_actions}(\mathit{tx})
   &:= \max\bigl(0,\, \max(\mathit{grace\_actions},\,
     \mathit{tx.logical\_actions}) \\
-  &\qquad - \lfloor \mathit{tx.fee} / \mathit{marginal\_fee} \rfloor\bigr).
+  &\qquad - \lfloor \mathit{tx.fee} / \mu \rfloor\bigr).
 \end{align*}
 The unpaid actions of a block are the sum over its transactions. The
 recommended block-template algorithm adds a transaction that pays less than
@@ -6837,14 +6780,11 @@ conventional fee.
 
 \begin{proof}
 Let $m := \max(\mathit{grace\_actions}, \mathit{logical\_actions})$, an
-integer. By Definition~\ref{def:fees-unpaid},
-$\mathit{unpaid\_actions} = 0$ if and only if
-$\lfloor \mathit{fee} / \mathit{marginal\_fee} \rfloor \ge m$. For an
-integer $m$ and real $x$, $\lfloor x \rfloor \ge m$ if and only if
-$x \ge m$; and since $\mathit{marginal\_fee} > 0$,
-$\mathit{fee} / \mathit{marginal\_fee} \ge m$ if and only if
-$\mathit{fee} \ge \mathit{marginal\_fee} \cdot m$, which is the conventional
-fee of Definition~\ref{def:fees-conventional}.
+integer. By Definition~\ref{def:fees-unpaid}, $\mathit{unpaid\_actions} = 0$ if
+and only if $\lfloor \mathit{fee} / \mu \rfloor \ge m$. For an integer $m$ and
+real $x$, $\lfloor x \rfloor \ge m$ if and only if $x \ge m$; and since $\mu >
+0$, $\mathit{fee} / \mu \ge m$ if and only if $\mathit{fee} \ge \mu m$, which
+is the conventional fee of Definition~\ref{def:fees-conventional}.
 \end{proof}
 
 A transaction with more than $\mathit{block\_unpaid\_action\_limit} = 50$
@@ -6856,24 +6796,21 @@ transactions that pay less than the conventional fee. The conventional fee
 is therefore the least fee that passes every unpaid-action limit, whatever
 its value. For
 example, the migration transaction of \S\ref{sec:fees-padded} with
-$\mathit{logical\_actions} = 3$ has one unpaid action at a fee of
-$10{,}000$ zatoshi.
+$\mathit{logical\_actions} = 3$ has one unpaid action at a fee of $2\mu$.
 
-A logical action is not the unit of the block limits of ZIP 218,
-``Shielded pool action limits'': these count the sum
-$\mathit{nSpendsSapling} + \mathit{nOutputsSapling}$ of a block's Sapling
-descriptions, not the maximum that Definition~\ref{def:fees-logical}
-charges, so paying the conventional fee does not ensure that a transaction
-fits a given block (\emph{Consensus Guide}, ``A block budget for shielded
-work''). The limits add no transaction field. Nor does the block-level fee
-contribution of ZIP 259, ``Rationale for no new transaction format'': ZIP
-235, which NU7 deploys (ZIP 259, ``NU7 consensus changes''), removes from
-circulation $\lfloor 6F/10 \rfloor$ of the total fee $F$ of the
-non-coinbase transactions of a block, and the coinbase transaction claims
-only the remaining $F - \lfloor 6F/10 \rfloor$ of it (ZIP 235, ``Consensus
-Rule Changes''). The rule is specified (Definition~\ref{def:intro-classes}); it
-divides the fees of a block between removal and the miner, and changes
-neither the fee that a transaction pays nor the conventional fee.
+A logical action is not the unit of the block limits of ZIP 218, ``Shielded
+pool action limits'': these count the sum $\mathit{nSpendsSapling} +
+\mathit{nOutputsSapling}$ of a block's Sapling descriptions, not the maximum
+that Definition~\ref{def:fees-logical} charges, so paying the conventional fee
+does not ensure that a transaction fits a given block (\emph{Consensus Guide},
+``A block budget for shielded work''). A wallet SHOULD NOT create a transaction
+that by itself exceeds one of these limits, since no block can include it (ZIP
+218, ``Transactions exceeding a block limit''). Nor does the division of the
+fees of a block change what a transaction pays. From NU7, consensus removes
+from circulation $\lfloor 6F/10 \rfloor$ of the total fee $F$ of the
+non-coinbase transactions of a block, and the coinbase transaction claims only
+the remaining $F - \lfloor 6F/10 \rfloor$ of it (ZIP 235, ``Consensus Rule
+Changes''); the fee of a transaction and the conventional fee are unaffected.
 
 \section{Transaction construction}\label{sec:pipeline}
 
@@ -6988,7 +6925,7 @@ Definition~\ref{def:plan} realise.
 
 \begin{proof}
 (a)~A transparent input names the outpoint $(\mathsf{txid}(t_j), i)$ and is
-signed over a digest that commits to the value and script of the spent coin
+signed over a digest that commits to the value and script of the spent UTXO
 (ZIP 244, ``S.2: transparent\_sig\_digest''). The identifier is a function
 of the effecting data of $t_j$ (\emph{Ironwood Guide}, \S``Transaction digests
 and signatures'', Definition ``Transaction identifier''), and value and script
@@ -7057,7 +6994,8 @@ The output of a payment $(a, v, m)$ is determined by $a$:
 \item a unified address yields an output to its receiver of the most
   preferred type in the Priority List of \S\ref{sec:addr-ua} that the sender
   supports, which ZIP 316 makes a MUST (ZIP 316, ``Encoding of Unified
-  Addresses''); an Orchard receiver is paid by an Ironwood-pool output;
+  Addresses''); an Orchard receiver is paid by an Ironwood-pool output
+  (MUST; ZIP 326, ``Restrictions on sending'');
 \item an address with no receiver that the sender supports is refused, and
   so is a payment with a memo whose output is transparent.
 \end{enumerate}
@@ -7073,15 +7011,20 @@ lies at the expanded receiver of the note it consumes (ZIP 258, ``Consensus
 rules from NU6.3 activation''; \emph{Ironwood Guide}, \S``Chain state and pool
 rules'', rules~(i) and~(ii), and \S``Bundle flags''). A wallet MUST NOT send
 funds to any external receiver, its own included, in the Orchard pool (ZIP 326,
-``Wallet key-generation restrictions''), and MUST NOT use its knowledge of the
+``Restrictions on sending''), and MUST NOT use its knowledge of the
 internal addresses of all its accounts to send funds from one account to an
 internal address of another (ZIP 326, ``Scanning for Ironwood-pool and
 Orchard-pool notes''). A wallet that generates $\mathsf{use\_qsk} =
 \mathsf{true}$ keys MUST NOT send Orchard-pool funds to them at any point
-(ZIP 326, ``Wallet key-generation restrictions''). This volume reads ``external
+(ZIP 326, ``Restrictions on sending''). This volume reads ``external
 receiver'' as every receiver
 that is not an internal-scope receiver (Construction~\ref{def:zip32-internal})
 of an account of the wallet.
+
+\emph{Sapling rule.} From NU8, a wallet MUST NOT create a transaction that
+has a Sapling output and an input from outside the Sapling pool (ZIP 219,
+``Requirements for wallets and node software''), so from then on a Sapling
+output, of a payment or of change, is funded by Sapling notes alone.
 
 \emph{Change.} A change output lies at an internal-scope address of the
 spending account (\S\ref{sec:pipeline-change}) in the Ironwood pool, in the
@@ -7136,27 +7079,24 @@ bundle with its own note commitment tree, anchor and nullifier set
 protocol and its two pools'' and \S``Chain state and pool rules''); the two
 bundles of one transaction are built, proved and signed side by side.
 
-Migration is specified. ZIP 2005 states that wallets SHOULD move all funds
-they control, transparent, Sprout and Sapling funds included, into
-recoverable Ironwood-pool notes as soon as practically possible, and that
-other wallets are REQUIRED to be able to receive them (ZIP 2005,
-``Proactive movement of funds to recoverable notes''). ZIP 318 specifies a
-scheduled migration from the Orchard pool to the Ironwood pool; its
-scheduling rules and privacy analysis are cited, not restated (ZIP 318,
-``Specification'' and ``Privacy Implications''). Its block-count constants
-are stated for a $75$-second block spacing; their treatment under the
-$25$-second spacing of ZIP 218, which NU7 deploys (ZIP 259, ``NU7 consensus
-changes''), is an open problem (Definition~\ref{def:intro-classes}). The
-privacy of the choice of source pool is stated in
-\S\ref{sec:pipeline-selection}.
+Migration is specified. ZIP 2005 states that wallets SHOULD move all funds they
+control, transparent, Sprout and Sapling funds included, into recoverable
+Ironwood-pool notes as soon as practically possible, and that other wallets are
+REQUIRED to be able to receive them (ZIP 2005, ``Proactive movement of funds to
+recoverable notes''). Sprout funds can follow that rule only before NU7, from
+which they are unspendable (ZIP 2003, ``Abstract''). ZIP 318 specifies a scheduled migration from the Orchard
+pool to the Ironwood pool; its scheduling rules and privacy analysis are cited,
+not restated (ZIP 318, ``Specification'' and ``Privacy Implications''). Those
+of its block counts that represent durations are stated at a target spacing of
+$75$ seconds and scaled from NU7 to keep the duration (ZIP 318, ``Block counts
+across the NU7 block spacing change''). The privacy of the choice of source
+pool is stated in \S\ref{sec:pipeline-selection}.
 
 \subsection{TEX transfers and shielding transactions}\label{sec:pipeline-tex}
 
-% compute/OUTPUT.md, fees.py:
-% [sec:pipeline-tex] fee(tr_1) = 5000 max(2, n) for n TEX payments (one
-%   150-byte input, n 34-byte outputs): n = 1: 10,000; n = 2: 10,000;
-%   n = 3: 15,000 zatoshi
-% Cited numbers: 5000, 2, 150, 34: ZIP 317, 'Fee calculation'
+% .wip/evergreen/wallet/fees.py: fee(tr_1) = mu max(2, n) for n TEX payments
+%   (one input priced at l_in, n 34-byte outputs), for the parameters of
+%   every revision of ZIP 317
 \begin{construction}[Transfer to a TEX address]\label{def:tex-transfer}
 A sender paying one or more TEX addresses from shielded funds MUST create
 two transactions (ZIP 320, ``Design considerations for Senders''), realised
@@ -7176,16 +7116,18 @@ as two steps of one plan.
   its input equals its outputs plus its fee.
 \end{enumerate}
 Here $\mathit{fee}(\mathit{tr}_1)$ is the conventional fee of one P2PKH
-input priced at $150$ bytes (Proposition~\ref{prop:fees-estimate}~(i), the
-ephemeral key being a compressed key of the wallet) and $n$ P2PKH outputs of
-$34$ bytes each:
+input priced at $\ell_{\mathrm{in}}$ bytes
+(Proposition~\ref{prop:fees-estimate}~(i), the ephemeral key being a
+compressed key of the wallet) and $n$ P2PKH outputs of $\ell_{\mathrm{out}}
+= 34$ bytes each:
 \[
-  \mathit{fee}(\mathit{tr}_1) = 5000 \cdot \max\bigl(2,\,
-    \max(\lceil 150/150 \rceil,\, \lceil 34n/34 \rceil)\bigr)
-  = 5000 \cdot \max(2, n) \text{ zatoshi},
+  \mathit{fee}(\mathit{tr}_1) = \mu \cdot \max\bigl(2,\,
+    \max(\lceil \ell_{\mathrm{in}}/\ell_{\mathrm{in}} \rceil,\,
+    \lceil 34n/\ell_{\mathrm{out}} \rceil)\bigr)
+  = \mu \cdot \max(2, n),
 \]
-which is $10{,}000$ zatoshi for $n = 1$ and $n = 2$ and $15{,}000$ zatoshi
-for $n = 3$. A single transaction that pays a TEX address and spends
+which is the minimum fee $2\mu$ for $n \le 2$ and grows by $\mu$ with each
+further payment. A single transaction that pays a TEX address and spends
 shielded inputs is refused: a sender to a TEX address MUST spend only
 transparent (P2SH or P2PKH) UTXOs in that transaction, and SHOULD pay only
 transparent outputs in it (ZIP 320, ``Specification''). ZIP 320 does not
@@ -7317,15 +7259,11 @@ $[\mathit{out} + \mathit{fee}(J), \mathit{out} + \mathit{fee}(I_k))$ covers.
 Fee escalation is therefore sound, returning only covering selections, and
 complete only for choice rules that exclude this case.
 
-% compute/OUTPUT.md, fees.py:
-% [sec:pipeline-selection] uneconomic input: value < marginal_fee = 5000
-%   zatoshi
 \begin{definition}[Uneconomic input]\label{def:sel-uneconomic}
-An input $u$ is \emph{uneconomic} if and only if $v(u) <
-\mathit{marginal\_fee}$, where $\mathit{marginal\_fee} = 5000$ zatoshi
-(Definition~\ref{def:fees-conventional}). The strict inequality is ZIP
-317's wording, ``below the marginal fee'' (ZIP 317, ``Requirements'' and
-``Rationale for the chosen parameters'').
+An input $u$ is \emph{uneconomic} if and only if $v(u) < \mu$, where $\mu$ is
+the marginal fee of Definition~\ref{def:fees-conventional}. The strict
+inequality is ZIP 317's wording, ``below the marginal fee'' (ZIP 317,
+``Requirements'' and ``Rationale for the chosen parameters'').
 \end{definition}
 
 % compute/OUTPUT.md, fees.py:
@@ -7338,14 +7276,15 @@ An input $u$ is \emph{uneconomic} if and only if $v(u) <
 % [sec:pipeline-selection] lem:sel-uneconomic, Sapling bundle: rise of the
 %   padded count on one more spend (s, o, rise) = (0, 0, 2), (0, 1, 0),
 %   (1, 1, 0), (1, 2, 0), (2, 2, 1)
-% [sec:pipeline-selection] one more 150-byte P2PKH input raises
+% [sec:pipeline-selection] one more P2PKH input priced at l_in raises
 %   logical_actions by 0 or 1; one more spend in an empty bundle raises it
 %   by 2 (0 -> 2) in every bundle kind
 \begin{lemma}[Cost of an additional input]\label{lem:sel-uneconomic}
 Let $L$ be the number of logical actions of a step
 (Definition~\ref{def:fees-logical}) and $L'$ that after adding one input.
 \begin{enumerate}[label=(\roman*)]
-\item A P2PKH input priced at $150$ bytes gives $L' - L \in \{0, 1\}$.
+\item A P2PKH input priced at $\ell_{\mathrm{in}}$ bytes gives $L' - L \in
+  \{0, 1\}$.
 \item A shielded spend added to a non-empty bundle with $s$ real spends and
   $o$ real outputs, $s + o \ge 1$, gives $L' - L \in \{0, 1\}$, and leaves
   the bundle's padded count unchanged if and only if $s + 1 \le \max(o, 2)$
@@ -7354,9 +7293,8 @@ Let $L$ be the number of logical actions of a step
   bundle.
 \item A shielded spend that opens an empty bundle gives $L' - L = 2$, the
   padded count going from $0$ to $2$ for every kind of bundle.
-\item The fee rises by $\mathit{marginal\_fee} \cdot (\max(2, L') -
-  \max(2, L)) \le \mathit{marginal\_fee} \cdot (L' - L)$, and not at all
-  while $L' \le \mathit{grace\_actions} = 2$.
+\item The fee rises by $\mu \cdot (\max(2, L') - \max(2, L)) \le \mu \cdot
+  (L' - L)$, and not at all while $L' \le \mathit{grace\_actions} = 2$.
 \end{enumerate}
 Hence an uneconomic input of positive value adds positive net value to the
 step if and only if $\max(2, L') = \max(2, L)$: when padding absorbs its
@@ -7364,9 +7302,10 @@ spend, or while the step stays within the grace window.
 \end{lemma}
 
 \begin{proof}
-(i)~For every $x \in \N$, $\lceil (x + 150)/150 \rceil = \lceil x/150
-\rceil + 1$; the transparent contribution is the maximum of this term and
-the unchanged output term, so it rises by $0$ or $1$.
+(i)~For every $x \in \N$ and $\ell := \ell_{\mathrm{in}}$, $\lceil (x +
+\ell)/\ell \rceil = \lceil x/\ell \rceil + 1$; the transparent contribution is
+the maximum of this term and the unchanged output term, so it rises by $0$ or
+$1$.
 
 (ii)~and~(iii). By Definition~\ref{def:fees-actions} the contribution of a
 non-empty bundle is $\max(\max(s, o), 2)$ with cross-address transfers
@@ -7384,8 +7323,7 @@ changes.
 (iv)~From Definition~\ref{def:fees-conventional}, since $n \mapsto \max(2,
 n)$ is non-decreasing and rises by at most the rise of $n$. For the final
 claim: if $\max(2, L') = \max(2, L)$ the fee is unchanged and the input adds
-$v(u) > 0$; otherwise the fee rises by at least
-$\mathit{marginal\_fee} > v(u)$.
+$v(u) > 0$; otherwise the fee rises by at least $\mu > v(u)$.
 
 The instances $(s, o, \text{rise of the padded count})$ are, with
 cross-address transfers enabled and for Sapling, $(0, 1, 0)$, $(1, 1, 0)$,
@@ -7400,20 +7338,20 @@ migrating exceeds their economic value (ZIP 315, ``Auto-shielding''); under
 the conventional fee, Lemma~\ref{lem:sel-uneconomic} decides which inputs
 these are.
 
-The choice of source pool is constrained by privacy. Value that crosses
-pools is published in the balancing values (\emph{Ironwood Guide},
-\S``The balancing value'', Remark ``Disclosure by the balancing value''), so
-selecting inputs in the pool of the payment outputs keeps the amount
-private, and ZIP 315 states the aim of minimising pool crossing (ZIP 315,
-``Linkability of transactions or addresses''). Wallets MUST NOT
-automatically combine funds across pools to satisfy a transfer, since that
-could reveal the total the user holds in a pool (ZIP 315, ``Information
-leakage for transfers between pools''). One policy serving these rules is
-designed but unspecified (Definition~\ref{def:intro-classes}): order the
-shielded pools with the pool of the outputs first, then the other
-Orchard-protocol pool, then Sapling, or, for Sapling outputs, Sapling, then
-Ironwood, then Orchard; remove the pools that the user's policy forbids; and
-spend from the first pool whose notes alone cover the payment.
+The choice of source pool is constrained by privacy. Value that crosses pools
+is published in the balancing values (\emph{Ironwood Guide}, \S``The balancing
+value'', Remark ``Disclosure by the balancing value''), so selecting inputs in
+the pool of the payment outputs keeps the amount private, and ZIP 315 states
+the aim of minimising pool crossing (ZIP 315, ``Linkability of transactions or
+addresses''). Wallets MUST NOT automatically combine funds across pools to
+satisfy a transfer, since that could reveal the total the user holds in a pool
+(ZIP 315, ``Information leakage for transfers between pools''). One policy
+serving these rules is designed but unspecified
+(Definition~\ref{def:intro-classes}): order the shielded pools with the pool of
+the outputs first, then the other Orchard-protocol pool, then Sapling, or, for
+Sapling outputs, Sapling, then Ironwood, then Orchard; remove the pools that
+the user's policy or the Sapling rule of Construction~\ref{def:route} forbids;
+and spend from the first pool whose notes alone cover the payment.
 
 Transparent sources and recipients are specified. A wallet MUST NOT send
 funds to a transparent address unless all of the source funds come from
@@ -7513,15 +7451,14 @@ authentication path only of a consumed note of non-zero value
 (\emph{Ironwood Guide}, \S``The Action statement''), so a zero-valued change
 note can later be spent without tracking its path.
 
-Only a step with no shielded input or output and no change memo omits change
-at exact balance. The second transaction $\mathit{tr}_1$ of
+Only a step with no shielded input or output and no change memo omits change at
+exact balance. The second transaction $\mathit{tr}_1$ of
 Construction~\ref{def:tex-transfer} is the instance, and a change memo is not
-carried there. A change note of value $v < \mathit{marginal\_fee}$ is an
-uneconomic input when it is later spent (Definition~\ref{def:sel-uneconomic}),
-and adds positive net value only where Lemma~\ref{lem:sel-uneconomic} gives
-no rise of the fee. The wallet's policy for such change is designed but
-unspecified (Definition~\ref{def:intro-classes}), constrained by the
-following proposition.
+carried there. A change note of value $v < \mu$ is an uneconomic input when it
+is later spent (Definition~\ref{def:sel-uneconomic}), and adds positive net
+value only where Lemma~\ref{lem:sel-uneconomic} gives no rise of the fee. The
+wallet's policy for such change is designed but unspecified
+(Definition~\ref{def:intro-classes}), constrained by the following proposition.
 
 \begin{proposition}[Fee uniformity]\label{prop:change-fee}
 The fee of a transaction is public, the value remaining in its transparent
@@ -7629,12 +7566,12 @@ coinbase transaction (ZIP 315, ``Kinds of information leakage'').
     zero-valued note at the spent note's address, with its
     $C_{\mathsf{enc}}$ filled with random bytes (MUST), since a real
     encryption would let a holder of that receiver's $\ivk$ link the
-    spend's nullifier to the address (ZIP 326, ``Fabricated same-address
-    outputs and randomized note ciphertexts'');
+    spend's nullifier to the address (ZIP 326, ``Dummy output notes'');
   \item for each real output, one Action whose spend is a fabricated
     zero-valued note at that output's address, a real spend signed with the
     account's $\ask$ for that receiver, carrying no dummy spending key (ZIP
-    374, ``Fabricated same-address outputs (NU6.3)'');
+    326, ``Dummy spent notes''; ZIP 374, ``Fabricated same-address outputs
+    (NU6.3)'');
   \item $n - s - o$ fully dummy Actions, whose dummy spend and dummy output
     share one common fresh random address, the only Actions that carry a
     dummy spending key;
@@ -7747,20 +7684,21 @@ whose bundles that theorem does not cover.
 
 \subsection{Authorisation of a transaction}\label{sec:pipeline-authorise}
 
-The transaction carries the consensus branch identifier in force at its
-target height $H$ (\emph{Ironwood Guide}, \S``The transaction format'').
-From NU6.3 activation, transaction versions $5$ and $6$ are valid, and
-version $4$ is valid only before NU7 activation (ZIP 2003,
-``Specification''; ZIP 259, ``Abstract''); a transaction with an
-Ironwood-pool component is of version $6$. The lock time is specified: the
-field $\mathsf{nLockTime}$ is public and may distinguish a transaction if
-used, and SHOULD be zero (ZIP 315, ``Kinds of information leakage''); the
-wallet sets it to $0$, and ZIP 318 lists $\mathsf{lock\_time} = 0$ among the
-SHOULDs of its canonical migration transaction structure (ZIP 318,
-``Canonical migration transaction structure''). The reason is the one
-proved for the fee in Proposition~\ref{prop:change-fee}: a public field
-set otherwise than by every other wallet distinguishes the transaction. The
-expiry height is that of \S\ref{sec:tx-expiry}.
+The transaction carries the consensus branch identifier in force at its target
+height $H$ (\emph{Ironwood Guide}, \S``The transaction format''), and its
+version is one that consensus admits there: under NU7, versions~$5$ and~$6$ are
+admitted and version~$4$ is not (protocol specification, \S``Transaction
+Consensus Rules''; ZIP 2003, ``Specification''). A transaction with an
+Ironwood-pool component is at least of version~$6$. The signing steps below are
+those of versions~$5$ and~$6$. The lock time is specified: the field
+$\mathsf{nLockTime}$ is public and may distinguish a transaction if used, and
+SHOULD be zero (ZIP 315, ``Kinds of information leakage''); the wallet sets it
+to $0$, and ZIP 318 lists $\mathsf{lock\_time} = 0$ among the SHOULDs of its
+canonical migration transaction structure (ZIP 318, ``Canonical migration
+transaction structure''). The reason is the one proved for the fee in
+Proposition~\ref{prop:change-fee}: a public field set otherwise than by every
+other wallet distinguishes the transaction. The expiry height is that of
+\S\ref{sec:tx-expiry}.
 
 \begin{construction}[Authorising a built transaction]\label{def:authorise}
 Let a transaction be built from one step by
@@ -7806,7 +7744,7 @@ needs the key of its own address.
 \begin{lemma}[Scope of the signature digest]\label{lem:authorise-order}
 The signature digests of version-$5$ and version-$6$ transactions commit to
 the effecting data and, for transparent inputs, to the values and scripts of
-the coins spent (ZIP 244, ``S.2: transparent\_sig\_digest''), excluding
+the UTXOs spent (ZIP 244, ``S.2: transparent\_sig\_digest''), excluding
 proofs and signatures, and the
 version-$6$ digest also excludes the anchors. Hence steps~(2) to~(4) of
 Construction~\ref{def:authorise} need no proof; proofs and signatures can be
@@ -7820,7 +7758,7 @@ By the \emph{Ironwood Guide}, \S``Transaction digests and signatures'',
 Definition ``Signature digest'', $\mathsf{SigHash}$ has the header and shielded
 children of $\mathsf{txid}$ and the transparent signature digest as its
 children, all computed over effecting data and, for the transparent signature
-digest, the values and scripts of the coins spent; proofs, signatures and
+digest, the values and scripts of the UTXOs spent; proofs, signatures and
 transparent scripts are authorising data, under the authorising-data digest
 (Definition ``Authorising-data digest; effecting and authorising data''). ZIP
 229, ``Anchor commitment (version 6)'', moves the anchors to the authorising
@@ -7901,19 +7839,17 @@ Action. For such an output,
   \mathsf{esk} = \mathrm{ToScalar}\bigl(\mathsf{PRFexpand}_{\mathsf{rseed}}
   ([\mathtt{0x04}] \,\|\, \mathsf{I2LEOSP}_{256}(\rho))\bigr),
 \]
-and the note plaintext follow without any viewing key (\emph{Ironwood
-Guide}, \S``Encryption to the recipient'', and \S``The outgoing
-ciphertext'', Construction ``Recovery with $\ovk$''). A fabricated zero-valued
-Orchard-pool output at a spent note's receiver carries a random
-$C_{\mathsf{enc}}$, which trial decryption under any $\ivk$ rejects except with
-negligible probability (\emph{Ironwood Guide}, \S``Encryption to the
-recipient'', Assumption ``Confidentiality and integrity of ChaCha20-Poly1305'';
-ZIP 326, ``Fabricated same-address outputs and
-randomized note ciphertexts''). Non-zero Orchard-pool change lies only at
-internal-scope receivers (Proposition~\ref{prop:route-change}), so scanning
+and the note plaintext follow without any viewing key (\emph{Ironwood Guide},
+\S``Encryption to the recipient'', and \S``The outgoing ciphertext'',
+Construction ``Recovery with $\ovk$''). A fabricated zero-valued Orchard-pool
+output at a spent note's receiver carries a random $C_{\mathsf{enc}}$, which
+trial decryption under any $\ivk$ rejects except with negligible probability
+(\emph{Ironwood Guide}, \S``Encryption to the recipient'', Assumption
+``Confidentiality and integrity of ChaCha20-Poly1305''; ZIP 326, ``Dummy output
+notes''). Non-zero Orchard-pool change lies only at internal-scope receivers
+(Proposition~\ref{prop:route-change}) and keeps a real encryption, so scanning
 finds it under the internal $\ivk$ (Definition~\ref{def:scan-keys}), and no
-external $\ivk$ is needed for it (ZIP 326, ``Wallet key-generation
-restrictions'').
+external $\ivk$ is needed for it (ZIP 326, ``Scan ranges'').
 
 \section{Partially created transactions (PCZT)}\label{sec:pczt}
 
@@ -7945,23 +7881,23 @@ known whether that protocol has inputs or outputs (ZIP 374, ``Abstract'',
 ``Specification'' and ``Structure'').
 \end{definition}
 
-The PCZT protocol is specified (Definition~\ref{def:intro-classes}) in ZIP
-374, Revision~$0$, whose status is that of Table~\ref{tab:intro-zips}; no
-consensus rule depends on it. It covers transactions of versions~$5$
-and~$6$ only: it supports neither Sprout nor version~$4$ or earlier, since
-version~$4$ predates the ZIP 244 digest and several of the role separations
-of this section, the independence of proving from signing in particular,
-fail for it (ZIP 374, ``Specification''). The protocol serves signing
-devices that hold spending keys but can neither compute proofs nor hold a
-whole transaction; proof delegation, the prover needing note data and the
+The PCZT protocol is specified (Definition~\ref{def:intro-classes}) in ZIP 374;
+no consensus rule depends on it. This section treats the PCZT versions~$1$
+and~$2$, which between them carry the transactions of versions~$5$ and~$6$. The
+protocol supports neither Sprout nor a transaction of version~$4$ or earlier,
+since version~$4$ predates the ZIP 244 digest and several of the role
+separations of this section, the independence of proving from signing in
+particular, fail for it (ZIP 374, ``Specification''). The protocol serves
+signing devices that hold spending keys but can neither compute proofs nor hold
+a whole transaction; proof delegation, the prover needing note data and the
 full viewing key but no spending key; transactions with several signers
 (threshold signing, the transparent multisignature wallets of ZIP 48) or
-several contributors of inputs, whose parallel contributions are merged;
-and, for version~$6$, pre-authorisation, in which the signatures precede the
-choice of anchors, the witnesses and the proofs (ZIP 374, ``Motivation'').
+several contributors of inputs, whose parallel contributions are merged; and,
+for version~$6$, pre-authorisation, in which the signatures precede the choice
+of anchors, the witnesses and the proofs (ZIP 374, ``Motivation'').
 
-ZIP 374, ``Requirements'', states six requirements, recorded here as the
-ZIP's and not proved as such:
+ZIP 374, ``Requirements'', states six requirements, recorded here for
+transactions of versions~$5$ and~$6$ as the ZIP's and not proved as such:
 \begin{enumerate}[label=(R\arabic*)]
 \item every intermediate state of the creation of a version-$5$ or
   version-$6$ transaction is representable, and adding inputs and outputs,
@@ -8092,8 +8028,8 @@ the least significant, has the following bits (ZIP 374, ``Global'' and
   present: cleared by the Creator, set by a Signer that adds such a
   signature, read by a Constructor, which then preserves the pairing of each
   such input with its output, and merged by OR;
-\item bits~$3$ to~$6$: zero, which ZIP 374 requires in version~$1$ and the
-  Combiner requires of every PCZT it merges;
+\item bits~$3$ to~$6$: zero (MUST), which the Combiner requires of every
+  PCZT it merges;
 \item bit~$7$, shielded modifiable: set by the Creator, checked, and
   possibly cleared, by a Constructor before it adds a shielded spend or
   output, cleared by the IO Finalizer when shielded spends or outputs exist
@@ -8212,10 +8148,10 @@ that version (ZIP 374, ``Structure'' and the sections of each record).
 \item[Global.] $\mathsf{tx\_version} \in \mathsf{u32}$, which is $5$ in
   version~$1$ and $5$ or $6$ in version~$2$;
   $\mathsf{version\_group\_id} \in \mathsf{u32}$, consistent with it (ZIP
-  225, ZIP 229); $\mathsf{consensus\_branch\_id} \in \mathsf{u32}$, which
-  for $\mathsf{tx\_version} = 6$ names an upgrade at which version~$6$ is
-  supported, NU6.3 or later, that of NU7 being \texttt{0x77190AD9} (ZIP 259,
-  ``NU7 network constants''); $\mathsf{fallback\_lock\_time} \in
+  225, ZIP 229); $\mathsf{consensus\_branch\_id} \in \mathsf{u32}$, the
+  identifier of the network upgrade under whose rules the transaction is to
+  be mined, which for $\mathsf{tx\_version} = 6$ is NU6.3 or a later one
+  that supports version~$6$; $\mathsf{fallback\_lock\_time} \in
   \mathsf{Opt}(\mathsf{u32})$, absence meaning $0$; $\mathsf{expiry\_height}
   \in \mathsf{u32}$ (ZIP 203); $\mathsf{coin\_type} \in \mathsf{u32}$, the
   SLIP 44 coin type, which is not part of the transaction and against which
@@ -8325,16 +8261,17 @@ field; this section restates it where it defines a role.
 
 Every transparent input's $\mathsf{value}$ and $\mathsf{script\_pubkey}$ are
 required, not optional, because the signature digest commits to the value
-and script of every coin a transaction spends (ZIP 244, as amended by ZIP
+and script of every UTXO a transaction spends (ZIP 244, as amended by ZIP
 229; \emph{Ironwood Guide}, \S``Transaction digests and signatures''), and
 the binding signatures are on that digest (ZIP 374, ``TransparentInput'').
 
 \begin{remark}[The sign of an Orchard-protocol value sum]
 The pair $\mathsf{value\_sum} = (m, b)$ denotes the net value of the
-bundle's spends minus its outputs, but ZIP 374 does not state the meaning
-of $b$: a gap in the specification. This volume reads $b = \mathsf{true}$
-as the net value $-m$ and $b = \mathsf{false}$ as $+m$; the reading is
-designed but unspecified (Definition~\ref{def:intro-classes}). We write
+bundle's spends minus its outputs: $m$ if $b = \mathsf{false}$ and $-m$ if
+$b = \mathsf{true}$. A role MUST write the value zero as $(0,
+\mathsf{false})$; a decoder that does not reject $(0, \mathsf{true})$ MUST
+read it as $(0, \mathsf{false})$ (ZIP 374, ``OrchardBundle''). Two pairs are
+thus compared by the integers that they denote. We write
 $v^{\mathsf{balance}}$ for the integer that a bundle's $\mathsf{value\_sum}$
 denotes; for Sapling it is the $\mathsf{i128}$ value itself.
 \end{remark}
@@ -8418,35 +8355,38 @@ of Definition~\ref{def:pczt-fields} (ZIP 374, ``Data type encodings''):
   Definition~\ref{def:pczt-fields}, without tags or padding, a field absent
   from version $n$ being omitted entirely.
 \end{enumerate}
-Encoders MUST NOT emit data after the last field; decoders MAY ignore or
-reject it. \emph{Layout} (ZIP 374, ``v1 Encoding'' and ``v2 Encoding''):
-$\mathit{body}_1$ is the Global record followed by the transparent, Sapling
-and Orchard bundles, each Action encoded as $\cvsym^{\mathsf{net}}$, spend,
-output, $\rcv$. The body $\mathit{body}_2$ is the Global record followed by
-the four bundles, transparent, Sapling, Orchard and Ironwood, each as a
-value of $\mathsf{Opt}$; a bundle equal to its slot's canonical empty bundle
+Encoders MUST NOT emit data after the last field; decoders MAY ignore or reject
+it. \emph{Layout} (ZIP 374, ``v1 Encoding'' and ``v2 Encoding''):
+$\mathit{body}_1$ is the Global record followed by the transparent, Sapling and
+Orchard bundles, each Action encoded as $\cvsym^{\mathsf{net}}$, spend, output,
+$\rcv$. The body $\mathit{body}_2$ is the Global record followed by the four
+bundles, transparent, Sapling, Orchard and Ironwood, each as a value of
+$\mathsf{Opt}$; a bundle equal to its slot's canonical empty bundle
 (Definition~\ref{def:pczt-empty}) MUST be encoded as absent and any other as
 present, and a parser MUST restore the canonical empty bundle from absence.
-Encoding in version~$1$ MUST fail when $\mathsf{tx\_version} \ne 5$, when
-the Ironwood bundle is not canonical empty, when the Orchard note version
-is not $\mathsf{V2}$, or when an anchor required before signing a
-transaction of version~$5$ is absent. The version-$1$ anchor is a string of
-$32$ bytes, so an anchor that is absent but not yet required, such as that
-of a version-$5$ bundle without spends (Definition~\ref{def:pczt-v2}), has
-no version-$1$ encoding either, and ZIP 374 states none: a gap in the
-specification. The states version~$1$ cannot represent are therefore those
-of the first three conditions and those with an absent anchor, among them
-every state with a canonical empty Sapling or Orchard bundle
+Encoding in version~$1$ MUST fail when $\mathsf{tx\_version} \ne 5$, when the
+Ironwood bundle is not canonical empty, when the Orchard note version is not
+$\mathsf{V2}$, or when an anchor required before signing a transaction of
+version~$5$ is absent; encoding in version~$2$ MUST fail for a transaction of a
+version that it does not carry. The version-$1$ anchor is a string of $32$
+bytes, so an anchor that is absent but not yet required, such as that of a
+version-$5$ bundle without spends (Definition~\ref{def:pczt-v2}), has no
+version-$1$ encoding either, and ZIP 374 states none: a gap in the
+specification. The states version~$1$ cannot represent are therefore those of
+the first three conditions and those with an absent anchor, among them every
+state with a canonical empty Sapling or Orchard bundle
 (Definition~\ref{def:pczt-empty}).
 \end{construction}
 
 \begin{lemma}[Canonicity of the encoding]\label{lem:pczt-canonical}
 For every version $n$ and every PCZT $P$ representable in version $n$,
 exactly one byte string is an output for $P$ permitted to an encoder that
-obeys the MUST rules of Construction~\ref{def:pczt-encoding}, and distinct
+obeys the MUST rules of Construction~\ref{def:pczt-encoding}, a
+$\mathsf{value\_sum}$ of zero being $(0, \mathsf{false})$, and distinct
 PCZTs have distinct encodings. Canonicity is a property of encoder output:
 since decoders may accept non-minimal varints, unordered or repeated map
-entries and trailing data, several strings may decode to one PCZT.
+entries, the pair $(0, \mathsf{true})$ and trailing data, several strings may
+decode to one PCZT.
 \end{lemma}
 
 \begin{proof}
@@ -8548,8 +8488,8 @@ $\mathsf{enableCrossAddress}$ bit is meaningful and normally $1$; its anchor
 is a root of the Ironwood note commitment tree, distinct from the Orchard
 tree; and its note version MUST be $\mathsf{V3}$. Every role MUST reject a
 PCZT with $\mathsf{tx\_version} = 5$ whose Ironwood bundle is not canonical
-empty (Definition~\ref{def:pczt-empty}) (ZIP 374, ``IronwoodBundle (PCZT
-v2)'').
+empty in the sense of Definition~\ref{def:pczt-empty} (ZIP 374,
+``IronwoodBundle (PCZT v2 and v3)'').
 
 \begin{definition}[Anchors and witnesses in version 2]\label{def:pczt-v2}
 The following rules hold (ZIP 374, ``Anchors and pre-authorization'').
@@ -8562,9 +8502,11 @@ The following rules hold (ZIP 374, ``Anchors and pre-authorization'').
   replace a set one, at any time before the Prover runs for that bundle;
   setting or replacing an anchor MUST clear every proof already in that
   bundle, the Sapling spends' proofs or the Orchard-protocol bundle's
-  proof, since a proof takes the anchor as a primary input; and the witness
-  of a Sapling or Orchard-protocol spend MAY be absent until proving, and is
-  set by an Updater once known.
+  proof, since a proof takes the anchor as a primary input. The witness
+  of an Orchard-protocol spend MAY be absent until proving, and is then
+  set by an Updater once known. The witness of a Sapling spend is present
+  from the addition of the spend, since no other field carries the position
+  of the note, on which the nullifier depends; an Updater may replace it.
 \item Whenever a bundle has both an anchor and witnesses, the Updater that
   sets either MUST check that every witness of a spend of non-zero value
   roots to the anchor, and the Prover MUST check the same before proving.
@@ -8630,16 +8572,13 @@ of a plan.
 
 \subsection{Construction and IO finalisation}\label{sec:pczt-construct}
 
-The transaction of a PCZT is of version~$5$, with version group identifier
-\texttt{0x26A7270A} (protocol specification, \S``Transaction Consensus
-Rules''), or of version~$6$, with
-\texttt{0xD884B698} (ZIP 229), whose consensus branch identifier names
-NU6.3 or a later upgrade; version~$4$ is not representable, and is invalid
-from NU7 on (ZIP 2003, deployed by ZIP 259). An Ironwood component requires
-version~$6$, the mixed case being rejected by the rule of
-\S\ref{sec:pczt-v2}. The consensus branch identifier fixes the rules in
-force, and a role that does not recognise it cannot check the PCZT against
-them (ZIP 374, ``Global'').
+The transaction of a PCZT of version~$1$ or~$2$ is of version~$5$, with version
+group identifier \texttt{0x26A7270A}, or of version~$6$, with
+\texttt{0xD884B698} (protocol specification, \S``Transaction Consensus Rules'';
+ZIP 229). An Ironwood component requires version~$6$, the mixed case being
+rejected by the rule of \S\ref{sec:pczt-v2}. The consensus branch identifier
+fixes the rules in force, and a role that does not recognise it cannot check
+the PCZT against them (ZIP 374, ``Global'').
 
 \emph{Creator.} The Creator chooses $\mathsf{tx\_version}$,
 $\mathsf{version\_group\_id}$ and $\mathsf{consensus\_branch\_id}$, sets the
@@ -8650,29 +8589,31 @@ the Sapling and Orchard anchors, and for $\mathsf{tx\_version} = 6$ it MAY
 leave them to an Updater (Definition~\ref{def:pczt-v2}) (ZIP 374,
 ``Creator'').
 
-\emph{Constructor.} Before adding anything the Constructor MUST check the
-bit of $\mathsf{tx\_modifiable}$ for the kind added
+\emph{Constructor.} Before adding anything the Constructor MUST check the bit
+of $\mathsf{tx\_modifiable}$ for the kind added
 (Definition~\ref{def:pczt-modifiable}), and it updates the bundle's
 $\mathsf{value\_sum}$. Per Orchard-protocol Action, in the notation of the
 \emph{Ironwood Guide}, it sets $\cvsym^{\mathsf{net}} :=
 \mathsf{ValueCommit}^{\mathsf{Orchard}}_{\rcv}(v^{\mathsf{old}} -
-v^{\mathsf{new}})$ for a fresh $\rcv$ (\S``Value commitments''); the
-nullifier $\nfsym^{\mathsf{old}}$ of the consumed note (\S``The
-nullifier''); a uniform $\alpha$ and $\rk := \aksym^{\PP} +
-[\alpha]\,G^{\mathsf{SpendAuth}}$ (\S``Randomised validating keys''); and
-the created note with $\rho^{\mathsf{new}} := \nfsym^{\mathsf{old}}$, its
-$\cmx$ (\S``Note commitments''), $\mathsf{epk}$ and $C_{\mathsf{enc}}$
-(\S``Encryption to the recipient'') and $C_{\mathsf{out}}$ (\S``The
-outgoing ciphertext''); together with the context fields of the spend and
-the output. Dummy and fabricated Actions and their order are those of
-Construction~\ref{def:dummy-assembly}, only fully dummy Actions carrying
-$\mathsf{dummy\_sk}$. Spends and outputs MUST agree with the bundle flags.
-When the bundle's anchor is set, each spend added carries a witness rooting
-to it, or, for a note of value zero, whose path the Action statement does
-not check, any placeholder; for $\mathsf{tx\_version} = 6$ a spend MAY be
-added without a witness, even of a note not yet in the tree; for
-$\mathsf{tx\_version} = 5$ every non-dummy spend is of a note in the tree,
-with a witness to the anchor. A transparent input with a lock-time
+v^{\mathsf{new}})$ for a fresh $\rcv$ (\S``Value commitments''); the nullifier
+$\nfsym^{\mathsf{old}}$ of the consumed note (\S``The nullifier''); a uniform
+$\alpha$ and $\rk := \aksym^{\PP} + [\alpha]\,G^{\mathsf{SpendAuth}}$
+(\S``Randomised validating keys''); and the created note with
+$\rho^{\mathsf{new}} := \nfsym^{\mathsf{old}}$, its $\cmx$ (\S``Note
+commitments''), $\mathsf{epk}$ and $C_{\mathsf{enc}}$ (\S``Encryption to the
+recipient'') and $C_{\mathsf{out}}$ (\S``The outgoing ciphertext''); together
+with the context fields of the spend and the output. Dummy and fabricated
+Actions and their order are those of Construction~\ref{def:dummy-assembly},
+only fully dummy Actions carrying $\mathsf{dummy\_sk}$. Spends and outputs MUST
+agree with the bundle flags. When the bundle's anchor is set, each spend added
+carries a witness rooting to it, or, for a note of value zero, whose path the
+Action statement does not check, any placeholder; for $\mathsf{tx\_version} =
+6$ an Orchard-protocol spend MAY be added without a witness, even of a note not
+yet in the tree, and a Sapling spend MUST carry one; for $\mathsf{tx\_version}
+= 5$ every non-dummy spend is of a note in the tree, with a witness to the
+anchor. A transparent input MUST NOT spend the outpoint of an input already
+present, and every role rejects a PCZT that holds two inputs with one outpoint
+(ZIP 374, ``Repeated outpoints''). A transparent input with a lock-time
 requirement is added only if its lock type is compatible with those of the
 other inputs and, when inputs are already signed, it leaves the lock time
 unchanged (\S\ref{sec:pczt-extract}) (ZIP 374, ``Constructor'' and
@@ -8715,16 +8656,7 @@ Action statement, equality of the expanded receivers $(\gd, \pkd)$
 (\emph{Ironwood Guide}, \S``The Action statement''), and is stricter only
 for two diversifiers with one diversified base. An Action that violates
 A10, for which no valid proof exists, therefore fails the step, which
-reports the violation at the role responsible for it. ZIP 374 keys the step
-on the value of the bit alone, but before NU6.3 activation bit~$2$ of the
-Orchard bundle's flags is reserved as $0$ while cross-address transfers are
-unrestricted (ZIP 229, Rationale, ``\texttt{enableCrossAddress}
-polarity''); read literally, the step then rejects an Orchard bundle that
-pays another address, a gap in the specification. This volume applies the
-step only where bit~$2$ carries the meaning of
-$\mathsf{enableCrossAddress}$, and compares expanded receivers as A10 does;
-both readings are designed but unspecified
-(Definition~\ref{def:intro-classes}).
+reports the violation at the role responsible for it.
 \end{construction}
 
 \begin{lemma}[Value-sum consistency]\label{lem:pczt-valuesum}
@@ -8990,10 +8922,9 @@ follows (ZIP 374, ``Combiner'').
 \item \emph{Global.} The fields $\mathsf{tx\_version}$,
   $\mathsf{version\_group\_id}$,
   $\mathsf{consensus\_}\allowbreak\mathsf{branch\_id}$,
-  $\mathsf{fallback\_lock\_time}$, $\mathsf{expiry\_height}$ and
-  $\mathsf{coin\_type}$ MUST be equal. The field $\mathsf{tx\_modifiable}$
-  merges bitwise, bits~$0$, $1$ and~$7$ by AND and bit~$2$ by OR, bits~$3$
-  to~$6$ being required zero on both sides.
+  $\mathsf{expiry\_height}$ and $\mathsf{coin\_type}$ MUST be equal. The field
+  $\mathsf{tx\_modifiable}$ merges bitwise, bits~$0$, $1$ and~$7$ by AND and
+  bit~$2$ by OR, bits~$3$ to~$6$ being required zero on both sides.
 \item \emph{Lists} of inputs, outputs, spends and Actions. If either side's
   bundle is IO-finalised, its $\mathsf{bsk}$ being present, both sides have
   equally many entries and equal $\mathsf{value\_sum}$. Otherwise the
@@ -9005,15 +8936,25 @@ follows (ZIP 374, ``Combiner'').
   bundle is at least as long as the other side's, the merge failing if
   neither side is; with lists of equal lengths the two MUST be equal.
   ZIP 374 leaves this unstated, so it is designed but unspecified
-  (Definition~\ref{def:intro-classes}).
+  (Definition~\ref{def:intro-classes}). The merge fails if the result holds
+  two transparent inputs with one outpoint (ZIP 374, ``Repeated
+  outpoints'').
 \item \emph{Required fields} of merged entries, and the bundle
   $\mathsf{flags}$, $\mathsf{note\_version}$ and, in version~$1$,
   $\mathsf{anchor}$, MUST be equal.
-\item \emph{Optional fields} merge as $x \sqcup \bot = \bot \sqcup x = x$,
-  and $x \sqcup y = x$ if $x = y$, failing otherwise; in version~$2$ this
-  rule covers the anchors.
+\item \emph{Optional fields}, those of rule~(6) excepted, merge as $x \sqcup
+  \bot = \bot \sqcup x = x$, and $x \sqcup y = x$ if $x = y$, failing
+  otherwise; in version~$2$ this rule covers the anchors.
 \item \emph{Maps} merge by union of their keys, the values of a common key
   being required equal.
+\item \emph{Sequence numbers and lock times}, whose absence has a meaning
+  for the transaction, are compared by that meaning. A $\mathsf{sequence}$
+  is read as $2^{32} - 1$ and $\mathsf{fallback\_lock\_time}$ as $0$ when
+  absent, the two sides MUST be equal, and the result is the present value
+  if either side holds one. The fields
+  $\mathsf{required\_time\_lock\_time}$ and
+  $\mathsf{required\_height\_lock\_time}$ MUST be absent on both sides or
+  equal on both.
 \end{enumerate}
 The Combiner of $k$ PCZTs merges them into one that contains every field of
 each, or fails. It MUST NOT combine PCZTs that do not represent the same
@@ -9036,16 +8977,15 @@ $Q \sqcup P$ is, and then the two are equal.
 \end{lemma}
 
 \begin{proof}
-By cases on the rules of Construction~\ref{def:pczt-merge}. The equality
-tests of rules~(1) and~(3) are symmetric; AND and OR are commutative; the
-rule for optional fields and the union of maps with equal values on common
-keys are symmetric; the condition on IO-finalised bundles is symmetric; in
-rule~(2) the longer list and the side whose permission is consulted are
-determined by the lengths, not by the order of the arguments, and so is the
-merged $\mathsf{value\_sum}$, which is required equal at equal lengths; and
-the
-pairwise merges of common entries commute by induction on the structure of
-the entries.
+By cases on the rules of Construction~\ref{def:pczt-merge}. The equality tests
+of rules~(1), (3) and~(6) and the test for repeated outpoints are symmetric;
+AND and OR are commutative; the rule for optional fields and the union of maps
+with equal values on common keys are symmetric; the condition on IO-finalised
+bundles is symmetric; in rule~(2) the longer list and the side whose permission
+is consulted are determined by the lengths, not by the order of the arguments,
+and so is the merged $\mathsf{value\_sum}$, which is required equal at equal
+lengths; and the pairwise merges of common entries commute by induction on the
+structure of the entries.
 \end{proof}
 
 ZIP 374 requires further that combining SHOULD be functionally
@@ -9074,25 +9014,25 @@ redacted fields, which the merge restores from the other side.
 \begin{proof}
 \emph{Signing.} The signed digest is computed from effecting data only,
 excluding proofs and signatures (Lemma~\ref{lem:authorise-order}), and the
-relations of Definition~\ref{def:pczt-signer-checks} read effecting and
-context data; $\mathrm{Prove}$ writes neither, so $\mathrm{Sign}$ reads the
-same values on $p$ and on $\mathrm{Prove}(p)$ and, with its coins fixed,
-writes the same signatures and bits. \emph{Proving.} The primary input of
-the Action statement consists of effecting data and the anchor, and the
-auxiliary input of context data (Construction~\ref{def:pczt-prove};
-\emph{Ironwood Guide}, \S``The Action statement''); $\mathrm{Sign}$ writes
-none of them, and the Prover reads no spending key, so $\mathrm{Prove}$
-writes the same proofs on $p$ and on $\mathrm{Sign}(p)$. \emph{Merge.} The
-role $\mathrm{Prove}$ sets only proof fields, absent in $p$, and
-$\mathrm{Sign}$ only signatures, absent in $p$, and bits of
-$\mathsf{tx\_modifiable}$, which it only clears, or sets in the case of
+relations of Definition~\ref{def:pczt-signer-checks} read effecting and context
+data; $\mathrm{Prove}$ writes neither, so $\mathrm{Sign}$ reads the same values
+on $p$ and on $\mathrm{Prove}(p)$ and, with its coins fixed, writes the same
+signatures and bits. \emph{Proving.} The primary input of the Action statement
+consists of effecting data and the anchor, and the auxiliary input of context
+data (Construction~\ref{def:pczt-prove}; \emph{Ironwood Guide}, \S``The Action
+statement''); $\mathrm{Sign}$ writes none of them, and the Prover reads no
+spending key, so $\mathrm{Prove}$ writes the same proofs on $p$ and on
+$\mathrm{Sign}(p)$. \emph{Merge.} The role $\mathrm{Prove}$ sets only proof
+fields, absent in $p$, and $\mathrm{Sign}$ only signatures, absent in $p$, and
+bits of $\mathsf{tx\_modifiable}$, which it only clears, or sets in the case of
 bit~$2$; the bundle of $p$ is finalised on both sides with equal counts and
 value sums. Neither role writes a required field, so rule~(3) holds, and a
-transparent signature is a new key of $\mathsf{partial\_signatures}$,
-merged by rule~(5). Rules~(1) to~(5) of Construction~\ref{def:pczt-merge}
-therefore give $\mathrm{Prove}(p) \sqcup \mathrm{Sign}(p) =
-\mathrm{Prove}(\mathrm{Sign}(p)) = \mathrm{Sign}(\mathrm{Prove}(p))$. ZIP
-374, ``Prover'', states the same independence.
+transparent signature is a new key of $\mathsf{partial\_signatures}$, merged by
+rule~(5); the fields of rule~(6) are unchanged on both sides. Rules~(1) to~(6)
+of Construction~\ref{def:pczt-merge} therefore give $\mathrm{Prove}(p) \sqcup
+\mathrm{Sign}(p) = \mathrm{Prove}(\mathrm{Sign}(p)) =
+\mathrm{Sign}(\mathrm{Prove}(p))$. ZIP 374, ``Prover'', states the same
+independence.
 \end{proof}
 
 \emph{Redactor} (ZIP 374, ``Redactor'' and the field descriptions). Anyone
@@ -9144,11 +9084,9 @@ failing with fewer than $m$ signatures. It MUST fail on a signature whose
 hash type is not the input's $\mathsf{sighash\_type}$. It SHOULD then clear
 the input's redeem script, partial signatures, derivation records and
 preimages. It keeps $\mathsf{value}$ and $\mathsf{script\_pubkey}$,
-required fields that the digest needs, and $\mathsf{sequence}$ and the
-lock-time requirements, which the digest and
-Definition~\ref{def:pczt-locktime} read at extraction; ZIP 374's ``all
-other optional data'' would include these last fields, a gap in the
-specification.
+required fields that the digest needs, and MUST NOT clear
+$\mathsf{sequence}$ or the lock-time requirements, which the digest and
+Definition~\ref{def:pczt-locktime} read at extraction.
 
 \begin{definition}[Lock-time determination]\label{def:pczt-locktime}
 If no transparent input has a required time or height lock, the lock time
@@ -9222,8 +9160,8 @@ Definition~\ref{def:spend-record}.
 
 The wallet serialises a created transaction in the encoding of its version:
 version~$5$ (ZIP 225, ``Transaction Format'') or version~$6$ (ZIP 229,
-``Transaction Format''), the only versions in force; a transaction with
-Ironwood-pool Actions has version~$6$ (\emph{Ironwood Guide}, \S``The
+``Transaction Format''), the versions that this section treats, of which
+only version~$6$ carries Ironwood-pool Actions (\emph{Ironwood Guide}, \S``The
 transaction format'', Construction ``Version-6 transaction''; protocol
 specification, \S``Transaction Encoding and Consensus''). The argument of
 $\mathsf{Submit}$ (Definition~\ref{def:service-queries}) is this byte
@@ -9293,8 +9231,9 @@ pairs differ, and equal identifiers are a collision (\emph{Ironwood Guide},
 By~(i) and~(ii), the identifier tracks a pending transaction from its
 creation on, before and after any re-signing or re-proving. The identifier of
 versions up to~$4$, the double SHA-256 of the encoding (protocol
-specification, \S``Transaction Identifiers''), is malleable; it belongs to no
-version in force and is not used.
+specification, \S``Transaction Identifiers''), is malleable; those versions
+are invalid from NU7 (\S\ref{sec:pipeline-authorise}), and that identifier
+is not used.
 
 \begin{construction}[Recording and submission]
 The following rules are designed but unspecified
@@ -9596,9 +9535,7 @@ link the expired transaction to its replacement. Selecting other notes
 avoids that link, but the nullifiers that the expired transaction revealed
 still link it to any later transaction that spends those notes (ZIP 315,
 ``Rationale for anchor selection''). A wallet that re-sends accepts one of
-the two links. ZIP 315, ``Note selection'', records as a TODO, not as a
-rule, that such revealed nullifiers be spent in a note-management
-transaction; how to avoid both links is an open problem
+the two links; how to avoid both is an open problem
 (Definition~\ref{def:intro-classes}).
 \end{remark}
 
@@ -9648,8 +9585,7 @@ recipients are fixed is constructed in the earlier sections of this volume
 and in the \emph{Ironwood Guide}, \S``Note encryption'', \S``Trial
 decryption and note acceptance'', \S``Authentication paths'',
 \S``Anchors'' and \S``Transaction digests and signatures''; this section
-re-derives none of it. The status of ZIP 321 is that of
-Table~\ref{tab:intro-zips}.
+re-derives none of it.
 
 \begin{definition}[Payment request URI]\label{def:zip321-request}
 Let $L$ be the set of strings derived from \texttt{zcashurn} in the
@@ -9769,11 +9705,11 @@ compatibility''). An accepted URI asks for one transaction: implementations
 SHOULD construct a single transaction that pays every address of the
 request (ZIP 321, ``URI Semantics'').
 
-\emph{Custom assets.} The parameter \texttt{req-asset} is specified in ZIP
-321, ``Custom Assets'', with an encoding defined by ZIP 227, which the
-protocol described in this volume does not include. A parser of this
-protocol does not recognise \texttt{req-asset}, so by condition~(d) a URI
-that carries it is invalid to that parser, and the further rule that
+\emph{Custom assets.} The parameter \texttt{req-asset} (ZIP 321, ``Custom
+Assets'') requests an amount of an asset other than ZEC, whose identifier
+ZIP 227 encodes. This volume treats payments in ZEC. A parser that supports
+no other asset does not recognise \texttt{req-asset}, so by condition~(d) a
+URI that carries it is invalid to that parser, and the further rule that
 \texttt{amount} and \texttt{req-asset} exclude each other at one index
 (ZIP 321, ``URI Semantics'') never applies.
 
@@ -9803,13 +9739,12 @@ SHOULD be supported; where the network of the request is known, each
 address SHOULD be checked to belong to it; and every requirement of ZIP 316
 applies to a unified address (ZIP 321, ``URI Semantics''). Sprout
 addresses MUST NOT be supported (same section). ZIP 321 gives as its reason
-the restriction of ZIP 211 on adding value to the Sprout pool; in the
-protocol described, version-$4$ transactions are invalid, and Sprout
-transfers exist only in transactions of versions $2$ to $4$, so Sprout
-funds are unspendable (ZIP 2003, ``Abstract''; ZIP 259, ``Abstract'';
-\emph{Ironwood Guide}, \S``The transaction format''). A TEX address (ZIP
-320) is in no section of the specification, and ZIP 321 names none; its
-reading as the recipient address of item~4 of
+the restriction of ZIP 211 on adding value to the Sprout pool. From NU7
+Sprout funds are moreover unspendable: Sprout transfers exist only in
+transactions of versions $2$ to $4$, which are invalid from then on (ZIP
+2003, ``Abstract''; \emph{Ironwood Guide}, \S``The transaction format''). A
+TEX address is defined by ZIP 320, outside the sections that ZIP 321 names;
+its acceptance as the recipient address of item~4 of
 Definition~\ref{def:addr-recipient} is designed but unspecified
 (Definition~\ref{def:intro-classes}). The addresses of an accepted request
 are thus recipient addresses in the sense of
@@ -9994,7 +9929,7 @@ transaction (Definition~\ref{def:plan-payment}).
 % [sec:zip321-params] Sapling output in a v5/v6 transaction: cv 32 + cmu 32
 %   + epk 32 + C_enc 580 + C_out 80 + proof 192 = 948 bytes; floor(2,000,000
 %   / 948) = 2109 (specification's size-limit argument)
-% .wip/repin/scripts/wallet_zip218.py (zips 660b3f80):
+% .wip/repin/scripts/wallet_zip218.py:
 % [sec:zip321-params] ZIP 218 per block: nActionsOrchard <= 330;
 %   nActionsIronwood <= 330; nSpendsSapling + nOutputsSapling <= 300;
 %   nJoinSplit <= 0; nActionsOrchard + nActionsIronwood + Sapling spends +
@@ -10016,7 +9951,7 @@ further by consensus; the bound that binds is the least of the following.
   Sapling outputs (protocol specification, \S``Balance and Binding
   Signature (Sapling)''). This is the bound that ZIP 321, ``URI
   Semantics'', states.
-\item \emph{Shielded budget.} ZIP 218, part of NU7, requires of every
+\item \emph{Shielded budget.} From NU7, consensus requires of every
   block, with $S$ the number of Sapling spends plus outputs,
   $A_{\mathsf{O}}$ and $A_{\mathsf{I}}$ the numbers of Orchard-pool and
   Ironwood-pool Actions, and $n_{\mathsf{JS}}$ the number of JoinSplit
@@ -10026,7 +9961,8 @@ further by consensus; the bound that binds is the least of the following.
     A_{\mathsf{I}} \le 330, \qquad n_{\mathsf{JS}} \le 0, \\
     A_{\mathsf{O}} + A_{\mathsf{I}} + S + 2\, n_{\mathsf{JS}} \le 330
   \end{gather*}
-  (ZIP 218, ``Shielded pool action limits''); versions~$5$ and~$6$ carry
+  (protocol specification, \S``Block Header Encoding and Consensus''; ZIP
+  218, ``Shielded pool action limits''); versions~$5$ and~$6$ carry
   no JoinSplit description in any case (\emph{Ironwood Guide},
   \S``The transaction format''). Each of these sums over a block is at
   least the term of any one of its transactions. A transaction that pays
@@ -10055,8 +9991,8 @@ further by consensus; the bound that binds is the least of the following.
   authorisation signature (ZIP 229, ``Transaction Format''). The size limit
   alone admits $\lfloor 2{,}000{,}000 / 3156 \rfloor = 633$ Actions, so the
   shared budget binds, at $330$ payments by Ironwood-pool outputs.
-\item \emph{Transparent outputs.} ZIP 218 does not apply its limits to the
-  transparent components of transactions (same section), so payments by
+\item \emph{Transparent outputs.} The limits of~(ii) do not count the
+  transparent components of transactions, so payments by
   transparent outputs are bounded by the size limit alone.
 \end{enumerate}
 

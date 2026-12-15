@@ -29,7 +29,7 @@ beside it.
 
 ** Deployed protocol
 4. *Consensus Guide*: Nakamoto consensus, confirmations, the most-work rule;
-   NU7 timing, shielded-work limits, halvings, reserve accounting.
+   block spacing, shielded-work limits, halvings, reserve accounting.
 5. *Ironwood Guide*: an Orchard payment in the Ironwood pool, keys to proof;
    value conservation, double-spend resistance, spend authority, privacy.
 6. *Wallet Guide*: key derivation, note discovery through a light-client
@@ -44,18 +44,12 @@ volumes outside the series (Voting, Tachyon, PQ, FROST, ZSA, Crosslink, with a
 short version of the Crosslink Guide), which the site, the concordance and the
 complete edition omit; =talks/= holds slide decks.
 
-* NU7
+* Snapshot
 
-Pinned to 6 October 2026: Draft [[https://github.com/zcash/zips/blob/660b3f80bf48a354f69a950a14fb15b157a100c5/zips/zip-0259.md][ZIP 259]], which deploys 25-second blocks with
-a shared shielded Action budget (ZIP 218), removal of 60% of fees from
-circulation (ZIP 235), halving-preserving Network Sustainability Mechanism
-reissuance (ZIP 237), no version 4 transactions (ZIP 2003; versions 5 and 6
-unchanged) and funding streams adjusted to the new spacing (ZIP 207 Revision 2,
-ZIP 214 Revision 3, ZIP 2008). It does not deploy ZIPs 233 or 234. Testnet
-activates at height 4,465,026 and reissues from 7,305,222; the Mainnet
-activation height, and with it the Mainnet reissuance height, is unassigned.
-[[file:research/nu7-2026-09-23.md][The review of the previous pin]] lists its conflicts; this pin resolves all
-but three in ZIP 218's rationale (its items 6–8).
+Last checked against [[https://github.com/zcash/zips/tree/20c811e6a683d5e637c354e82f4de51a7e3cfb1d][zcash/zips 20c811e6]] of 14 December 2026, which holds
+protocol specification 2026.9.1; rules through NU7. This is the only dated
+statement of the series: the volumes name the upgrade that introduces a rule
+and omit statuses, pins and unassigned heights ([[file:CONVENTIONS.org][CONVENTIONS.org]], Permanence).
 
 * Website
 

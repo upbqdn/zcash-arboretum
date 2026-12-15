@@ -241,7 +241,7 @@ theory of squares, square roots, and the discrete logarithm; linear algebra
 and the inner products underlying short commitments to long vectors; the
 roots of unity that supply evaluation domains and the fast Fourier
 transform; elliptic curves, whose point groups, when chosen appropriately,
-admit no known subexponential discrete-logarithm attack; and the
+admit no known classical subexponential discrete-logarithm attack; and the
 probability, asymptotics, and model of computation required to state a
 claim of 128-bit security with a precise meaning.
 
@@ -5437,7 +5437,8 @@ construction (RFC~9380, \S6.6.2) imposes on \(Z\); the others are
 \(Z \neq -1\) and two conditions on the equation of an auxiliary curve
 onto which the construction first maps, and the Zcash protocol
 specification records \(-13\) as suitable for both auxiliary curves
-(\href{https://zips.z.cash/protocol/protocol.pdf\#concretegrouphashpallasandvesta}{\S5.4.9.8}).
+(\href{https://zips.z.cash/protocol/protocol.pdf\#concretegrouphashpallasandvesta}{\S``Group
+Hash into Pallas and Vesta''}).
 \end{example}
 
 \begin{example}[\(5\) is a non-square in the Pallas base field]
@@ -5511,7 +5512,8 @@ below performs up to \(s\) corrective iterations. The Pasta primes have
 so neither shortcut applies: square roots in the Pasta fields need the
 Tonelli--Shanks algorithm below or a refinement of it, such as the
 table-based variant to which the Zcash protocol specification points
-(\href{https://zips.z.cash/protocol/protocol.pdf\#concretegrouphashpallasandvesta}{\S5.4.9.8}).
+(\href{https://zips.z.cash/protocol/protocol.pdf\#concretegrouphashpallasandvesta}{\S``Group
+Hash into Pallas and Vesta''}).
 \end{remark}
 
 For \(p \equiv 1 \pmod 4\), write \(p - 1 = 2^s d\) with \(d\) odd and
@@ -5661,7 +5663,7 @@ this is), so it has a well-defined inverse, and \(\log_g\) is that
 inverse. Computing \(g^x\) from \(x\) takes \(O(\log N)\) group
 operations by square-and-multiply (\cref{finitefields:con:sqmul});
 computing \(x\) from \(g^x\) is the DLP, for which no efficient
-algorithm is known in well-chosen groups. This asymmetry is the
+classical algorithm is known in well-chosen groups. This asymmetry is the
 one-wayness on which elliptic-curve cryptography rests.
 
 \begin{remark}[Generic complexity and group choice]
@@ -7023,8 +7025,8 @@ of proof systems so that large smooth evaluation domains exist. Both
 Pasta primes---those underlying the Pallas and Vesta curves of
 \cref{sec:ellipticcurves}---satisfy \(2^{32} \mid p - 1\), with
 two-adicity exactly \(32\) (the primes are specified in
-\href{https://zips.z.cash/protocol/protocol.pdf\#pallasandvesta}{\S5.4.9.6},
-``Pallas and Vesta'', of the Zcash protocol specification), so each
+\href{https://zips.z.cash/protocol/protocol.pdf\#pallasandvesta}{\S``Pallas and
+Vesta''} of the Zcash protocol specification), so each
 Pasta field contains primitive \(2^k\)-th roots of unity for every
 \(k \le 32\), hence power-of-two evaluation domains of every size up to
 \(2^{32}\); every construction of this section therefore applies over
@@ -7945,8 +7947,8 @@ and the FFT]\label{rootsofunity:rem-whyproofsystems}
 \section{Elliptic curves}\label{sec:ellipticcurves}
 
 This section constructs elliptic-curve groups, the standard source of
-groups of roughly \(2^{255}\) elements for which no discrete-logarithm
-attack faster than the generic \(O(\sqrt{N})\) attacks of
+groups of roughly \(2^{255}\) elements for which no classical
+discrete-logarithm attack faster than the generic \(O(\sqrt{N})\) attacks of
 \cref{numbertheory:rem:dlp-generic} is known. The multiplicative groups
 \(\Fp^\times\) lack this property: the \emph{index-calculus} algorithms
 exploit the factorisation of the integers behind the residues and run in
@@ -7977,8 +7979,8 @@ where \(p\) and \(q\) are the two \(255\)-bit primes of
   q &= 2^{254} + 0x224698fc0994a8dd8c46eb2100000001 .
 \end{align*}
 The primes and the curve equations are the deployed constants, specified
-in \href{https://zips.z.cash/protocol/protocol.pdf\#pallasandvesta}{\S5.4.9.6}
-(``Pallas and Vesta'') of the Zcash protocol specification. The curve
+in \href{https://zips.z.cash/protocol/protocol.pdf\#pallasandvesta}{\S``Pallas
+and Vesta''} of the Zcash protocol specification. The curve
 \(E_p\) is called \emph{Pallas} and \(E_q\) \emph{Vesta}. By design they
 form a \emph{cycle}: the number of \(\Fp\)-points of Pallas equals \(q\),
 and the number of \(\Fq\)-points of Vesta equals \(p\). A toy curve over
@@ -8488,9 +8490,9 @@ not violate the constraints but leaves the affected output unconstrained
 specification models by letting the hash return \(\bot\) and weakening
 the proved statement accordingly; its Merkle path validity check may pass
 on the resulting sentinel values. Security follows not from the proof
-system but from
-\href{https://zips.z.cash/protocol/protocol.pdf\#thmsinsemillaex}{Theorem~5.4.4}
-of the Zcash protocol specification: any input reaching an exceptional
+system but from a theorem of the Zcash protocol specification
+(\href{https://zips.z.cash/protocol/protocol.pdf\#thmsinsemillaex}{\S``Sinsemilla
+Hash Function''}): any input reaching an exceptional
 case of the incomplete addition yields a nontrivial discrete-logarithm
 relation among the Sinsemilla generators, so under discrete-log hardness
 on Pallas (\cref{ellipticcurves:rem-ecdlp-hardness}) such inputs are
@@ -8561,11 +8563,10 @@ twelve identities
     \tag{C6b}
 \end{align*}
 hold in \(\Fp\). These are, in this order, the twelve constraints of the
-complete-addition gate of the \texttt{halo2\_gadgets} crate, each
+complete-addition gate of the Orchard Action circuit, each
 carrying there one further factor, a per-row cell equal to \(1\) on the
 rows where the gate applies and \(0\) elsewhere, which switches the list
-on or off; the crate assigns the cells as above, and the circuit field is
-the Pallas base field \(\Fp\).
+on or off; the circuit field is the Pallas base field \(\Fp\).
 \end{construction}
 
 \begin{proposition}[The gate is complete and sound]
@@ -8817,9 +8818,8 @@ equation becomes \(Y^2 = X^3 + a X Z^4 + b Z^6\). In either system
 addition and doubling need no divisions, at the cost of more
 multiplications per operation; the final recovery of affine coordinates
 computes \(Z^{-1}\) once, then the needed powers of it by multiplication.
-Jacobian coordinates usually yield the faster doubling and are the
-standard choice in cryptographic libraries; the \texttt{pasta\_curves}
-crate used by Halo~2 carries its curve points in them. For curves
+Jacobian coordinates usually yield the faster doubling and are a common
+choice in implementations. For curves
 \(y^2 = x^3 + b\) with \(a = 0\), the term \(a Z^4\) in the Jacobian
 doubling formulas vanishes, which lowers the cost of doubling; this is
 one reason the Pasta curves take \(a = 0\).
@@ -9092,7 +9092,9 @@ the other and vice versa,
   \#E_p(\Fp) = q, \qquad \#E_q(\Fq) = p,
 \]
 so the scalar field of Pallas is \(\Fq\), the base field of Vesta, and
-symmetrically (\href{https://zips.z.cash/protocol/protocol.pdf\#pallasandvesta}{\S5.4.9.6}
+symmetrically
+(\href{https://zips.z.cash/protocol/protocol.pdf\#pallasandvesta}{\S``Pallas and
+Vesta''}
 of the Zcash protocol
 specification). This lets a proof system express the verifier of one
 curve's arithmetic \emph{natively} in the field of the other, which
@@ -9124,7 +9126,8 @@ The map \(n \mapsto [n]P\) is a group isomorphism
 discrete logarithm always exists and is unique; the difficulty of the
 problem is purely \emph{computational}. The forward map is fast by
 double-and-add (\cref{ellipticcurves:prop-dbladd}); on a well-chosen
-curve the best known algorithms to invert it are the two generic attacks,
+curve the best known classical algorithms to invert it are the two generic
+attacks,
 which transfer verbatim from \cref{numbertheory:rem:dlp-generic} to the
 additive setting.
 
@@ -9205,7 +9208,9 @@ For well-chosen curves, no unrestricted classical attack faster than
 \(O(\sqrt{r})\) is known; this is not an unconditional lower bound for
 all classical algorithms. In the classical generic-group model, however,
 Shoup's matching lower bound is proved
-(\cref{numbertheory:rem:dlp-generic}). For the \(255\)-bit Pasta orders
+(\cref{numbertheory:rem:dlp-generic}). The word \emph{classical} is
+necessary: on a quantum computer, Shor's algorithm solves the problem in
+time polynomial in \(\log r\) on every curve. For the \(255\)-bit Pasta orders
 \(r\), slightly above \(2^{254}\), the square root is
 \(\sqrt r \approx 2^{127.0}\), and the expected cost of Pollard's rho on
 these curves is about \(2^{126}\) group operations
@@ -9221,7 +9226,7 @@ of \(\Fp\) whose multiplicative group contains a subgroup of order
 \(r\)---is small, where index calculus applies. Cryptographically
 secure curves, the Pasta curves included, are chosen with a large prime
 subgroup order, a large embedding degree, and \(\#E(\Fp) \neq p\),
-which excludes every known subexponential attack.
+which excludes every known classical subexponential attack.
 \end{remark}
 
 \begin{remark}[The index-calculus contrast]
@@ -9560,18 +9565,18 @@ For the running example \(y^2 = x^3 + 5\), with \(p\) and \(q\) the
     matching the base field of Vesta, and symmetrically. This lets
     recursive proof systems chain proofs across the two curves without
     expensive non-native field arithmetic
-    (\cref{ellipticcurves:rem-pasta}). The cycle is deployed: the
-    \texttt{pasta\_curves} crate defines the scalar field of Pallas to
-    be \(\Fq\) and that of Vesta to be \(\Fp\), as specified in
-    \href{https://zips.z.cash/protocol/protocol.pdf\#pallasandvesta}{\S5.4.9.6} of the Zcash
-    protocol specification.
+    (\cref{ellipticcurves:rem-pasta}). The Orchard protocol is defined
+    over this pair
+    (\href{https://zips.z.cash/protocol/protocol.pdf\#pallasandvesta}{\S``Pallas
+    and Vesta''} of the Zcash protocol specification).
 \end{itemize}
 The discrete logarithm problem in \(E_p(\Fp)\) and \(E_q(\Fq)\) is
 believed to require about \(2^{126}\) group operations: Pollard's rho,
 run on the classes of the automorphisms \(\pm\phi^i\), expects about
 \(2^{126.0}\) steps, against \(\sqrt r \approx 2^{127.0}\) for either order
 \(r \in \{p, q\}\) (\cref{ellipticcurves:rem-pasta-rho}, which follows), and
-no faster attack is known (\cref{ellipticcurves:rem-ecdlp-hardness}). This is
+no faster classical attack is known
+(\cref{ellipticcurves:rem-ecdlp-hardness}). This is
 slightly below the \(128\)-bit security level targeted by Halo~2 and Zcash
 Orchard.
 \end{example}
@@ -9644,7 +9649,7 @@ creates, which the modelling assumption ignores. Detecting the repeat, as
 the proof of \cref{ellipticcurves:prop-ecdlp-sqrt} does with a second walk
 at double speed, multiplies the count by a constant. Up to these
 constants, negation and the automorphism remove one bit from the bare
-square root: the best known attack on either curve costs about
+square root: the best known classical attack on either curve costs about
 \(2^{126}\) group operations.
 \end{remark}
 
@@ -9652,7 +9657,7 @@ Each Pasta curve is thus a cyclic group of prime \(255\)-bit order
 (\cref{ellipticcurves:thm-hasse} and \cref{groups:cor-prime-cyclic}),
 with a fast forward map (\cref{ellipticcurves:prop-dbladd}, accelerated
 by \cref{ellipticcurves:rem-glv-speedup}) whose inversion, the ECDLP,
-resists every known attack except the \(O(\sqrt{r})\) attacks of
+resists every known classical attack except the \(O(\sqrt{r})\) attacks of
 \cref{ellipticcurves:prop-ecdlp-sqrt}, at the cost computed in
 \cref{ellipticcurves:rem-pasta-rho}. Later volumes build on this pair.
 
@@ -10380,8 +10385,10 @@ deriving scalars from hash outputs: its \(\mathrm{ToScalar}\) reduces
 the full \(512\)-bit \(\mathsf{PRFexpand}\) output modulo the
 \(255\)-bit group order, a slack of \(257\) bits, well
 beyond the \(128\)-bit slack computed above (Zcash protocol specification
-\href{https://zips.z.cash/protocol/protocol.pdf\#orchardkeycomponents}{\S4.2.3}
-and \href{https://zips.z.cash/protocol/protocol.pdf\#concreteprfs}{\S5.4.2}).
+\href{https://zips.z.cash/protocol/protocol.pdf\#orchardkeycomponents}{\S``Orchard
+Key Components''}
+and \href{https://zips.z.cash/protocol/protocol.pdf\#concreteprfs}{\S``Pseudo
+Random Functions''}).
 \end{remark}
 
 \subsection{Beyond finite spaces: countable additivity, limits, and
@@ -11595,8 +11602,10 @@ value (commonly \(\lambda = 128\), targeting
 \(2^{128}\)-operation attacks) and checks the concrete estimates against
 that target: the Pallas/Vesta group orders, slightly above
 \(2^{254}\), give about \(2^{126}\) group operations for the best known
-attack (\cref{ellipticcurves:rem-pasta-rho}; Zcash protocol specification
-\href{https://zips.z.cash/protocol/protocol.pdf\#concretegrouphashpallasandvesta}{\S5.4.9.8}),
+classical attack (\cref{ellipticcurves:rem-pasta-rho}; Zcash protocol
+specification
+\href{https://zips.z.cash/protocol/protocol.pdf\#concretegrouphashpallasandvesta}{\S``Group
+Hash into Pallas and Vesta''}),
 hash outputs of \({\ge}256\) bits per the birthday bound of
 \cref{probability:prop-birthday}, and sampling slack of at least
 \(128\) extra bits per \cref{probability:prop-modbias} (the deployed

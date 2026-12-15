@@ -306,12 +306,9 @@ Terminology, ``Consensus rule set'').
 \begin{definition}[ZIP]
 A \emph{Zcash Improvement Proposal} (ZIP) is a design document that
 describes a feature of Zcash, or a change to it, with a concise technical
-specification and a rationale. Each ZIP carries a status. Two statuses are
-named in this volume: \emph{Draft}, the status that every ZIP receives on
-submission, and \emph{Reserved}, the status of a ZIP number that the ZIP
-editors have reserved while no ZIP text has been published (ZIP 0, Abstract
-and ``ZIP Status Field''). A deployed rule is cited to a section of the
-protocol specification by its title, or to a ZIP and its section.
+specification and a rationale (ZIP 0, Abstract). A deployed rule is cited to
+a section of the protocol specification by its title, or to a ZIP and its
+section.
 \end{definition}
 
 \begin{definition}[Network upgrade]
@@ -320,17 +317,22 @@ that takes effect at a block height fixed for it, its \emph{activation
 height}: blocks below that height are validated under the preceding rules,
 and blocks at or above it under the new rules. Network upgrades are named and
 activate in a fixed order (ZIP 200, Terminology and ``Activation
-mechanism''). This volume names two: NU6.3, whose deployment ZIP is ZIP 258,
-and NU7, the upgrade that follows NU6.3, whose deployment ZIP is ZIP 259
-(ZIP 258, Abstract; ZIP 259, Abstract and Rationale, ``Rationale for no new
-transaction format'').
+mechanism''). A rule stated \emph{from} an upgrade applies at and above the
+activation height of that upgrade, until a later upgrade changes it. The
+upgrades named most often here are NU6.3, whose activation creates the
+Ironwood pool (ZIP 258, ``ZIP 2005 activation''), and NU7, the upgrade after
+it (ZIP 259, Rationale, ``Rationale for no new transaction format'').
 \end{definition}
 
-The volume describes the protocol as specified for NU7, whose deployment ZIP
-has status Draft (ZIP 259, preamble). It names a network upgrade only where
-the name fixes which rule applies, gives no activation parameter, such as an
-activation height or a date, and describes no upgrade by what it adds or
-changes.
+The volume describes the protocol from NU6.3, names a network upgrade only
+where the name fixes which rule applies, and gives no activation height. It
+encodes the payment in version~$6$ of the transaction format, the version
+that introduced the Ironwood pool's bundle (\S\ref{sec:intro-structure} and
+\S\ref{sec:tx-format}). Keys, notes, Actions, the relation that the Actions
+prove and the content of the bundle belong to the protocol. The order of the
+fields, the digests that identify and authorise the transaction, and the
+encoding of its fee belong to the version; another version that carries the
+bundle fixes its own.
 
 \begin{definition}[Epistemic classes]
 Where the status of a claim about the deployed protocol needs stating, the
@@ -341,8 +343,8 @@ construction is designed to satisfy it but neither the protocol
 specification, nor a ZIP, nor a published proof establishes it for the
 deployed instance. An example of each class is given where its object is
 introduced: knowledge soundness of the Action proof in
-\S\ref{sec:intro-structure}, and the cross-address restriction in
-\S\ref{sec:intro-pools}.
+\S\ref{sec:intro-structure}, which is designed but unspecified, and the
+cross-address restriction in \S\ref{sec:intro-pools}, which is specified.
 \end{definition}
 
 \subsection{The structure of a shielded payment}\label{sec:intro-structure}
@@ -431,10 +433,11 @@ Descriptions'' and \S``Action Descriptions'').
   earlier block. The verifier also checks that every nullifier that the
   bundle publishes is new to the pool (\S\ref{sec:nf-sets}).
 \end{enumerate}
-Both kinds of signature sign one digest of the transaction, constructed in
-``Transaction digests and signatures'' (\S\ref{sec:tx-sighash}). The two
-checks of~(4) lie outside the proof because they concern the history of the
-whole chain, which a proof over the data of one Action cannot attest.
+In a version-$6$ transaction both kinds of signature sign one digest of the
+transaction, constructed in ``Transaction digests and signatures''
+(\S\ref{sec:tx-sighash}). The two checks of~(4) lie outside the proof because
+they concern the history of the whole chain, which a proof over the data of one
+Action cannot attest.
 \end{remark}
 
 Knowledge soundness of the Action proof as deployed (\emph{Crypto Guide},
@@ -464,32 +467,28 @@ its own anchors, its own nullifier set and its own chain value pool balance
 \end{definition}
 
 The Ironwood pool admits net inflow, value moved into it by a negative balancing
-value (\S\ref{sec:tx-pools}). The Orchard pool is \emph{sealed}, in two respects
-(ZIP 258, ``Consensus rules from~NU6.3 activation''); each rule is stated where
-its object is constructed. First, no transaction increases the value held in the
-Orchard pool (\S\ref{sec:tx-pools}). Second, every Orchard-pool Action creates
-its note at the address of the note it consumes (ZIP 229, Rationale,
-``\texttt{enableCrossAddress} polarity''), a rule made exact in ``Bundle flags''
+value (\S\ref{sec:tx-pools}). The Orchard pool is \emph{sealed} from~NU6.3, in
+two respects (ZIP 2006, Abstract); each rule is stated where its object is
+constructed. First, no transaction increases the value held in the Orchard pool
+(\S\ref{sec:tx-pools}). Second, every Orchard-pool Action creates its note at
+the address of the note it consumes, a rule made exact in ``Bundle flags''
 (\S\ref{sec:action-flags}) and with the Action statement, defined in ``The
-Action statement'' (\S\ref{sec:action-statement}). ZIP 229, Abstract, states the
-effect of the second rule: outputs to the Orchard pool go to an address for
+Action statement'' (\S\ref{sec:action-statement}). ZIP 229, Abstract, states
+the effect of the second rule: outputs to the Orchard pool go to an address for
 which the creator of the transaction can authorise spends, which discourages
-transfers between users within the Orchard pool. Consensus does not prevent such
-transfers: any party able to authorise spends for an address can create an
-Orchard-pool note to that address, since the consumed side of the Action can be
-a dummy note at that address (ZIP 326, ``Rationale for key-generation
-restrictions''; the witness of such an Action is exhibited in
-\S\ref{sec:action-statement}).
+transfers between users within the Orchard pool. Consensus does not prevent
+every such transfer: any party able to authorise spends for an address can
+create an Orchard-pool note to that address, since the consumed side of the
+Action can be a dummy note at that address (ZIP 326, ``Rationale for
+restrictions on key generation and exposure''; the witness of such an Action is
+exhibited in \S\ref{sec:action-statement}).
 
 The restriction of an Action's created note to the address of its consumed
-note, in force for every Orchard-pool Action and for every Ironwood-pool
-Action whose bundle does not enable cross-address transfers
-(\S\ref{sec:action-flags}), is specified: the protocol specification,
-\S``Action Descriptions'', fixes the meaning of the flag that controls it.
-The specification's Action statement, and the rule of that section that
-checks the Action proof, do not yet include the flag, and ZIP 2006, which
-that section cites for the restriction, has status Reserved (ZIP 2006,
-preamble; Remark ``Status'', \S\ref{sec:action-statement}).
+note binds every Orchard-pool Action, and every Ironwood-pool Action whose
+bundle does not enable cross-address transfers (\S\ref{sec:action-flags}). It
+is specified: the protocol specification, \S``Action Descriptions'', fixes the
+meaning of the flag that controls it, and \S``Action Statement (Orchard)'' the
+condition of the relation that enforces it.
 
 Notes of the two pools have the same form and the same note commitment. They
 differ only in the note plaintext format, the encoding in which note encryption
@@ -497,43 +496,43 @@ carries a note: an Ironwood-pool note uses the format whose first byte, the
 \emph{lead byte} that names the format, is $\mathtt{0x03}$, under which the
 note's \emph{commitment trapdoor}, the randomness of its note commitment, is
 derived by hashing a random seed, which the plaintext carries, together with
-every field that the commitment binds (the format and
-the lead-byte rule in \S\ref{sec:notes-seed}, the plaintext in
-\S\ref{sec:enc-plaintext}; ZIP 258, ``ZIP 2005 activation''). Actions of both
-pools prove the same relation, the Action statement, defined in ``The Action
-statement'' (\S\ref{sec:action-statement}), with one circuit and one
-\emph{verifying key}, the public parameter against which a proof is checked
-(\S\ref{sec:action-circuit}; protocol specification, \S``Action Descriptions'';
-ZIP 258, ``Consensus rules from~NU6.3 activation''). The pools are distinguished
-by their note commitment trees, nullifier sets and chain value pool balances,
-and by the component of the transaction that carries their bundles
-(\S\ref{sec:tx-format}), not by separate circuits (ZIP 229, Abstract, and
-Rationale, ``Reuse of the Orchard protocol with minimal changes'').
+every field that the commitment binds (the format and the lead-byte rule in
+\S\ref{sec:notes-seed}, the plaintext in \S\ref{sec:enc-plaintext}; protocol
+specification, \S``Note Plaintexts and Memo Fields'' and \S``Sending Notes
+(Orchard)''). Actions of both pools prove the same relation, the Action
+statement, defined in ``The Action statement'' (\S\ref{sec:action-statement}),
+with one circuit and one \emph{verifying key}, the public parameter against
+which a proof is checked (\S\ref{sec:action-circuit}; protocol specification,
+\S``Action Descriptions''; ZIP 2006, Rationale, ``One circuit for both
+pools''). The pools are distinguished by their note commitment trees, nullifier
+sets and chain value pool balances, and by the component of the transaction
+that carries their bundles (\S\ref{sec:tx-format}), not by separate circuits
+(ZIP 229, Abstract, and Rationale, ``Reuse of the Orchard protocol with minimal
+changes'').
 
 \begin{remark}[Purpose of the seal]
-ZIP 258, ``Consensus rules from~NU6.3 activation'', states the aim of the
-rules that seal the Orchard pool: newly created shielded value is directed
-into the Ironwood pool. ZIP 229, Motivation, states two purposes for moving
-value into a new pool. The first is confidence in the integrity of the
-supply after a flaw in the implementation of the Orchard Action circuit that
-could have allowed the creation of value and the theft of funds (ZIP 257,
+ZIP 2006, Motivation, states the aim of the rules that seal the Orchard pool:
+newly created shielded value is directed into the Ironwood pool, and value in
+the Orchard pool can only leave it. ZIP 229, Motivation, states two purposes
+for moving value into a new pool. The first is confidence in the integrity of
+the supply after a flaw in the implementation of the Orchard Action circuit
+that could have allowed the creation of value and the theft of funds (ZIP 257,
 Motivation), a substantial part of the supply being held in the Orchard pool
-when the flaw was remediated; how the chain bounds the value that leaves a
-pool is stated in ``Chain state and pool rules'' (\S\ref{sec:tx-pools}). The
-second is recoverability: ZIP 2005 proposes a later protocol that would let
-the holders of Ironwood-pool notes recover their funds if the Orchard
-protocol had to be disabled because discrete logarithms became computable,
-and states that recovery would not be possible for funds in the Orchard pool
-(ZIP 2005, Abstract). The difference lies in the commitment trapdoor: that
-of an Ironwood-pool note hashes every field that the commitment binds, that
-of an Orchard-pool note does not (``The note seed'',
-\S\ref{sec:notes-seed}, Remark ``Purpose of the hashed trapdoor'').
+when the flaw was remediated; how the chain bounds the value that leaves a pool
+is stated in ``Chain state and pool rules'' (\S\ref{sec:tx-pools}). The second
+is recoverability: ZIP 2005 outlines a further protocol that would let the
+holders of Ironwood-pool notes recover their funds if the Orchard protocol had
+to be disabled because discrete logarithms became computable, and states that
+recovery would not be possible for funds in the Orchard pool (ZIP 2005,
+Terminology and Abstract). The difference lies in the commitment trapdoor: that
+of an Ironwood-pool note hashes every field that the commitment binds, that of
+an Orchard-pool note does not (``The note seed'', \S\ref{sec:notes-seed},
+Remark ``Purpose of the hashed trapdoor'').
 \end{remark}
 
-Orchard-pool notes are spendable, in version-$5$ and version-$6$
-transactions (\S\ref{sec:tx-format}), subject to the rules that seal the
-Orchard pool (ZIP 258, ``Consensus rules from~NU6.3 activation''; ZIP 259,
-Abstract).
+The seal does not prevent the holder of an Orchard-pool note from spending it
+(ZIP 2006, Requirements). It binds every transaction, whatever the version of
+its format (ZIP 2006, ``Consensus rules'').
 
 The name ``Orchard'' alone qualifies the shared cryptography of the Orchard
 protocol; a statement that depends on the pool names the pool, the Orchard
@@ -1385,17 +1384,31 @@ $\GroupHash$ modelled as a random oracle, not to discrete logarithms alone.
 \end{remark}
 
 \begin{assumption}[Discrete logarithms on Pallas]\label{ass:dl-pallas}
-For every classical probabilistic polynomial-time algorithm, given a
-generator $G$ of $\Ep(\F_{p_{\Pallas}})$ and $[s]G$ for $s$ uniform in
-$\F_{p_{\Vesta}}$, the probability of outputting $s$ is negligible
-(\emph{Crypto Guide}, \S``The discrete logarithm problem'', Definition
-``Discrete logarithm problem, DLP'', instantiated on Pallas; \emph{Math
-Guide}, \S``The elliptic-curve discrete logarithm problem''). Concretely,
-the best known classical attack costs about $2^{126}$ group operations
-(\emph{Crypto Guide}, \S``Instantiation on elliptic curves; the Pasta
-curves'', Proposition ``The Pasta curves against the criteria''); the level
-is cited, not recomputed.
+For every efficient adversary, given a generator $G$ of $\Ep(\F_{p_{\Pallas}})$
+and $[s]G$ for $s$ uniform in $\F_{p_{\Vesta}}$, the probability of outputting
+$s$ is negligible (\emph{Crypto Guide}, \S``The discrete logarithm problem'',
+Definition ``Discrete logarithm problem, DLP'', instantiated on Pallas;
+\emph{Math Guide}, \S``The elliptic-curve discrete logarithm problem'').
+Concretely, the best known classical attack costs about $2^{126}$ group
+operations (\emph{Crypto Guide}, \S``Instantiation on elliptic curves; the
+Pasta curves'', Proposition ``The Pasta curves against the criteria''); the
+level is cited, not recomputed.
 \end{assumption}
+
+\begin{remark}[Scope of the discrete-logarithm assumption]
+Assumption~\ref{ass:dl-pallas} covers every adversary, classical or quantum:
+it is the premise that none has the means to compute discrete logarithms on
+Pallas. An adversary that has them, be it a quantum computer (\emph{Crypto
+Guide}, \S``Quantum adversaries: Shor's algorithm'') or another algorithm, lies
+outside every result below that rests on the assumption. Such an adversary
+computes the spend authorising key from its validating key
+(\S\ref{sec:keys-sk}), the incoming viewing key from a known address
+(\S\ref{sec:keys-addr}), two notes with one note commitment
+(\S\ref{sec:notes-cm}) and two openings of one value commitment
+(\S\ref{sec:value-cv}). Spend authority, the confidentiality of payments to
+known addresses, double-spend resistance and value conservation then fail
+together.
+\end{remark}
 
 \begin{lemma}[Relations among fixed generators]
 Under Assumptions~\ref{ass:grouphash-ro} and~\ref{ass:dl-pallas}, no
@@ -1587,22 +1600,24 @@ one-way separations between key tiers.
 \begin{remark}[Scope of the key derivations]
 Every derivation of this section is that of a key generated with
 $\mathsf{use\_qsk} = \mathsf{false}$, where $\mathsf{use\_qsk}$ is the Boolean
-key-generation flag of ZIP 2005. ZIP 2005, \S``Changes to the Protocol
-Specification'', item \S 4.2.3, specifies, as a change to the specification's
+key-generation flag of the protocol specification,
 \href{https://zips.z.cash/protocol/protocol.pdf#orchardkeycomponents}%
-{\S``Orchard Key Components''} and not in that section itself, an alternative
-source of $\aksym^{\PP}$ and $\rivk$, with $\nksym$ derived as here; it
-yields components $(\aksym, \nksym, \rivk)$ of the same types, and
-$\aksym^{\PP}$ again of even $y$-coordinate. The volume does not construct
-the alternative and names none of its intermediate keys.
-Assumption~\ref{ass:vk-hiding},
+{\S``Orchard Key Components''}. With the flag true, that section specifies an
+alternative source of $\aksym^{\PP}$ and $\rivk$, with $\nksym$ derived as
+here: the point $\aksym^{\PP}$ is generated apart from $\mathsf{sk}$, as in a
+distributed key generation, and $\rivk$ is a hash of $\aksym$, $\nksym$ and a
+further key derived from $\mathsf{sk}$. The alternative yields components
+$(\aksym, \nksym, \rivk)$ of the same types, and $\aksym^{\PP}$ again of even
+$y$-coordinate. Its purposes are those of ZIP 2005, ``Usage with FROST'' and
+``Usage with hardware wallets''. The volume does not construct the alternative
+and names none of its intermediate keys. Assumption~\ref{ass:vk-hiding},
 Propositions~\ref{prop:capabilities}, \ref{prop:addr-unlinkable},
 \ref{prop:nf-unlinkable} and~\ref{prop:enc-privacy}, Proposition
 ``Confidentiality of the outgoing ciphertext'' (\S\ref{sec:enc-out}), and the
 hypotheses on honest key generation of Theorems~\ref{thm:spend-authority}
-and~\ref{thm:privacy} are stated for $\mathsf{use\_qsk} = \mathsf{false}$
-only. For such keys every key component is a deterministic function of the
-spending key $\mathsf{sk}$.
+and~\ref{thm:privacy} are stated for $\mathsf{use\_qsk} = \mathsf{false}$ only.
+For such keys every key component is a deterministic function of the spending
+key $\mathsf{sk}$.
 \end{remark}
 
 \begin{definition}[Spending key and key generation]
@@ -2569,8 +2584,7 @@ The sender
   Definition~\ref{def:notecommit}, and returns to~(ii) if $\cmx = \bot$.
 \end{enumerate}
 The output is the note $n$, its seed $\mathsf{rseed}$ and $\mathsf{esk}$
-(protocol specification, \S``Sending Notes (Orchard)''; ZIP 2005,
-``Changes to the Protocol Specification'', \S 4.7.3).
+(protocol specification, \S``Sending Notes (Orchard)'').
 \end{construction}
 
 The order is forced: the string $\mathsf{pre\_rcm}$ contains $\psi$, so
@@ -2587,8 +2601,8 @@ An Ironwood-pool note has the type of Definition ``Note''
 Action, a dummy created note included, has a plaintext with lead byte
 $\mathtt{0x03}$ and the derivations above; no note created by an
 Orchard-pool Action does. This is the only note-level distinction between the
-two pools (ZIP 229, ``Transaction Format''; ZIP 258, ``ZIP 2005
-activation'').
+two pools (ZIP 229, ``Transaction Format''; protocol specification, \S``Note
+Plaintexts and Memo Fields'').
 
 % compute/fields.py:
 % [sec:prim-prf] ToScalar (mod p_Vesta): Math Guide bound m/2^512
@@ -2694,12 +2708,12 @@ Assumption~\ref{ass:prf-expand}.
 \begin{remark}[Purpose of the hashed trapdoor]
 Because $\rcm$ is a hash of $\mathsf{rseed}$ and of every committed field,
 Ironwood-pool notes are recoverable in the sense of ZIP 2005. That ZIP
-proposes, with details subject to change, a Recovery Protocol for recovering
+describes in outline, without specifying it, a Recovery Protocol for recovering
 Ironwood-pool funds if the Orchard protocol must be disabled because
 discrete logarithms become computable; a recovery protocol whose statement
 recomputes $\rcm$ by this derivation can bind a note even against an
-adversary able to compute discrete logarithms (ZIP 2005, Abstract;
-Rationale, ``Proposed Recovery Protocol'' and ``Repairing note
+adversary able to compute discrete logarithms (ZIP 2005, Terminology and
+Abstract; Rationale, ``Proposed Recovery Protocol'' and ``Repairing note
 commitments''). Against such an adversary $\NoteCommit$ alone is not
 binding: the discrete-logarithm relations between its bases give a linear
 equation over $\F_{p_{\Vesta}}$ with several solutions, hence two distinct
@@ -2714,25 +2728,24 @@ row $\mathtt{0x05}$ of Table~\ref{tab:prim-prf}, a function of
 $\mathsf{rseed}$ and $\rho$ alone that binds none of $\gd$, $\pkd$, $v$ and
 $\psi$ (protocol specification, \S``Sending Notes (Orchard)''; ZIP 2005,
 ``High-level summary of changes''). It is not a recoverable note: ZIP 2005
-calls recoverable the notes created under its format, as deployed the
-Ironwood-pool notes, and states that recovery would not be possible for
-funds in the Orchard pool (ZIP 2005, Terminology and Abstract). What the
-deployed protocol checks of the
-derivation is stated with the Action statement, defined in ``The Action
+calls recoverable the notes created under its format, which no Orchard-pool
+note uses, and states that recovery would not be possible for funds in the
+Orchard pool (ZIP 2005, Terminology and Abstract). What the Action proof checks
+of the derivation is stated with the Action statement, defined in ``The Action
 statement'' (\S\ref{sec:action-statement}).
 \end{remark}
 
 The specification defines, for each pool, the set
 $\mathsf{allowedLeadBytes}^{\mathit{pool}}$ of lead bytes allowed in a note
-plaintext of that pool. For every transaction that contains Actions of the
-pool, the set is $\{\mathtt{0x03}\}$ for the Ironwood pool and
-$\{\mathtt{0x02}\}$ for the Orchard pool (protocol specification, \S``Note
-Plaintexts and Memo Fields''; ZIP 2005, ``Changes to the Protocol
-Specification'', \S 3.2.1; ZIP 258, ``ZIP 2005 activation''). The lead byte
-travels encrypted, and each decrypting party enforces the rule: decryption
-with an incoming viewing key, by the recipient, and decryption with an
-outgoing viewing key, by its holder, both return $\bot$ when the lead byte is
-not allowed
+plaintext of that pool, as a function of the block height and the transaction
+version, and notes that the sets of the two pools must stay disjoint. From~NU6.3
+the set is $\{\mathtt{0x03}\}$ for the Ironwood pool and
+$\{\mathtt{0x02}\}$ for the Orchard pool, in every transaction version that
+carries Actions of the pool (protocol specification, \S``Note Plaintexts and
+Memo Fields''). The lead byte travels encrypted, and each decrypting party
+enforces the rule: decryption with an incoming viewing key, by the recipient,
+and decryption with an outgoing viewing key, by its holder, both return $\bot$
+when the lead byte is not allowed
 (\href{https://zips.z.cash/protocol/protocol.pdf#decryptivk}%
 {\S``Decryption using an Incoming Viewing Key (Sapling and Orchard)''} and
 \href{https://zips.z.cash/protocol/protocol.pdf#decryptovk}%
@@ -2767,8 +2780,7 @@ Every Action has one consumed and one created note, so that its public
 fields are the same whether a side is real or not; a side that a payment
 does not use carries a \emph{dummy note}, a note of value $0$. A
 \emph{dummy consumed note} is built as follows (protocol specification,
-\S``Dummy Notes (Orchard)''; ZIP 2005, ``Changes to the Protocol
-Specification'', \S 4.8.3):
+\S``Dummy Notes (Orchard)''):
 \begin{enumerate}[label=(\roman*)]
 \item draw a fresh spending key as in \S\ref{sec:keys-sk}, and derive its
   key components and an address $(d, \pkd)$ (\S\ref{sec:keys-viewing},
@@ -2778,19 +2790,17 @@ Specification'', \S 4.8.3):
   $\Ep(\F_{p_{\Pallas}})$;
 \item derive $\psi$ and $\rcm$ under the lead byte chosen as for a created
   note of the pool (ZIP 2005, ``Changes to the Protocol Specification'',
-  \S 4.8.3); in the Ironwood pool the lead byte is $\mathtt{0x03}$ and the
-  derivations are steps (iv) and~(v) of \S\ref{sec:notes-seed};
+  under ``Dummy Notes (Orchard)''); in the Ironwood pool the lead byte is
+  $\mathtt{0x03}$ and the derivations are steps (iv) and~(v) of
+  \S\ref{sec:notes-seed};
 \item compute $\cmsym$ by Definition~\ref{def:notecommit}, and repeat from
   the draw of $\mathsf{rseed}$ with a fresh seed if $\cmsym = \bot$.
 \end{enumerate}
 Its nullifier is computed as for any note (``The nullifier'',
-\S\ref{sec:nf-nullifier}). For step~(iii) the two sources differ: the
-specification's section chooses the lead byte with the pool fixed to the
-Orchard pool, which gives $\mathtt{0x02}$ also in the Ironwood pool, whereas
-ZIP 2005, \S 4.8.3, makes the choice identical for dummy and non-dummy
-notes. The volume follows the ZIP. No condition of the Action statement
-checks the derivation of $\rcm^{\mathsf{old}}$ (Definition~\ref{def:action},
-Remark ``What the statement does not check'').
+\S\ref{sec:nf-nullifier}). No consensus rule depends on the lead byte chosen in
+step~(iii): a consumed note has no plaintext on the chain, and no condition of
+the Action statement checks the derivation of $\rcm^{\mathsf{old}}$
+(Definition~\ref{def:action}, Remark ``What the statement does not check'').
 
 A \emph{dummy created note} is a created note of value $0$, built as any
 created note; in the Ironwood pool it therefore carries lead byte
@@ -2804,15 +2814,15 @@ $\mathsf{enableCrossAddress}$ of the bundle (``Bundle flags'',
   bundle, condition A10 of Definition~\ref{def:action} places the note that
   an Action creates at the expanded receiver, defined in ``Bundle flags'',
   of the note that the same Action consumes. A dummy created note then goes
-  to the expanded receiver of that consumed note, real or dummy. In the
-  Orchard pool, beside a real consumed note, the sender fills the component
+  to the expanded receiver of that consumed note, real or dummy. Beside a
+  real consumed note the sender fills the component
   $C_{\mathsf{enc}}$ of the note ciphertext of the dummy created note
   (``Encryption to the recipient'', \S\ref{sec:enc-encrypt}) with random
-  bytes, not with an encryption of its plaintext (ZIP 326, ``Fabricated
-  same-address outputs and randomized note ciphertexts''). A dummy consumed
-  note beside a real created note lies at the expanded receiver of that
-  created note: in place of step~(i) it takes the created note's address and
-  the key components of the key from which that address derives, and the
+  bytes, not with an encryption of its plaintext (protocol specification,
+  \S``Dummy Notes (Orchard)''; ZIP 326, ``Dummy output notes''). A dummy
+  consumed note beside a real created note lies at the expanded receiver of
+  that created note: in place of step~(i) it takes the created note's address
+  and the key components of the key from which that address derives, and the
   Action's spend-authorisation signature requires that key's $\ask$ (Remark
   ``Meaning of A10'', \S\ref{sec:action-statement}). A fresh key as in
   step~(i) remains admissible when both sides of the Action are dummies at
@@ -3013,16 +3023,15 @@ The protocol specification states the consequence as the theorem
 $\NoteCommit^{\mathsf{Orchard}}$'' (\S``Sinsemilla commitments'').
 \end{proof}
 
-The protocol specification, \S``Note Commitment Trees'', and ZIP 258,
-``Changes to the Protocol Specification'', state the capacity rule: a block
-must not add Ironwood-pool note commitments that would make the
+The protocol specification, \S``Note Commitment Trees'', states the capacity
+rule: a block must not add Ironwood-pool note commitments that would make the
 Ironwood-pool note commitment tree exceed its capacity of
 $2^{\mathsf{MerkleDepth}^{\mathsf{Orchard}}} = 2^{32}$ leaves; the same rule
-binds the Orchard-pool tree. The Ironwood-pool tree is a tree of its own,
-built by the construction above with the same depth, the same value
+binds the Orchard-pool tree. The Ironwood-pool tree is a tree of its own, built
+by the construction above with the same depth, the same value
 $\mathsf{Uncommitted}^{\mathsf{Orchard}}$ at unused positions and the same
-hash; only the values $\cmx$ published by Ironwood-pool Actions are appended
-to it.
+hash; only the values $\cmx$ published by Ironwood-pool Actions are appended to
+it.
 
 \FloatBarrier
 \subsection{Anchors}\label{sec:tree-anchors}
@@ -3046,9 +3055,8 @@ specification, \S``Action Transfers and their Descriptions'').
 \end{definition}
 
 The protocol specification, \S``Action Transfers and their Descriptions'',
-and ZIP 258, ``Changes to the Protocol Specification'', state the anchor
-rule: whenever a transaction has Ironwood-pool Actions, its field
-$\mathsf{anchorIronwood}$ must refer to some earlier block's final
+states the anchor rule: whenever a transaction has Ironwood-pool Actions, its
+field $\mathsf{anchorIronwood}$ must refer to some earlier block's final
 Ironwood-pool treestate, that is, equal the Ironwood-pool anchor of a block
 that precedes the transaction's block in the chain. The field
 $\mathsf{anchorOrchard}$ is bound likewise to the Orchard pool. The rule sets
@@ -3214,17 +3222,19 @@ replaces at least $d + 1$ blocks, since a reorganisation that replaces $k$
 blocks removes the blocks at heights $H - k + 1$ to $H$ (ZIP 315,
 ``Rationale for anchor selection''; ZIP 218, ``Anchor selection depth'').
 
-The \emph{block target spacing}, the intended mean interval between
-consecutive blocks, is $25$ seconds (ZIP 218, ``Block target spacing'').
+The \emph{block target spacing} $T_0$, the intended mean interval between
+consecutive blocks, is a consensus parameter that depends on the height; from
+NU7 it is $T_0 = 25$ seconds (protocol specification, \S``Difficulty
+adjustment'' and \S``Constants'').
 
-% compute/nu7_times.py:
-% [sec:tree-anchors] anchor depth 3 blocks x 25 s = 75 s
+% .wip/evergreen/ironwood/compute.py:
+% [sec:tree-anchors] from NU7: anchor depth 3 x 25 s = 75 s = 1.25 min
 \begin{remark}[Recommended anchor depth]
 ZIP 315 recommends that a transaction built when the tip is at height $H$
 use as its anchor the final treestate of the block at height $H - 3$, three
-blocks below the tip (ZIP 315, ``Anchor selection''); ZIP 218 recommends the
-same depth of $3$ blocks (``Anchor selection depth''). At the $25$-second
-target spacing this depth is $3 \times 25 = 75$ seconds. The depth is a
+blocks below the tip (ZIP 315, ``Anchor selection''). The depth counts blocks
+and does not change with the target spacing (ZIP 218, ``Anchor selection
+depth''); in time it is $3\,T_0$, or $75$ seconds from NU7. The depth is a
 recommendation to the builder of a transaction, not a consensus rule: the
 anchor rule admits the final treestate of any earlier block.
 \end{remark}
@@ -4702,9 +4712,9 @@ For each pool of the Orchard protocol, the Orchard pool or the Ironwood pool,
 the \emph{balancing value} $v^{\mathsf{balance}}_{\mathit{pool}}$ of a
 transaction is its declared net value, in zatoshi, of the notes of the pool
 that it consumes minus those that it creates: a signed integer in
-$\{-2^{63}, \dots, 2^{63} - 1\}$, encoded in cleartext as the
-two's-complement $64$-bit field \texttt{valueBalanceOrchard} or
-\texttt{valueBalanceIronwood}, of type \texttt{int64}. It is $0$ when the
+$\{-2^{63}, \dots, 2^{63} - 1\}$, published in cleartext and named
+\texttt{valueBalanceOrchard} or \texttt{valueBalanceIronwood}. Version~$6$
+encodes each as a two's-complement $64$-bit field. The value is $0$ when the
 transaction has no Action of the pool, and the field is then absent. A
 positive $v^{\mathsf{balance}}_{\mathit{pool}}$ takes net value out of the
 pool and adds it to the transparent transaction value pool; a negative one
@@ -4722,35 +4732,35 @@ signature (\S\ref{sec:value-bsig}) enforces it.
 % compute/OUTPUT.md, cited numbers:
 % fee = remaining value of the transparent tx value pool, non-negative:
 %   spec 'Transactions and Treestates'
-% marginal_fee 5000, grace_actions 2; Ironwood contribution
-%   nActionsIronwood: ZIP 317 'Fee calculation' (Revision 1)
-% .wip/repin/scripts/ironwood_repin.py (zips 660b3f80), ZIP 235 from NU7:
-% [sec:value-balance] block fees 10000: removed 6000, coinbase 4000
+% marginal_fee 5000 before Revision 2, 1000 from it; grace_actions 2; Ironwood
+%   contribution nActionsIronwood: ZIP 317 'Fee calculation'
 The protocol specification, \S``Transactions and Treestates'', states the
 consensus rule: the value remaining in the transparent transaction value
-pool must be non-negative. For a transaction other than a coinbase
-transaction (Definition ``Coinbase transaction'', \S\ref{sec:tx-format}) the
-remaining value is the \emph{transaction fee} (ibid.); no transaction field
-encodes it (ZIP 229, ``Transaction Format'' and ``Non-requirements''). The
-pool of a coinbase transaction also receives, as implicit inputs, the block
+pool must be non-negative. For a transaction of version~$5$ or~$6$ other than
+a coinbase transaction (Definition ``Coinbase transaction'',
+\S\ref{sec:tx-format}) the remaining value is the \emph{transaction fee}
+(ibid.), which no field encodes (ZIP 229, ``Transaction Format'' and
+``Non-requirements''). The pool of a coinbase transaction receives the block
 subsidy and the fees of the block's other transactions, and its outputs must
 consume all of the value in it (protocol specification, \S``Transactions and
-Treestates'' and \S``Transaction Consensus Rules''). From NU7 it receives
-only part of the fees: for $F$ the total fee of the block's other
-transactions, $\lfloor 6F/10 \rfloor$, computed once for the block, is
-removed from circulation, and the coinbase transaction receives
-$F - \lfloor 6F/10 \rfloor$ (ZIP 235, ``Consensus Rule Changes''; ZIP 259,
-``NU7 consensus changes''). ZIP 317, ``Fee calculation'', specifies the
-\emph{conventional fee}, which wallets SHOULD pay and which is not a
-consensus requirement:
-\begin{gather*}
+Treestates'' and \S``Transaction Consensus Rules''). From NU7 it receives only
+part of the fees: for $F$ the total fee of the block's other transactions,
+$\lfloor 6F/10 \rfloor$, computed once for the block, is removed from
+circulation, and the coinbase transaction receives $F - \lfloor 6F/10 \rfloor$
+(protocol specification, \S``Calculating Block Subsidy, Funding Streams,
+Lockbox Disbursement, and Founders' Reward''). ZIP 317, ``Fee calculation'',
+specifies the \emph{conventional fee}, which wallets SHOULD pay and which is
+not a consensus requirement:
+\[
   \mathit{marginal\_fee} \cdot \max(\mathit{grace\_actions},\,
-    \mathit{logical\_actions}) \text{ zatoshi}, \\
-  \mathit{marginal\_fee} = 5000, \qquad \mathit{grace\_actions} = 2,
-\end{gather*}
+    \mathit{logical\_actions}) \text{ zatoshi},
+\]
 where $\mathit{logical\_actions}$ is a sum of per-component contributions,
 in which each Ironwood-pool Action contributes one (the contribution
-$\mathit{nActionsIronwood}$). The fee of the worked payment is computed in
+$\mathit{nActionsIronwood}$). The ZIP fixes $\mathit{grace\_actions} = 2$ and
+the parameter $\mathit{marginal\_fee}$, which is $5000$ before its Revision~2
+and $1000$ from it. The examples of this volume take
+$\mathit{marginal\_fee} = 5000$; the fee of the worked payment is computed in
 Example~\ref{ex:payment} (\S\ref{sec:tx-construct}).
 
 \begin{remark}[Disclosure by the balancing value]
@@ -4758,6 +4768,8 @@ The balancing value is cleartext, so a negative one discloses the amount
 that enters the pool; the field names no receiving note or address.
 \end{remark}
 
+% .wip/evergreen/ironwood/compute.py: the transparent contributions are 1 and 1
+%   with the input size 150 (before Revision 3) and 160 (from Revision 3)
 % .wip/leftovers/scripts/ironwood_shield_fee.py:
 % [ex:shield-unshield] transparent contribution T1 1 T2 1 ; fee = 5000 *
 %   max(2, 1 + 2) = 15000 15000
@@ -4778,17 +4790,18 @@ balancing value is
 A later transaction $T_2$ has no transparent input, an Ironwood-pool bundle
 of two Actions whose balancing value is $999\,985\,000$, and one transparent
 output, of $999\,970\,000$ zatoshi and of at most $34$ bytes, which leaves a
-fee of $15\,000$ zatoshi. Both fees are conventional: for the total sizes
-$s_{\mathsf{in}}$ and $s_{\mathsf{out}}$ in bytes of a transaction's
-transparent inputs and outputs, ZIP 317 adds to $\mathit{logical\_actions}$
-the transparent contribution $\max(\lceil s_{\mathsf{in}}/150 \rceil,
-\lceil s_{\mathsf{out}}/34 \rceil)$, which is $1$ for each transaction, so
-with its two Actions each fee is $5000 \cdot \max(2, 1 + 2) = 15\,000$
-zatoshi (ZIP 317, ``Fee calculation'').
-An observer reads both balancing values, the transparent input and the
-output with their addresses, and the blocks that contain $T_1$ and $T_2$. It
-learns that $999\,985\,000$ zatoshi entered the Ironwood pool and that the
-same amount left it later.
+fee of $15\,000$ zatoshi. Both fees are conventional at the marginal fee
+$5000$: for the total sizes $s_{\mathsf{in}}$ and $s_{\mathsf{out}}$ in bytes
+of a transaction's transparent inputs and outputs, ZIP 317 adds to
+$\mathit{logical\_actions}$ the transparent contribution $\max(\lceil
+s_{\mathsf{in}}/150 \rceil, \lceil s_{\mathsf{out}}/34 \rceil)$, with $160$ in
+place of $150$ from its Revision~3. The contribution is $1$ for each
+transaction under either divisor, so with its two Actions each fee is $5000
+\cdot \max(2, 1 + 2) = 15\,000$ zatoshi (ZIP 317, ``Fee calculation''). An
+observer reads both balancing values, the transparent input and the output with
+their addresses, and the blocks that contain $T_1$ and $T_2$. It learns that
+$999\,985\,000$ zatoshi entered the Ironwood pool and that the same amount left
+it later.
 
 It does not learn that $T_2$ consumed $n_1$. Under the preconditions of
 Theorem~\ref{thm:privacy} (``Privacy'', \S\ref{sec:security-privacy}), the
@@ -4990,12 +5003,11 @@ that pool's net value commitments and subtracts only that pool's balancing
 value; both pools use $\mathsf{ValueCommit}^{\mathsf{Orchard}}$ with the
 bases $V^{\mathsf{Orchard}}$ and $R^{\mathsf{Orchard}}$, and
 $\mathsf{BindingSig}^{\mathsf{Orchard}}$. The consensus rule of the protocol
-specification, \S``Transaction Consensus Rules'' (ZIP 229, ``Consensus
-Rules''), is: if a pool's bundle has Actions, its binding signature must be
-a valid signature of $\mathsf{SigHash}$ under that pool's $\mathsf{bvk}$.
-Validation rejects a non-canonical encoding of the signature's point
-component (\S\ref{sec:spendauth-redpallas}; protocol specification,
-\S``RedDSA, RedJubjub, and RedPallas'').
+specification, \S``Transaction Consensus Rules'', is: if a pool's bundle has
+Actions, its binding signature must be a valid signature of $\mathsf{SigHash}$
+under that pool's $\mathsf{bvk}$. Validation rejects a non-canonical encoding
+of the signature's point component (\S\ref{sec:spendauth-redpallas}; protocol
+specification, \S``RedDSA, RedJubjub, and RedPallas'').
 
 \section{The Action statement and its proof}\label{sec:action}
 
@@ -5011,45 +5023,35 @@ system together with the two assumptions on the Action proof that
 
 Each bundle carries one \emph{flags byte}, present exactly when the bundle
 has at least one Action: $\mathsf{flagsOrchard}$ for the Orchard-pool bundle
-of a version~$5$ or version~$6$ transaction, and $\mathsf{flagsIronwood}$ for
-the Ironwood-pool bundle of a version~$6$ transaction (ZIP 229,
-``Transaction Format''). Bits are numbered from the least significant, bit
-$0$. In both bytes bit~$0$ is $\mathsf{enableSpends}$ and bit~$1$ is
-$\mathsf{enableOutputs}$. The consensus rules of ZIP 229, ``Consensus
-Rules'', fix the remaining bits:
+and $\mathsf{flagsIronwood}$ for the Ironwood-pool bundle (protocol
+specification, \S``Transaction Encoding and Consensus''). Bits are numbered
+from the least significant, bit~$0$. In both bytes bit~$0$ is
+$\mathsf{enableSpends}$, bit~$1$ is $\mathsf{enableOutputs}$ and, from~NU6.3,
+bit~$2$ is $\mathsf{enableCrossAddress}$ (ZIP 2006, ``The
+\texttt{enableCrossAddress} flag''). Two consensus rules fix bits to $0$
+(protocol specification, \S``Transaction Consensus Rules''):
 \begin{enumerate}
-\item in $\mathsf{flagsIronwood}$, bit~$2$ is $\mathsf{enableCrossAddress}$,
-  and bits~$3$ to~$7$ are reserved and must be $0$;
-\item in $\mathsf{flagsOrchard}$, bits~$2$ to~$7$ are reserved and must be
-  $0$, in version~$5$ and version~$6$ transactions alike.
+\item in $\mathsf{flagsIronwood}$, the reserved bits $3$ to~$7$ must be $0$;
+\item in $\mathsf{flagsOrchard}$, bits $2$ to~$7$ must be $0$, whatever the
+  version of the transaction. The rule covers $\mathsf{enableCrossAddress}$ in
+  version~$6$ and the same bit, there reserved, in version~$5$.
 \end{enumerate}
-ZIP 229, ``Transaction Format'', lists $\mathsf{enableCrossAddress}$ at
-bit~$2$ of $\mathsf{flagsOrchard}$ in its format table; this contradicts
-the consensus rules of the same ZIP, which reserve that bit, and the volume
-follows the consensus rules. The two texts differ in the role of
-the bit, not in its value in a valid transaction: ZIP 258, ``Consensus rules
-from~NU6.3 activation'', requires every Orchard-pool Action to be created
-with $\mathsf{enableCrossAddress} = 0$.
 
 \begin{definition}[Flag values and expanded receiver]
 Let a bundle have flags byte $f = \sum_{i=0}^{7} f_i\, 2^i$ with
 $f_i \in \{0, 1\}$. Its \emph{flag values}, elements of $\{0, 1\}$, are
 \begin{gather*}
   \mathsf{enableSpends} := f_0, \qquad
-  \mathsf{enableOutputs} := f_1, \\
-  \mathsf{enableCrossAddress} :=
-  \begin{cases}
-    f_2 & \text{for an Ironwood-pool bundle}, \\
-    0 & \text{for an Orchard-pool bundle},
-  \end{cases}
+  \mathsf{enableOutputs} := f_1, \qquad
+  \mathsf{enableCrossAddress} := f_2, \\
+  \mathsf{disableCrossAddress} := 1 - \mathsf{enableCrossAddress}.
 \end{gather*}
-and $\mathsf{disableCrossAddress} := 1 - \mathsf{enableCrossAddress}$. For an
-Orchard-pool bundle bit~$2$ is reserved and $0$, so every Orchard-pool Action
-has $\mathsf{enableCrossAddress} = 0$ by encoding. The \emph{expanded
-receiver} of a payment address $(d, \pkd)$ is the pair $(\gd, \pkd)$ with
-$\gd = \mathsf{DiversifyHash}(d)$, the diversified base of ``Diversified
-addresses'' (\S\ref{sec:keys-addr}); the expanded receiver of a note is that
-of its address. The flags have the following meaning (protocol
+In a valid Orchard-pool bundle bit~$2$ is $0$, so
+$\mathsf{enableCrossAddress} = 0$ in every Orchard-pool Action by encoding. The
+\emph{expanded receiver} of a payment address $(d, \pkd)$ is the pair
+$(\gd, \pkd)$ with $\gd = \mathsf{DiversifyHash}(d)$, the diversified base of
+``Diversified addresses'' (\S\ref{sec:keys-addr}); the expanded receiver of a
+note is that of its address. The flags have the following meaning (protocol
 specification, \S``Action Descriptions''):
 \begin{itemize}
 \item the value $\mathsf{enableSpends} = 1$ enables non-zero-valued spends in
@@ -5061,8 +5063,7 @@ specification, \S``Action Descriptions''):
   same Action consumes.
 \end{itemize}
 The Action statement takes $\mathsf{disableCrossAddress}$ as its eighth
-primary input (same section). No normative text fixes the position of this
-input in the encoded instance, and none is asserted here.
+primary input (protocol specification, \S``Action Statement (Orchard)'').
 \end{definition}
 
 ZIP 229 calls $\mathsf{enableCrossAddress} = 1$ the normal case for
@@ -5214,10 +5215,11 @@ $\F_{p_{\Pallas}}$ or in $\Ep$, are:
       &= 0.
   \end{align*}
 \end{enumerate}
-(Protocol specification, \S``Action Statement (Orchard)'', for the typed
-inputs and conditions A1 to A9; \S``Action Descriptions'' for the eighth
-primary input and the meaning of $\mathsf{enableCrossAddress}$ that A10
-formalises.)
+(Protocol specification, \S``Action Statement (Orchard)''. Its cross-address
+restriction reads: $\mathsf{disableCrossAddress} = 0$, or $\gd^{\mathsf{old}} =
+\gd^{\mathsf{new}}$ and $\pkd^{\mathsf{old}} = \pkd^{\mathsf{new}}$; A10 states
+it by coordinates, as ZIP 2006, Rationale, ``Comparing both coordinates'',
+does.)
 \end{definition}
 
 The anchor $\mathit{rt}$ is the bundle's anchor (``Anchors'',
@@ -5238,24 +5240,21 @@ NP-relation in the sense of the cited definition: its instances and
 witnesses have fixed length, and membership is decided by evaluating the
 typing and the ten conditions.
 
-% compute/encodings.py:
-% [sec:action-statement] primary input: 8 named inputs; the specification
-%   encodes the first seven as 9 elements of F_p_Pallas (two points by (x, y))
+% .wip/evergreen/ironwood/compute.py:
+% [sec:action-statement] 8 primary inputs, 10 elements of F_p_Pallas
 Points of the primary input enter the proof by their coordinates. The
-specification's encoding note fixes the first seven primary inputs as the
-nine elements
-\[
+specification's encoding note fixes the eight primary inputs as the
+ten elements
+\begin{gather*}
   \mathit{rt},\ x(\cvsym^{\mathsf{net}}),\ y(\cvsym^{\mathsf{net}}),\
-  \nfsym^{\mathsf{old}},\ x(\rk),\ y(\rk),\ \cmx,\ \mathsf{enableSpends},\
-  \mathsf{enableOutputs}
-\]
+  \nfsym^{\mathsf{old}},\ x(\rk),\ y(\rk),\ \cmx, \\
+  \mathsf{enableSpends},\ \mathsf{enableOutputs},\
+  \mathsf{disableCrossAddress}
+\end{gather*}
 of $\F_{p_{\Pallas}}$, in this order (protocol specification, \S``Action
 Statement (Orchard)'', note on the encoding of primary inputs); the
 convention $x(\mathcal{O}) = y(\mathcal{O}) = 0$ encodes
-$\cvsym^{\mathsf{net}} = \mathcal{O}$. The eighth input,
-$\mathsf{disableCrossAddress}$, is one further element of
-$\F_{p_{\Pallas}}$ (\S``Action Descriptions''); no normative text fixes its
-position, and the volume asserts none.
+$\cvsym^{\mathsf{net}} = \mathcal{O}$.
 
 \emph{Conditions and the checks that complete them.} Each condition is paired
 below with the requirement of ``Requirements on a shielded payment''
@@ -5383,12 +5382,11 @@ $\delta = 1$, A10 therefore holds if and only if
 $(\gd^{\mathsf{new}}, \pkd^{\mathsf{new}}) = (\gd^{\mathsf{old}},
 \pkd^{\mathsf{old}})$, equality of the expanded receivers as points and not
 only of their $x$-coordinates; for $\delta = 0$ it is vacuous. Condition A10
-formalises the meaning of $\mathsf{enableCrossAddress}$ stated in the
-protocol specification, \S``Action Descriptions''. Every Orchard-pool Action
-has $\delta = 1$; an Ironwood-pool Action has
-$\delta = 1 - \mathsf{enableCrossAddress}$, normally $0$ (ZIP 229, Rationale,
-``\texttt{enableCrossAddress} polarity''). Conditions A8 to A10 serve no
-requirement of their own.
+thus enforces the meaning of $\mathsf{enableCrossAddress}$ stated in
+\S\ref{sec:action-flags}. Every Orchard-pool Action has $\delta = 1$; an
+Ironwood-pool Action has $\delta = 1 - \mathsf{enableCrossAddress}$, normally
+$0$ (ZIP 229, Rationale, ``\texttt{enableCrossAddress} polarity''). Conditions
+A8 to A10 serve no requirement of their own.
 
 \begin{remark}[Meaning of A10]
 Condition A10 constrains each Action separately: when
@@ -5413,7 +5411,7 @@ Theorem~\ref{thm:spend-authority}, in ``Authorisation of spends'', for an
 honestly generated address with $\mathsf{use\_qsk} = \mathsf{false}$ this
 requires that address's spend authorising key $\ask$, except with negligible
 probability. Consensus enforces no more than this per-Action restriction
-(ZIP 326, ``Rationale for key-generation restrictions'').
+(ZIP 326, ``Rationale for restrictions on key generation and exposure'').
 \end{remark}
 
 \begin{remark}[Effect on the Orchard pool]
@@ -5422,29 +5420,23 @@ $\mathsf{disableCrossAddress} = 1$, the pool-level effect is the one that
 ZIP 229, Abstract, states: outputs to the Orchard pool go to an address for
 which the transaction creator can authorise spends, which discourages
 economic activity between users within that pool. By the dummy-spend
-construction of the preceding remark, consensus does not prevent transfers
-between users within the Orchard pool (ZIP 326, ``Rationale for
-key-generation restrictions''; ZIP 258, ``Consensus rules from~NU6.3
-activation'', for the rule on Orchard-pool Actions).
+construction of the preceding remark, consensus does not prevent a transfer
+to another user whose spend authorising key the transaction creator holds
+(ZIP 326, ``Rationale for restrictions on key generation and exposure'').
 \end{remark}
 
-\begin{remark}[Status]
-The expanded receiver $(\gd, \pkd)$, the meaning of
-$\mathsf{enableCrossAddress}$ that A10 formalises, and the eight-input primary
-input with $\mathsf{disableCrossAddress} = 1 - \mathsf{enableCrossAddress}$
-are specified in the protocol specification, \S``Action Descriptions''; the
-flag encoding in ZIP 229; the Orchard-pool rule and the selection of the
-verifying key by upgrade in ZIP 258. The specification's
+\begin{remark}[Sources of the Action statement]
+Definition~\ref{def:action} is specified in full: the typed inputs and the ten
+conditions by the protocol specification,
 \href{https://zips.z.cash/protocol/protocol.pdf#actionstatement}%
-{\S``Action Statement (Orchard)''} and the proof-validity rule of
+{\S``Action Statement (Orchard)''}, the proof-validity rule and the selection
+of the verifying key by
 \href{https://zips.z.cash/protocol/protocol.pdf#actiondesc}%
-{\S``Action Descriptions''} list the first seven primary inputs and
-conditions A1 to A9 only; Definition~\ref{def:action} follows
-\href{https://zips.z.cash/protocol/protocol.pdf#actiondesc}%
-{\S``Action Descriptions''} for the rest. The specification names the
-conditions; the numbering A1 to A10 is this
-volume's. ZIP 2006, to which the specification refers for the restriction, is
-a reserved number without content and is not cited for content.
+{\S``Action Descriptions''}, and the flag and its rationale by ZIP 2006. The
+eighth primary input and condition A10 apply from~NU6.3; the statement proved
+before that upgrade has the first seven primary inputs, encoded as the first
+nine elements above, and conditions A1 to A9. The specification names the
+conditions; the numbering A1 to A10 is this volume's.
 \end{remark}
 
 \begin{remark}[Sign of $\aksym^{\PP}$]
@@ -5513,7 +5505,7 @@ the $\bot$ case, except with negligible probability.
   sender computes that derivation; the recipient checks it, in ``Trial
   decryption and note acceptance'' (\S\ref{sec:enc-trial}), and consensus
   checks it only for coinbase outputs (``Chain state and pool rules'',
-  \S\ref{sec:tx-pools}). Hence, in the deployed protocol, the hashed $\rcm$
+  \S\ref{sec:tx-pools}). Hence, under this statement, the hashed $\rcm$
   adds no binding: against an adversary able to compute discrete logarithms
   among the bases of $\NoteCommit$, $\NoteCommit$ is not binding, and such an
   adversary can open one commitment to two distinct notes (ZIP 2005,
@@ -5531,16 +5523,15 @@ the $\bot$ case, except with negligible probability.
 The statement takes the key components $(\aksym^{\PP}, \nksym, \rivk)$ as
 witnesses and checks them only through A5, A6 and A7. It therefore applies
 equally to key components whose $\aksym^{\PP}$ and $\rivk$ come from the
-alternative source of ZIP 2005 (``Changes to the Protocol Specification'',
-\href{https://zips.z.cash/zip-2005#\%C2\%A74.2.3\%E2\%80\%98orchardkeycomponents\%E2\%80\%99}%
-{\S 4.2.3 ``Orchard Key Components''}) cited in ``The spending key and the
-spend-side secrets'' (\S\ref{sec:keys-sk}). The key-derived results of the
-volume, namely Proposition~\ref{prop:capabilities},
+alternative source, that of keys with $\mathsf{use\_qsk} = \mathsf{true}$,
+cited in ``The spending key and the spend-side secrets'' (\S\ref{sec:keys-sk};
+protocol specification, \S``Orchard Key Components''). The key-derived results
+of the volume, namely Proposition~\ref{prop:capabilities},
 Assumption~\ref{ass:vk-hiding}, Propositions~\ref{prop:addr-unlinkable},
 \ref{prop:nf-unlinkable} and~\ref{prop:enc-privacy}, and the hypotheses on
 honest key generation of Theorems~\ref{thm:spend-authority}
-and~\ref{thm:privacy}, remain restricted to keys with
-$\mathsf{use\_qsk} = \mathsf{false}$.
+and~\ref{thm:privacy}, remain restricted to keys with $\mathsf{use\_qsk} =
+\mathsf{false}$.
 \end{remark}
 
 Table~\ref{tab:action-req} is the requirement map of the volume. For each
@@ -5664,8 +5655,8 @@ attest, and with them an attack.
   ``Trial decryption and note acceptance'' (\S\ref{sec:enc-trial}), would
   still keep it from accepting both.
 \end{enumerate}
-No party chooses a weaker relation: consensus fixes the verifying key in
-force (\S\ref{sec:action-circuit}). A flaw in the circuit that encodes the
+No party chooses a weaker relation: consensus fixes the verifying key
+(\S\ref{sec:action-circuit}). A flaw in the circuit that encodes the
 relation can have the effect of a removed condition; Remark ``Outflow
 bound'' (\S\ref{sec:tx-pools}) names a recorded one.
 \end{remark}
@@ -5799,17 +5790,16 @@ prescribes no computation. The \emph{post-NU6.3 Action circuit} is one fixed
 PLONKish circuit (\emph{Halo 2 Guide}, \S``PLONKish arithmetisation'') whose
 constraints are designed to encode the typing and conditions A1 to A10; that
 every satisfying assignment yields a witness of $\Rel_{\mathsf{Action}}$ is
-part of Assumption~\ref{ass:ks} below. The same circuit serves every Action.
-Its instance is the encoding of the eight primary inputs of
-Definition~\ref{def:action}, bound to the proof as in the \emph{Halo 2
-Guide}, \S``Instance columns and binding the public statement''; this
-instance is the only Orchard-specific part of the proof system constructed in
-this volume. Proofs are Halo~2 proofs (\emph{Halo 2 Guide}, \S``The Halo 2
-proof system'' and \S``The complete Halo 2 protocol''; protocol
-specification, \S``Zero-Knowledge Proving System''; ZIP 229, Abstract): a
-PLONKish polynomial interactive oracle proof compiled with the inner-product
-polynomial commitment and made non-interactive by the Fiat--Shamir
-transform, with no trusted setup.
+part of Assumption~\ref{ass:ks} below. From~NU6.3 it serves every Action of
+both pools. Its instance is the encoding of the eight primary inputs of
+Definition~\ref{def:action}, bound to the proof as in the \emph{Halo 2 Guide},
+\S``Instance columns and binding the public statement''; this instance is the
+only Orchard-specific part of the proof system constructed in this volume.
+Proofs are Halo~2 proofs (\emph{Halo 2 Guide}, \S``The Halo 2 proof system''
+and \S``The complete Halo 2 protocol''; protocol specification,
+\S``Zero-Knowledge Proving System''; ZIP 229, Abstract): a PLONKish polynomial
+interactive oracle proof compiled with the inner-product polynomial commitment
+and made non-interactive by the Fiat--Shamir transform, with no trusted setup.
 
 The circuit's native field is $\F_{p_{\Pallas}}$, the base field of the
 Pallas group, so the Pallas point operations of A1 to A10 are arithmetic in
@@ -5840,36 +5830,35 @@ stated in ``Verification of a transaction'' (\S\ref{sec:tx-verify}).
 Both pools use the post-NU6.3 circuit and its proving and verifying keys; the
 pools are distinguished by their note commitment trees, nullifier sets, value
 pool balances and component position in the transaction, not by circuits
-(ZIP 229, Abstract, and Rationale, ``Reuse of the Orchard protocol with
-minimal changes''). Consensus selects the Action verifying key by network
-upgrade (protocol specification, \S``Action Descriptions'', consensus rules).
-The key in force for every Action, in either pool and in version~$5$ and
-version~$6$ transactions alike, is the post-NU6.3 verifying key, named by
-upgrade and not by pool (ZIP 258, ``Consensus rules from~NU6.3
-activation''). The selection by upgrade bears on soundness: the circuit
-whose verifying key consensus selected before NU6.2 had a soundness flaw in
-its implementation, not in the Action statement, which could have allowed
-the creation of value and the theft of funds; the corrected circuit has a
-different verifying key, and a proof made for one of the two circuits
-verifies only under its key (protocol specification, \S``Action Statement
-(Orchard)'', vulnerability disclosure; ZIP 257, Motivation). A flaw of this
-kind in the post-NU6.3 circuit would falsify Assumption~\ref{ass:ks} below,
-which includes that every satisfying assignment of that circuit yields a
-witness of the relation; Remark ``Outflow bound'' (\S\ref{sec:tx-pools})
-states what the chain value pool balances bound in that case.
+(ZIP 2006, Rationale, ``One circuit for both pools''). Consensus selects the
+Action verifying key by network upgrade, not by pool or transaction version:
+from~NU6.3 the key for every Action is the post-NU6.3 verifying key (protocol
+specification, \S``Action Descriptions'', consensus rules; ZIP 2006,
+``Consensus rules''). The selection by upgrade bears on soundness: the circuit
+whose verifying key consensus selected before NU6.2 had a soundness flaw in its
+implementation, not in the Action statement, which could have allowed the
+creation of value and the theft of funds; the corrected circuit has a different
+verifying key, and a proof made for one of the two circuits verifies only under
+its key (protocol specification, \S``Action Statement (Orchard)'',
+vulnerability disclosure; ZIP 257, Motivation). A flaw of this kind in the
+post-NU6.3 circuit would falsify Assumption~\ref{ass:ks} below, which includes
+that every satisfying assignment of that circuit yields a witness of the
+relation; Remark ``Outflow bound'' (\S\ref{sec:tx-pools}) states what the chain
+value pool balances bound in that case.
 
 \begin{assumption}[Discrete logarithms on Vesta]\label{ass:dl-vesta}
-For every classical probabilistic polynomial-time algorithm, given a
-generator $G$ of $\G_{\Vesta}$ and $[s]G$ for $s$ uniform in
-$\F_{p_{\Pallas}}$, the probability of outputting $s$ is negligible
-(\emph{Crypto Guide}, \S``Standing assumptions'', Remark ``Standing
-assumptions for the sequel'', item~1, for the Vesta curve). Concretely, the
-best known classical attack costs about $2^{126}$ group operations
-(\emph{Crypto Guide}, \S``Instantiation on elliptic curves; the Pasta
-curves'', Proposition ``The Pasta curves against the criteria''); the level
-is cited, not recomputed. The volume uses this assumption only in the
+For every efficient adversary, classical or quantum, given a generator $G$ of
+$\G_{\Vesta}$ and $[s]G$ for $s$ uniform in $\F_{p_{\Pallas}}$, the probability
+of outputting $s$ is negligible (\emph{Crypto Guide}, \S``Standing
+assumptions'', Remark ``Standing assumptions for the sequel'', item~1, for the
+Vesta curve). Concretely, the best known classical attack costs about $2^{126}$
+group operations (\emph{Crypto Guide}, \S``Instantiation on elliptic curves;
+the Pasta curves'', Proposition ``The Pasta curves against the criteria''); the
+level is cited, not recomputed. The volume uses this assumption only in the
 extraction analysis of the inner-product commitment that supports
-Assumption~\ref{ass:ks} (the second supporting analysis below).
+Assumption~\ref{ass:ks} (the second supporting analysis below). An adversary
+that computes discrete logarithms on Vesta opens such a commitment to any
+polynomial, so that Assumption~\ref{ass:ks} fails for it.
 \end{assumption}
 
 \begin{assumption}[Knowledge soundness of the Action proof]\label{ass:ks}
@@ -6034,8 +6023,7 @@ this section is
 derived in ``The note seed'' (\S\ref{sec:notes-seed}) together with $\psi$
 and $\rcm$. The sender redraws $\mathsf{rseed}$ when $\mathsf{esk} = 0$ or
 $\cmx = \bot$, so $\mathsf{esk} \in \F_{p_{\Vesta}}^{*}$ (protocol
-specification, \S``Sending Notes (Orchard)''; ZIP 2005, ``Changes to the
-Protocol Specification'', \S 4.7.3).
+specification, \S``Sending Notes (Orchard)'').
 
 \FloatBarrier
 \subsection{Encryption to the recipient}\label{sec:enc-encrypt}
@@ -6395,11 +6383,8 @@ For an Ironwood-pool output, the holder of $\ovk$
   $\mathsf{memo}$.
 \end{enumerate}
 The order $\gd$ and $\pkd$, then $\psi$, then $\rcm$ is forced because
-$\rcm$ depends on all three. The specification's decryption sections still
-use the legacy derivation of $\rcm$; ZIP 2005 specifies the reordered
-procedure (protocol specification, \S``Decryption using an Outgoing Viewing
-Key (Sapling and Orchard)''; ZIP 2005, ``Changes to the Protocol
-Specification'', \S 4.20.2 and \S 4.20.3). The specification's further check
+$\rcm$ depends on all three (protocol specification, \S``Decryption using an
+Outgoing Viewing Key (Sapling and Orchard)''). The specification's further check
 that $b_1$ re-encodes $\pkd$ holds for every string that
 $\mathsf{abst}_{\PP}$ decodes, the star encoding being canonical
 (\S\ref{sec:prim-fields}). For $\pkd$ the specification's procedure rejects
@@ -6524,23 +6509,21 @@ every check passes:
     \mathsf{esk} := \mathrm{ToScalar}\bigl(\mathsf{PRFexpand}_{\mathsf{rseed}}
     ([\mathtt{0x04}] \,\|\, \underline{\rho})\bigr),
   \]
-  a check that ZIP 2005 places directly after the computation of $\gd$;
+  a check that the specification places directly after the computation of
+  $\gd$;
 \item the note commitment $\cmsym'$ of the re-derived note
   (Definition~\ref{def:notecommit}) is not $\bot$ and
   $\Extract_{\PP}(\cmsym') = \cmx$.
 \end{enumerate}
 The accepted note is $n = ((d, \pkd), v, \rho, \psi, \rcm)$, with
-$\mathsf{memo}$ (ZIP 2005, ``Changes to the Protocol Specification'',
-\S 4.20.2 and \S 4.20.3; protocol specification, \S``Decryption using an
+$\mathsf{memo}$ (protocol specification, \S``Decryption using an
 Incoming Viewing Key (Sapling and Orchard)'' and \S``Note Plaintexts and Memo
 Fields'').
 \end{construction}
 
 The order in~(ii) is forced because $\rcm$ depends on $\gd$, $\pkd$ and
 $\psi$; the recovery with $\ovk$ of \S\ref{sec:enc-out} follows the same
-order. The specification's decryption sections still use the legacy
-derivation of $\rcm$; ZIP 2005 specifies both reordered procedures. The
-specification's check $\rcm < p_{\Vesta}$ holds for every output of
+order. The specification's check $\rcm < p_{\Vesta}$ holds for every output of
 $\mathrm{ToScalar}$.
 
 \begin{remark}[Role of check (iii)]
@@ -6845,10 +6828,10 @@ A bundle of one pool with $n \ge 1$ Actions publishes:
   shared by all $n$ Actions: no Action description carries an anchor, and
   the transaction carries one anchor field for each pool with Actions,
   $\mathsf{anchorOrchard}$ and $\mathsf{anchorIronwood}$;
-\item one flags byte (``Bundle flags'', \S\ref{sec:action-flags}), whose
-  bit~$0$ is $\mathsf{enableSpends}$ and bit~$1$ $\mathsf{enableOutputs}$,
-  and whose bit~$2$ is $\mathsf{enableCrossAddress}$ in
-  $\mathsf{flagsIronwood}$ and reserved and $0$ in $\mathsf{flagsOrchard}$;
+\item one flags byte (``Bundle flags'', \S\ref{sec:action-flags}), whose bits
+  $0$, $1$ and~$2$ are $\mathsf{enableSpends}$, $\mathsf{enableOutputs}$ and
+  $\mathsf{enableCrossAddress}$, the last always $0$ in
+  $\mathsf{flagsOrchard}$;
 \item the balancing value $v^{\mathsf{balance}}$ of ``The balancing value''
   (\S\ref{sec:value-balance});
 \item one aggregate proof over its $n$ Actions (``The Action circuit and the
@@ -6991,29 +6974,30 @@ $v^{\mathsf{balance}}$ the binding validating key $\mathsf{bvk}$.}
 \FloatBarrier
 \subsection{The transaction format}\label{sec:tx-format}
 
-From NU7 the transaction formats in force are version~$5$, specified in ZIP 225,
-and version~$6$, specified in ZIP 229; a transaction of any other version,
-version~$4$ included, is invalid (ZIP 2003, ``Specification'', which amends the
-rule of the protocol specification, \S``Transaction Consensus Rules'', that
-admits versions $4$, $5$ and~$6$ from NU6.3; ZIP 259, Abstract). Of the two
-Orchard-protocol bundles a version-$5$ transaction can carry only the
-Orchard-pool bundle; a transaction with Ironwood-pool Actions is of version~$6$
-(protocol specification, \S``Action Descriptions''). The Orchard-pool rules of
-``Chain state and pool rules'' (\S\ref{sec:tx-pools}) apply to Orchard-pool
-Actions in both versions (ZIP 229, ``Consensus Rules''). \emph{Sprout}, Zcash's
-first shielded protocol, spends its notes only through \emph{JoinSplit
-descriptions}, its transfer descriptions, which only transaction versions $2$ to
-$4$ carry (protocol specification, \S``Transaction Encoding and Consensus'');
-Sprout funds are therefore unspendable, and their value remains counted as
-issued, in the sense of the total issued supply defined in ``Chain state and
-pool rules'' (\S\ref{sec:tx-pools}) (ZIP 2003, Abstract and ``Interaction with
-the proposed Network Sustainability Mechanism''; ZIP 259, Abstract). This
-subsection describes version~$6$.
+The \emph{version} of a transaction fixes which components it can carry, how
+they are encoded, and the digests computed over them; consensus rules fix the
+versions admitted at each height (protocol specification, \S``Transaction
+Encoding and Consensus'' and \S``Transaction Consensus Rules''). This subsection
+and ``Transaction digests and signatures'' (\S\ref{sec:tx-sighash}) describe
+version~$6$, the version that introduced the Ironwood component (ZIP 229,
+Abstract). The component publishes the bundle of ``Action descriptions and
+bundles'' (\S\ref{sec:tx-bundle}); the order of its fields, the encoding of its
+balancing value and the digest trees are those of version~$6$. A version-$5$
+transaction (ZIP 225) can carry an Orchard-pool bundle and no Ironwood-pool
+bundle. The rules of ``Chain state and pool rules'' (\S\ref{sec:tx-pools}) do
+not depend on the version that carries a bundle.
+
+\emph{Sprout}, Zcash's first shielded protocol, spends its notes only through
+\emph{JoinSplit descriptions}, its transfer descriptions, which only
+transaction versions $2$ to $4$ carry (protocol specification,
+\S``Transaction Encoding and Consensus''). From~NU7 consensus admits none of
+these versions, so Sprout funds are unspendable (protocol specification,
+\S``Transaction Consensus Rules''; ZIP 2003, Abstract); their value remains
+part of the total issued supply defined in ``Chain state and pool rules''
+(\S\ref{sec:tx-pools}).
 
 % compute/OUTPUT.md, cited numbers:
-% v6 version group 0xD884B698: ZIP 229 'Consensus Rules'
-% flagsIronwood bit 2 enableCrossAddress, reserved bits 3..7; flagsOrchard
-%   reserved 2..7: ZIP 229 'Consensus Rules'
+% v6 version group 0xD884B698: spec 'Transaction Consensus Rules'
 \begin{construction}[Version-6 transaction]
 A version-$6$ transaction consists of the fields of the version-$5$ format
 up to and including the Orchard component (ZIP 225), followed by the
@@ -7035,15 +7019,11 @@ Ironwood component. Its first five fields form the header:
   this volume uses;
 \item $\mathsf{nExpiryHeight}$, the \emph{expiry height}.
 \end{enumerate}
-In version~$6$, bits $0$ and~$1$ of $\mathsf{flagsOrchard}$ are named
-$\mathsf{enableSpends}$ and $\mathsf{enableOutputs}$, as in
-$\mathsf{flagsIronwood}$, and bits $2$ to~$7$ of $\mathsf{flagsOrchard}$ are
-reserved and must be $0$, in version~$5$ and version~$6$ alike (``Bundle
-flags'', \S\ref{sec:action-flags}). The Ironwood component has the structure
-of the Orchard component, with its own flags, balancing value, anchor, proof
-and signatures; both encode each Action as the $820$-byte Action description
-of \S\ref{sec:tx-bundle} (ZIP 229, ``Transaction Format'' and ``Consensus
-Rules''; protocol specification, \S``Transaction Consensus Rules'').
+The Ironwood component has the structure of the Orchard component, with its own
+flags, balancing value, anchor, proof and signatures; both encode each Action
+as the $820$-byte Action description of \S\ref{sec:tx-bundle} (ZIP 229,
+``Transaction Format'' and ``Consensus Rules''; protocol specification,
+\S``Transaction Consensus Rules'').
 \end{construction}
 
 \begin{definition}[Coinbase transaction]
@@ -7064,9 +7044,8 @@ transaction, $\mathsf{nExpiryHeight}$ is at most $499\,999\,999$, and such a
 transaction with $\mathsf{nExpiryHeight} \neq 0$ is invalid in every block
 of height greater than $\mathsf{nExpiryHeight}$; the
 $\mathsf{nExpiryHeight}$ of a coinbase transaction equals the height of its
-block (protocol specification, \S``Transaction Consensus Rules''; ZIP 203,
-``Specification''; ZIP 229, ``Transaction Format''). The sender's choice of
-the expiry height is stated in ``Construction of a transaction''
+block (protocol specification, \S``Transaction Consensus Rules''). The sender's
+choice of the expiry height is stated in ``Construction of a transaction''
 (\S\ref{sec:tx-construct}).
 
 % compute/encodings.py:
@@ -7139,18 +7118,16 @@ are $0$; $\mathsf{valueBalanceIronwood}$ lies in
 $\{-\mathsf{MAX\_MONEY}, \dots, \mathsf{MAX\_MONEY}\}$, where
 $\mathsf{MAX\_MONEY} = 2.1 \cdot 10^{15}$ zatoshi is a protocol constant
 (protocol specification, \S``Constants''); and $\mathsf{proofsIronwood}$
-has exactly $2720 + 2272\,n$ bytes (ZIP 229, ``Consensus Rules'', and
-protocol specification, \S``Transaction Consensus Rules'', for the first
-four rules; protocol specification, \S``Action Description Encoding and
-Consensus'', for the proof length). The flags byte differs from
-$\mathsf{flagsOrchard}$ only in bit~$2$, which is $\mathsf{enableCrossAddress}$
-in $\mathsf{flagsIronwood}$ and reserved and $0$ in $\mathsf{flagsOrchard}$
-(``Bundle flags'', \S\ref{sec:action-flags}). The proof length is the one
-that ZIP 229 fixes; the \emph{Halo 2 Guide}, \S``Halo 2's specifics:
-parameters, generators from a hash, the deferred multi-scalar
-multiplication, and the proof bytes'', paragraph ``The bytes'', describes
-what its constant and its per-Action term cover. For one Action the proof
-has $2720 + 2272 = 4992$ bytes.
+has exactly $2720 + 2272\,n$ bytes (protocol specification,
+\S``Transaction Consensus Rules'', for the first four rules; \S``Action
+Description Encoding and Consensus'', for the proof length). The rules on the
+two flags bytes differ only in bit~$2$, which must be $0$ in
+$\mathsf{flagsOrchard}$ (``Bundle flags'', \S\ref{sec:action-flags}). The
+\emph{Halo 2 Guide}, \S``Halo 2's specifics: parameters, generators from a
+hash, the deferred multi-scalar multiplication, and the proof bytes'',
+paragraph ``The bytes'', describes what the constant and the per-Action term of
+the proof length cover. For one Action the proof has $2720 + 2272 = 4992$
+bytes.
 
 \FloatBarrier
 \subsection{Transaction digests and signatures}\label{sec:tx-sighash}
@@ -7292,9 +7269,9 @@ $\texttt{ZTxIdOrchardH\_v6}$ and $\texttt{ZTxAuthOrchaH\_v6}$ (ZIP 229,
 ``Ironwood component digest'' and ``Anchor commitment (version 6)'').
 
 \begin{definition}[Signature digest]
-The \emph{signature digest} of a transaction is its digest not associated
-with a transparent input, under the hash type $\mathsf{SIGHASH\_ALL}$,
-which covers all transparent inputs and outputs:
+The \emph{signature digest} of a version-$6$ transaction is its digest not
+associated with a transparent input, under the hash type
+$\mathsf{SIGHASH\_ALL}$, which covers all transparent inputs and outputs:
 \[
   \mathsf{SigHash} := \mathsf{h}\bigl(\texttt{ZcashTxHash\_} \,\|\, \beta,\
     d_{\mathsf{hdr}} \,\|\, s_{\mathsf{tr}} \,\|\, d_{\mathsf{Sap}}
@@ -7305,7 +7282,7 @@ child $s_{\mathsf{tr}}$ is the transparent signature digest of ZIP 244,
 ``S.2: transparent\_sig\_digest''. For a coinbase transaction and for a
 transaction without transparent inputs, $s_{\mathsf{tr}} = d_{\mathsf{tr}}$,
 so $\mathsf{SigHash} = \mathsf{txid}$; otherwise $s_{\mathsf{tr}}$ commits in
-addition to the values and scripts of the coins that the transparent inputs
+addition to the values and scripts of the outputs that the transparent inputs
 spend. The digest $\mathsf{SigHash}$ is the message of every
 spend-authorisation signature and of each pool's binding signature, the
 message left as a parameter in ``The RedPallas signature scheme''
@@ -7321,7 +7298,8 @@ binding signature on $\mathsf{SigHash}$.
 \begin{remark}[Version 5]
 In version~$5$ the root of the transaction identifier has four children,
 the header, transparent, Sapling and Orchard digests, under the same root
-personalisation. The Orchard digest, under $\texttt{ZTxIdOrchardHash}$,
+personalisation, and the signature digest $\mathsf{SigHash}$ is formed from
+them as in version~$6$. The Orchard digest, under $\texttt{ZTxIdOrchardHash}$,
 hashes
 \[
   d_{\mathsf{C}} \,\|\, d_{\mathsf{M}} \,\|\, d_{\mathsf{N}} \,\|\,
@@ -7333,8 +7311,8 @@ Orchard authorising-data digest, under $\texttt{ZTxAuthOrchaHash}$, covers
 the proofs and the signatures only. In version~$5$ the Orchard anchor is
 therefore effecting data and fixed by the signatures; the proofs are
 authorising data in both versions. A version-$5$ transaction carries
-Orchard-pool Actions only (ZIP 244, ``txid\_digest'', ``T.4:
-orchard\_digest'' and ``A.3: orchard\_auth\_digest'').
+Orchard-pool Actions only (ZIP 244, ``txid\_digest'', ``Signature Digest'',
+``T.4: orchard\_digest'' and ``A.3: orchard\_auth\_digest'').
 \end{remark}
 
 \begin{figure}[tp]
@@ -7484,10 +7462,10 @@ An adversary receives $T$ and all other public data, and obtains on request,
 for messages of its choice, signatures of the key holders under fresh
 randomisers as in~(S); it receives no $\ask_i$ and no $\rsk_i$. Under
 Assumptions~\ref{ass:blake2b-cr}, \ref{ass:dl-pallas}
-and~\ref{ass:hstar-ro}, the probability that it outputs an accepted
-transaction $T'$ that contains an Action description with validating key
-$\rk_i$ for some $i$ and whose effecting data differ from those of $T$ is
-negligible.
+and~\ref{ass:hstar-ro}, the probability that it outputs a transaction $T'$,
+accepted by the verification of \S\ref{sec:tx-verify}, that contains an
+Action description with validating key $\rk_i$ for some $i$ and whose
+effecting data differ from those of $T$ is negligible.
 
 The signatures thus fix the effecting data: every Action's $\nfsym$,
 $\cmx$, $\cvsym^{\mathsf{net}}$, $\rk$, $\mathsf{epk}$, $C_{\mathsf{enc}}$
@@ -7513,7 +7491,7 @@ into $E_{=}$, where $m' = m$, and $E_{\neq}$, where $m' \neq m$.
 
 \emph{Case $E_{=}$: a collision.} The digest $\mathsf{SigHash}$ is computed
 by the tree of its definition from the effecting data and, when the
-transaction has transparent inputs, from the values and scripts of the coins
+transaction has transparent inputs, from the values and scripts of the outputs
 that they spend. Each node hashes a string from which its children and its
 fields are recovered uniquely: its input consists of fixed-length fields and
 digests, of concatenations of fixed-length per-Action records whose number
@@ -7604,9 +7582,8 @@ effecting data, and Proposition~\ref{prop:bundle-binding} excludes valid
 signatures on such a transaction that keeps an Action of $T$, except with
 negligible probability. A signed transaction is therefore valid under one
 consensus branch only and cannot be carried across the activation of a
-network upgrade (ZIP 259, ``Backward compatibility''). That the anchors and
-the proofs are authorising data does not affect this binding, since the
-header is effecting data.
+network upgrade. That the anchors and the proofs are authorising data does not
+affect this binding, since the header is effecting data.
 \end{remark}
 
 \FloatBarrier
@@ -7625,26 +7602,25 @@ Terminology and Rationale, ``Separate state''; protocol specification,
 % MAX_MONEY = 2.1 x 10^15 zatoshi: spec 'Constants'
 \begin{definition}[Chain value pool balances]
 The \emph{Ironwood chain value pool balance} of a block chain is the
-negation of the sum of the $\mathsf{valueBalanceIronwood}$ fields of all its
-transactions, and the \emph{Orchard chain value pool balance} the negation
-of the sum of their $\mathsf{valueBalanceOrchard}$ fields, an absent field
-counting as $0$. The \emph{total issued supply} is the sum of the balances
-of all chain value pools of the protocol specification, \S``Chain Value Pool
-Balances'', the transparent pool and the other shielded pools included,
-computed without overflow (ZIP 209, Terminology and ``Specification'').
+negation of the sum of the balancing values $\mathsf{valueBalanceIronwood}$ of
+all its transactions, and the \emph{Orchard chain value pool balance} the
+negation of the sum of their balancing values $\mathsf{valueBalanceOrchard}$,
+an absent value counting as $0$. The \emph{total issued supply} is the sum of
+the balances of all chain value pools of the protocol specification, \S``Chain
+Value Pool Balances'', the transparent pool and the other shielded pools
+included, computed without overflow (ZIP 209, Terminology and
+``Specification'').
 \end{definition}
 
 The consensus rules on the balances are: a block that would make the chain
 value pool balance of any pool negative is invalid, and a block that would
 make the total issued supply exceed $\mathsf{MAX\_MONEY}$
 (\S\ref{sec:tx-format}) is invalid (ZIP 209, ``Specification''; protocol
-specification, \S``Chain Value Pool Balances''). ZIP 229, Motivation and
-Privacy Implications, calls this mechanism of ZIP 209 the
-\emph{turnstile}, a term that ZIP 258, ``Consensus rules from~NU6.3
-activation'', also uses: the value that a transaction moves across the
-boundary of a shielded pool is public, as the pool's balancing value, and
-the rule on the balances bounds what leaves each pool by what has entered
-it.
+specification, \S``Chain Value Pool Balances''). This mechanism is the
+\emph{turnstile} (ZIP 2006, Motivation): the value that a transaction moves
+across the boundary of a shielded pool is public, as the pool's balancing
+value, and the rule on the balances bounds what leaves each pool by what has
+entered it.
 
 \begin{remark}[Outflow bound]
 Fix a pool $P$ and write each of its balancing values as
@@ -7670,9 +7646,9 @@ ZIP 257, Motivation; ``The Action circuit and the Halo 2 proof'',
 \S\ref{sec:action-circuit}).
 \end{remark}
 
-The following Orchard-pool rules apply to every transaction, whatever its
-version (ZIP 258, ``Consensus rules from~NU6.3 activation''; ZIP 229,
-``Consensus Rules'').
+The following Orchard-pool rules apply from~NU6.3 to every transaction,
+whatever its version (ZIP 2006, ``Consensus rules''; protocol specification,
+\S``Transaction Consensus Rules'').
 \begin{enumerate}[label=(\roman*)]
 \item Cross-address transfers are disabled for every Orchard-pool Action:
   bits $2$ to~$7$ of $\mathsf{flagsOrchard}$ are $0$, so every Orchard-pool
@@ -7689,29 +7665,26 @@ version (ZIP 258, ``Consensus rules from~NU6.3 activation''; ZIP 229,
 Of the two Orchard-protocol pools, therefore, only the Ironwood pool accepts
 net inflow: a \emph{shielding transaction}, one whose transparent inputs
 fund a negative balancing value, can place that negative balancing value,
-among the Orchard-protocol pools, only in its Ironwood component (ZIP 258,
-same section; protocol specification, \S``Shielded Pools and Notes'').
+among the Orchard-protocol pools, only in its Ironwood component (protocol
+specification, \S``Shielded Pools and Notes'').
 
 The coinbase transaction of ``The transaction format''
 (\S\ref{sec:tx-format}) is subject to the following rules on the shielded
-path (protocol specification, \S``Transaction Consensus Rules''; ZIP 229,
-``Consensus Rules''; ZIP 258, ``Consensus rules from~NU6.3 activation'').
+path (protocol specification, \S``Transaction Consensus Rules'').
 \begin{enumerate}[label=(\roman*), resume]
 \item A coinbase transaction has no Orchard-pool Actions.
-\item The bit $\mathsf{enableSpends}$ is $0$ in $\mathsf{flagsOrchard}$ of a
-  coinbase transaction of version~$5$ or~$6$ and in $\mathsf{flagsIronwood}$
-  of a coinbase transaction of version~$6$. By condition A8 of
-  Definition~\ref{def:action}, under Assumption~\ref{ass:ks}, every Action
-  of a coinbase transaction has, except with negligible probability, an
-  extracted witness with $v^{\mathsf{old}} = 0$: a coinbase transaction
-  consumes no note of non-zero value. The rule concerns coinbase
-  transactions only; every other transaction may spend Ironwood-pool notes.
+\item The bit $\mathsf{enableSpends}$ of $\mathsf{flagsIronwood}$ is $0$ in a
+  coinbase transaction. By condition A8 of Definition~\ref{def:action}, under
+  Assumption~\ref{ass:ks}, every Action of a coinbase transaction has, except
+  with negligible probability, an extracted witness with $v^{\mathsf{old}} =
+  0$: a coinbase transaction consumes no note of non-zero value. The rule
+  concerns coinbase transactions only; every other transaction may spend
+  Ironwood-pool notes.
 \item Every Ironwood-pool output of a coinbase transaction must decrypt to a
   note plaintext by the recovery with $\ovk$ of ``The outgoing ciphertext''
   (\S\ref{sec:enc-out}) under the all-zero outgoing viewing key, the string
   of $32$ zero bytes, so its plaintext is public and its lead byte is
-  $\mathtt{0x03}$, the only lead byte that recovery accepts (ZIP 213,
-  ``Specification''; ZIP 258, ``Changes to the Protocol Specification'').
+  $\mathtt{0x03}$, the only lead byte that recovery accepts.
 \end{enumerate}
 Rule~(v) is the only check by consensus of the lead byte of an
 Orchard-protocol output. Every Ironwood-pool output uses the note format of
@@ -7724,7 +7697,7 @@ the byte is not allowed for the pool (``Trial decryption and note
 acceptance'', \S\ref{sec:enc-trial}; protocol specification,
 \S``Decryption using an Incoming Viewing Key (Sapling and Orchard)'').
 
-Figure~\ref{fig:pool-flows} draws the flows of value that these rules
+Figure~\ref{fig:pool-flows} draws the flows of value that the rules of NU6.3
 permit. Value moves between pools only through the transparent transaction
 value pool of a transaction (``The balancing value'',
 \S\ref{sec:value-balance}): transparent inputs and positive balancing values
@@ -7732,19 +7705,19 @@ add to it, transparent outputs and negative balancing values draw from it,
 and the value that remains in it is the fee, which the block's coinbase
 transaction collects, less from NU7 the part of the block's fees removed
 from circulation (same section). The Sapling pool, the value pool of Zcash's
-second shielded protocol (\S\ref{sec:tx-sighash}), is not sealed by ZIP 258:
+second shielded protocol (\S\ref{sec:tx-sighash}), is not sealed by these rules:
 its balancing value $\mathsf{valueBalanceSapling}$, of the same sign convention,
 may be positive or negative (protocol specification, \S``Balance and Binding
-Signature (Sapling)''). A coinbase transaction consumes no Sapling note, no
-Orchard-pool note and no Ironwood-pool note of non-zero value, and may pay
-transparent outputs, Sapling outputs and Ironwood-pool outputs (protocol
-specification, \S``Transaction Consensus Rules''; rules~(iii) and~(iv)). A
-transaction that spends a transparent output of a coinbase transaction has
-no transparent output (same section), so that value next enters a shielded
-pool or the fee. Value leaves the Orchard pool for the Ironwood pool within
-one transaction when that transaction has $\mathsf{valueBalanceOrchard} > 0$
-and $\mathsf{valueBalanceIronwood} < 0$, which ZIP 258 calls leaving the
-Orchard pool across the turnstile into the Ironwood pool.
+Signature (Sapling)''). Under the same rules a coinbase transaction consumes no
+Sapling note, no Orchard-pool note and no Ironwood-pool note of non-zero value,
+and may pay transparent outputs, Sapling outputs and Ironwood-pool outputs
+(protocol specification, \S``Transaction Consensus Rules''; rules~(iii)
+and~(iv)). A transaction that spends a transparent output of a coinbase
+transaction has no transparent output (same section), so that value next enters
+a shielded pool or the fee. Value leaves the Orchard pool for the Ironwood pool
+within one transaction when that transaction has
+$\mathsf{valueBalanceOrchard} > 0$ and $\mathsf{valueBalanceIronwood} < 0$;
+both amounts are public.
 
 \begin{figure}[tp]
 \centering
@@ -7797,8 +7770,8 @@ Orchard pool across the turnstile into the Ironwood pool.
   node[lb, pos=0.25, below] {fee, the value remaining, $\geq 0$, less from
     NU7 the part removed from circulation};
 \end{tikzpicture}
-\caption{The flows of value that the rules permit between the pools of the
-Orchard protocol, the Sapling pool and the transparent pool, the chain
+\caption{The flows of value that the rules of NU6.3 permit between the pools of
+the Orchard protocol, the Sapling pool and the transparent pool, the chain
 value pool of the unspent transparent outputs. Every flow passes through
 the transparent transaction value pool of a transaction, drawn as a hub
 for a non-coinbase transaction (left) and for the block's coinbase
@@ -7817,22 +7790,20 @@ are not drawn.}
 \label{fig:pool-flows}
 \end{figure}
 
-% .wip/repin/scripts/ironwood_repin.py (zips 660b3f80):
-% [sec:tx-pools] per-pool Action limit 330 each; Sapling 300; JoinSplits 0;
+% .wip/evergreen/ironwood/compute.py; spec 'Constants':
+% [sec:tx-pools] from NU7: per-pool Action limit 330 each; Sapling 300;
 %   shared budget 330; Orchard-pool + Ironwood-pool Actions per block <= 330
-The rules of ZIP 218, ``Shielded pool action limits'', bound the shielded
-components of a block. The Orchard-pool Actions of its transactions, counted
-by the fields $\mathsf{nActionsOrchard}$, and their Ironwood-pool Actions,
-counted by the fields $\mathsf{nActionsIronwood}$ (ZIP 229, ``Transaction
-Format''), number each at most
-$\mathsf{OrchardProtocolBlockActionLimit} = 330$; its Sapling spends and
-outputs together number at most $300$, and its JoinSplit descriptions at
-most $0$. The Actions of both pools, the Sapling spends and outputs, and
-twice the JoinSplit descriptions together number at most
-$\mathsf{GlobalShieldedBudget} = 330$, a budget that the pools share, so a
-block holds at most $330$ Actions of the two pools together (\emph{Consensus
-Guide}, \S``A block budget for shielded work''). These are block-level
-rules, outside the Action statement.
+From NU7 consensus bounds the shielded components of a block. The Orchard-pool
+Actions of its transactions and their Ironwood-pool Actions number each at most
+the constant $\mathsf{OrchardProtocolBlockActionLimit}$; the Sapling spends and
+outputs have a limit of their own; and the Actions of both pools, the Sapling
+spends and the Sapling outputs together number at most the constant
+$\mathsf{GlobalShieldedBudget}$, a budget that the pools share (protocol
+specification, \S``Block Header Encoding and Consensus'' and
+\S``Constants''). NU7 sets both constants to $330$, so a block then holds at
+most $330$ Actions of the two pools together (\emph{Consensus Guide}, \S``A
+block budget for shielded work''). These are block-level rules, outside the
+Action statement.
 
 \FloatBarrier
 \subsection{Construction of a transaction}\label{sec:tx-construct}
@@ -7909,8 +7880,9 @@ The sender performs the following steps.
   (\S\ref{sec:enc-encrypt}) and ``The outgoing ciphertext''
   (\S\ref{sec:enc-out}).
 \item \emph{Header.} It sets the version to $6$,
-  $\mathsf{nConsensusBranchId}$ to the identifier of the consensus branch in
-  force, and $\mathsf{nExpiryHeight}$ (\S\ref{sec:tx-format}).
+  $\mathsf{nConsensusBranchId}$ to the identifier of the consensus branch that
+  is to contain the transaction, and $\mathsf{nExpiryHeight}$
+  (\S\ref{sec:tx-format}).
 \item \emph{Digest.} It computes $\mathsf{SigHash}$ (``Transaction digests
   and signatures'', \S\ref{sec:tx-sighash}).
 \item \emph{Spend authorisation.} For each Action it computes the
@@ -7934,24 +7906,18 @@ The sender performs the following steps.
 Steps~(10) to~(12) depend on neither $\mathit{rt}$ nor the proof, which
 are authorising data, so signing can precede proving (ZIP 229, Motivation).
 
-% compute/nu7_times.py:
-% [sec:tx-construct] default expiry delta 120 blocks x 25 s = 3000 s
-%   = 50 min
-% compute/OUTPUT.md, cited numbers:
-% 120-block default expiry delta, about 50 minutes: ZIP 218 'Default
-%   expiry delta'
-% 25-second target spacing: ZIP 218 'Block target spacing'
-% .wip/repin/scripts/ironwood_repin.py (zips 660b3f80):
-% [sec:tx-construct] expiry delta 3 x 40 = 120 blocks; 120 x 25 s = 3000 s
-%   = 50 min
-The sender sets $\mathsf{nExpiryHeight}$. ZIP 218, ``Default expiry
-delta'', recommends to node implementations that create transactions a
-default expiry height $120$ blocks above the current height, in place of
-$40$ blocks before NU7, and ZIP 203, ``Changes for NU7'', records the change
-without changing the expiry rule. At the $25$-second target spacing stated
-in ``Anchors'' (\S\ref{sec:tree-anchors}) that default spans
-$120 \times 25 = 3000$ seconds, $50$ minutes. The consensus rule is the
-expiry rule of ``The transaction format'' (\S\ref{sec:tx-format}).
+% .wip/evergreen/ironwood/compute.py:
+% [sec:tx-construct] before NU7: expiry delta 40 x 75 s = 3000 s = 50 min
+% [sec:tx-construct] from NU7: expiry delta 120 x 25 s = 3000 s = 50 min
+To let the transaction expire, the sender sets $\mathsf{nExpiryHeight}$ to the
+\emph{target height}, the height of the block after the chain tip, plus an
+\emph{expiry delta} of $\Delta$ blocks. The transaction can then be mined for
+a time of about $\Delta\,T_0$, with the block target spacing $T_0$ of
+``Anchors'' (\S\ref{sec:tree-anchors}). The recommended default keeps this time
+when $T_0$ changes: from NU7 it is $\Delta = 120$ blocks, hence $120 \times 25
+= 3000$ seconds, $50$ minutes (ZIP 218, ``Default expiry delta''). Consensus
+enforces only the expiry rule of ``The transaction format''
+(\S\ref{sec:tx-format}).
 
 % compute/worked_payment.py:
 % [sec:tx-construct] consumed note 700000000 zatoshi = 7 ZEC; payment
@@ -7982,10 +7948,10 @@ $n^{\mathsf{old}}_1$ of $7$~ZEC, $700\,000\,000$ zatoshi, and pays $5$~ZEC,
 $500\,000\,000$ zatoshi, to a recipient's address $\mathsf{addr}_{\mathsf{R}}$.
 One real consumed note and two created notes need $\max(1, 2) = 2$ Actions,
 hence two logical actions, and the conventional fee of ``The balancing
-value'' (\S\ref{sec:value-balance}) is $5000 \cdot \max(2, 2) = 10\,000$
-zatoshi. The change is
-$700\,000\,000 - 500\,000\,000 - 10\,000 = 199\,990\,000$ zatoshi.
-The following table pairs the notes into Actions.
+value'' (\S\ref{sec:value-balance}), at the marginal fee $5000$, is $5000 \cdot
+\max(2, 2) = 10\,000$ zatoshi. The change is $700\,000\,000 - 500\,000\,000 -
+10\,000 = 199\,990\,000$ zatoshi. The following table pairs the notes into
+Actions.
 
 \begin{center}\small
 \setlength{\tabcolsep}{5pt}
@@ -8205,28 +8171,30 @@ Definition~\ref{def:action} that it completes, in the pairing of the
 requirement map, Table~\ref{tab:action-req}.
 
 \begin{construction}[Verification]
-Given the chain state of each pool, a transaction $T$ in a block is
-accepted, as far as its Orchard-protocol components are concerned, if and
-only if the following checks pass.
+The procedure applies to a transaction of version~$5$, the first version that
+carries an Orchard-protocol bundle, or of version~$6$. Given the chain state
+of each pool, such a transaction $T$ in a block is accepted, as far as its
+Orchard-protocol components are concerned, if and only if the following checks
+pass.
 \begin{enumerate}[label=(\arabic*)]
-\item \emph{Parsing.} The version of $T$ is $5$ or $6$, the versions in
-  force from NU7 (\S\ref{sec:tx-format}), with the version group identifier
-  of its version, and $\mathsf{nConsensusBranchId}$ equals
-  the identifier of the consensus branch in force. Every field of every
-  Action description is the canonical encoding of its type
-  (Table~\ref{tab:tx-action}): $\cvsym^{\mathsf{net}}$ and $\rk$ are
-  points, $\mathsf{epk}$ is a non-identity point, and $\nfsym$ and $\cmx$
-  are integers below $p_{\Pallas}$; $\rk \neq \mathcal{O}$; every signature
-  encoding is canonical as RedPallas validation requires
-  (\S\ref{sec:spendauth-redpallas}); and each component satisfies the rules
-  of ``The transaction format'' (\S\ref{sec:tx-format}) on its count, its
-  reserved flag bits, its flags, the range of its balancing value and the
-  length of its proof. The transaction $T$ has a transparent input, a Spend
-  description in its Sapling component or an Orchard-protocol bundle with
-  $\mathsf{enableSpends} = 1$, and it has a transparent output, an Output
-  description in its Sapling component or an Orchard-protocol bundle with
-  $\mathsf{enableOutputs} = 1$, where Spend and Output descriptions are the
-  Sapling component's descriptions of a consumed and of a created note.
+\item \emph{Parsing.} The version of $T$ is one that consensus admits at the
+  height of the block (\S\ref{sec:tx-format}), with the version group identifier
+  of its version, and $\mathsf{nConsensusBranchId}$ equals the identifier of
+  the consensus branch that contains the block. Every field of every Action
+  description is the canonical encoding of its type
+  (Table~\ref{tab:tx-action}): $\cvsym^{\mathsf{net}}$ and $\rk$ are points,
+  $\mathsf{epk}$ is a non-identity point, and $\nfsym$ and $\cmx$ are integers
+  below $p_{\Pallas}$; $\rk \neq \mathcal{O}$; every signature encoding is
+  canonical as RedPallas validation requires (\S\ref{sec:spendauth-redpallas});
+  and each component satisfies the rules of ``The transaction format''
+  (\S\ref{sec:tx-format}) on its count, its reserved flag bits, its flags, the
+  range of its balancing value and the length of its proof. The transaction $T$
+  has a transparent input, a Spend description in its Sapling component or an
+  Orchard-protocol bundle with $\mathsf{enableSpends} = 1$, and it has a
+  transparent output, an Output description in its Sapling component or an
+  Orchard-protocol bundle with $\mathsf{enableOutputs} = 1$, where Spend and
+  Output descriptions are the Sapling component's descriptions of a consumed
+  and of a created note.
 \item \emph{Proof.} For each pool with Actions, the aggregate proof verifies
   under the post-NU6.3 verifying key of ``The Action circuit and the Halo 2
   proof'' (\S\ref{sec:action-circuit}) on the per-Action primary inputs
@@ -8259,8 +8227,7 @@ only if the following checks pass.
   coinbase rule of the protocol specification, \S``Transaction Consensus
   Rules'', which balances its outputs against the block subsidy and the fees
   of the block's other transactions, less from NU7 the part of those fees
-  removed from circulation (ZIP 235, ``Consensus Rule Changes''). [R4, with
-  A4.]
+  removed from circulation. [R4, with A4.]
 \item \emph{Pool rules.} The rules of ``Chain state and pool rules''
   (\S\ref{sec:tx-pools}), the expiry rule of ``The transaction format''
   (\S\ref{sec:tx-format}) and the capacity rule of each pool's note
@@ -8272,8 +8239,7 @@ Descriptions'', \S``Action Description Encoding and Consensus'',
 \S``RedDSA, RedJubjub, and RedPallas'', \S``Action Transfers and their
 Descriptions'', \S``Nullifier Sets'', \S``Note Commitment Trees'',
 \S``Balance and Binding Signature (Orchard)'' and \S``Transactions and
-Treestates''; ZIP 229, ``Consensus Rules''; ZIP 2003, ``Specification'';
-ZIP 259, Abstract.) These are the consensus checks on the Orchard-protocol
+Treestates''.) These are the consensus checks on the Orchard-protocol
 components of $T$; the remaining rules of
 \href{https://zips.z.cash/protocol/protocol.pdf#txnconsensus}%
 {\S``Transaction Consensus Rules''}
@@ -8309,10 +8275,10 @@ The verifier holds no viewing key and decrypts no Orchard-protocol
 ciphertext, except for the decryption of Ironwood-pool coinbase outputs
 under the all-zero outgoing viewing key that ``Chain state and pool rules''
 (\S\ref{sec:tx-pools}) requires, whose plaintexts are public by that rule
-(protocol specification, \S``Transaction Consensus Rules''; ZIP 213,
-``Specification''). Its input is the transaction's public data and the chain
-state; what those data reveal about the private inputs is the subject of
-Theorem~\ref{thm:privacy} in ``Privacy'' (\S\ref{sec:security-privacy}).
+(protocol specification, \S``Transaction Consensus Rules''). Its input is the
+transaction's public data and the chain state; what those data reveal about the
+private inputs is the subject of Theorem~\ref{thm:privacy} in ``Privacy''
+(\S\ref{sec:security-privacy}).
 
 \section{Security}\label{sec:security}
 
