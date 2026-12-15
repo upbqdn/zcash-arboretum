@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Small regression check for shared generated-site controls."""
 
+import hashlib
 import re
 import shutil
 import subprocess
@@ -451,7 +452,10 @@ with tempfile.TemporaryDirectory() as tmp:
     assert '<span class="acc">I</span>' in landing
     assert f'<span class="acc">I–{sitegen.ROMANS[len(sitegen.VOLUMES) - 1]}</span>' in landing
     assert 'arb-colophon' not in landing
-    assert landing.count('href="pdf/arboretum-complete.pdf"') == 1
+    for pdf in (*sitegen.VOLUMES, "arboretum-complete"):
+        digest = hashlib.sha256((sitegen.ROOT / f"{pdf}.pdf").read_bytes()).hexdigest()
+        assert landing.count(f'href="pdf/{pdf}.pdf?v={digest[:8]}"') == 1
+    assert sitegen.pdf_href("no-such-guide") == "pdf/no-such-guide.pdf"
     assert "frontier designs" not in landing
     assert landing.index('<h2 class="grp">Frontier</h2>') < landing.index(
         '<h2 class="grp whole">Complete edition</h2>')
@@ -614,7 +618,9 @@ Volume summary.
     assert '<html lang="en-GB">' in html
     assert '<title>1 Notation — I Math Guide</title>' in html
     assert '<link rel="icon" href="../favicon.svg?v=' in html
-    assert '<p class="arb-nav-tools"><a href="../pdf/math-guide.pdf">PDF</a></p>' in html
+    math_pdf = f'href="../{sitegen.pdf_href("math-guide")}"'
+    assert f'<p class="arb-nav-tools"><a {math_pdf}>PDF</a></p>' in html
+    assert f'<a class="arb-pdf" {math_pdf}>PDF</a>' in html
     assert ('<a href="./" class="ltx_ref arb-start" rel="start"><span class="arb-acc">I</span> '
             'Math Guide<span class="arb-start-sub">Foundations</span></a>') in html
     assert "Generated" not in html

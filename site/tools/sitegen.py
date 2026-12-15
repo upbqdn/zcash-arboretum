@@ -16,6 +16,7 @@ Modes:
 """
 
 import datetime
+import hashlib
 import re
 import shutil
 import subprocess
@@ -1248,6 +1249,14 @@ def ver():
                           cwd=ROOT).stdout.strip() or "0"
 
 
+def pdf_href(name):
+    """A PDF's link from the site root. Browsers may keep a PDF for hours, so a new one gets a
+    new address: the stamp is the file's own digest and changes only with it."""
+    pdf = ROOT / f"{name}.pdf"
+    stamp = f"?v={hashlib.sha256(pdf.read_bytes()).hexdigest()[:8]}" if pdf.exists() else ""
+    return f"pdf/{name}.pdf{stamp}"
+
+
 # Platforms fetch a shared link's card image by absolute URL, so it names the primary host.
 SITE_URL = "https://arboretum.z.cash/"
 CARD_ALT = ("A line drawing of a small note commitment tree as a pressed plant: filled leaves "
@@ -1391,7 +1400,7 @@ def landing(outdir):
 <div class="label"><span class="acc">{ROMANS[n - 1]}</span></div>
 <a class="title" href="{vol}/">{title}</a>
 <p class="sub">{sub}</p>
-<div class="links"><a href="pdf/{vol}.pdf" aria-label="{title}, PDF">PDF</a></div></li>""")
+<div class="links"><a href="{pdf_href(vol)}" aria-label="{title}, PDF">PDF</a></div></li>""")
     cards = []
     for group, items in groups.items():
         cards.append(f'<h2 class="grp">{group}</h2>\n<p class="gloss">{GROUP_GLOSS[group]}</p>'
@@ -1401,7 +1410,7 @@ def landing(outdir):
 <div class="label"><span class="acc">I–{ROMANS[n - 1]}</span></div>
 <a class="title" href="complete/">The Complete Arboretum</a>
 <p class="sub">{COMPLETE_SUB}</p>
-<div class="links"><a href="pdf/arboretum-complete.pdf" aria-label="The Complete Arboretum, PDF">PDF</a></div></li>
+<div class="links"><a href="{pdf_href("arboretum-complete")}" aria-label="The Complete Arboretum, PDF">PDF</a></div></li>
 </ol>"""
     html = f"""{page_head("The Zcash Arboretum", INTRO)}
 <link href="pagefind/pagefind-ui.css" rel="stylesheet">
@@ -1539,6 +1548,7 @@ def postprocess(outdir):
         vdir = out / vol
         if not vdir.is_dir():
             continue
+        pdf_link = f"../{pdf_href(pdf)}"
         # The numeral has its own span so phones keep it; a Contents disclosure stands in for
         # the sidebar where there is no room for it.
         bar = f"""<header class="arb-bar"><a class="wordmark" href="../"><span
@@ -1548,7 +1558,7 @@ class="arb-volname"> {title}</span></a>
 <details class="arb-toc"><summary>Contents</summary></details>
 <details class="arb-search"><summary>Search</summary>
 <div class="arb-search-panel"><div id="arb-search-ui"></div></div></details>
-<a class="arb-pdf" href="../pdf/{pdf}.pdf">PDF</a>
+<a class="arb-pdf" href="{pdf_link}">PDF</a>
 {THEME_MENU}
 </header>
 <link href="../pagefind/pagefind-ui.css" rel="stylesheet">
@@ -1650,7 +1660,7 @@ class="arb-volname"> {title}</span></a>
             # PDF inside the navigation, shown where the bar has no room for it
             t2 = t2.replace('<nav class="ltx_page_navbar">',
                             '<nav class="ltx_page_navbar"><p class="arb-nav-tools">'
-                            f'<a href="../pdf/{pdf}.pdf">PDF</a></p>', 1)
+                            f'<a href="{pdf_link}">PDF</a></p>', 1)
             # the Contents panel opens with "V Ironwood Guide", the subtitle on its own line
             t2 = re.sub(r'<a href="\./" title="" class="ltx_ref" rel="start">.*?</a>',
                         lambda m: '<a href="./" class="ltx_ref arb-start" rel="start">'
