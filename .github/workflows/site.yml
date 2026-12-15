@@ -51,7 +51,7 @@ jobs:
           cp site/arboretum.css _site/
           cp -r site/fonts _site/fonts
       - name: Build search index
-        run: npx --yes pagefind --site _site
+        run: npx --yes pagefind@1.3.0 --site _site
       - name: Check local links and anchors
         run: python3 -B site/tools/check_site.py _site
       - uses: actions/upload-pages-artifact@v3
