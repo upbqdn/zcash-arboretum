@@ -307,7 +307,7 @@ async def check_search_focus(page, base):
 
 
 async def check_same_document(page, base):
-    await page.goto(f"{base}/zsa-guide/S5.html")
+    await page.goto(f"{base}/ironwood-guide/S5.html")
     await page.evaluate("document.fonts.ready")
     search = page.locator("details.arb-search")
     await search.locator("summary").click()
@@ -315,7 +315,7 @@ async def check_same_document(page, base):
     # The first match can be in the introduction, so exercise a nested heading
     # link rather than assuming the main card always has a fragment.
     card = page.locator("#arb-search-ui .pagefind-ui__result-nested").filter(
-        has=page.locator("a[href*='zsa-guide/S5.html#']")).first
+        has=page.locator("a[href*='ironwood-guide/S5.html#']")).first
     await page.locator("#arb-search-ui .pagefind-ui__result-link").first.wait_for()
     while not await card.count():
         await page.wait_for_function("!document.querySelector('#arb-search-ui .pagefind-ui__loading')")

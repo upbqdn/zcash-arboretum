@@ -38,13 +38,10 @@ beside it.
 ** Frontier
 7. *FlyClient Guide*: Merkle mountain ranges, FlyClient sampling, the ZIP 221
    history commitment.
-8. *ZSA Guide*: Zcash Shielded Assets; issuance, transfer, burn, security.
-9. *FROST Guide*: threshold spend authorisation, re-randomised FROST (ZIP 312,
-   ZIP 2005).
 
-[[file:arboretum-complete.pdf][The Complete Arboretum]] joins all nine. The =parked/= directory holds research
-snapshots outside the series (Voting, Tachyon, PQ, Crosslink, with a short
-version of the Crosslink Guide), which the site, the concordance and the
+[[file:arboretum-complete.pdf][The Complete Arboretum]] joins all seven. The =parked/= directory holds
+volumes outside the series (Voting, Tachyon, PQ, FROST, ZSA, Crosslink, with a
+short version of the Crosslink Guide), which the site, the concordance and the
 complete edition omit; =talks/= holds slide decks.
 
 * NU7

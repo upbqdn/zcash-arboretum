@@ -44,15 +44,13 @@ VOLUME_META = [
     ("ironwood-guide", "Deployed protocol"),
     ("wallet-guide", "Deployed protocol"),
     ("flyclient-guide", "Frontier"),
-    ("zsa-guide", "Frontier"),
-    ("frost-guide", "Frontier"),
 ]
 VOLUMES = [v for v, _ in VOLUME_META]
 # What each group covers and rests on, under its heading on the landing.
 GROUP_GLOSS = {
     "Foundations": "The mathematics, cryptography, and proof system, from first principles",
     "Deployed protocol": "Consensus, the shielded payment, and the wallet, built on the foundations",
-    "Frontier": "Light clients, shielded assets, and threshold signing, on the deployed protocol",
+    "Frontier": "Light clients, on the deployed protocol",
 }
 
 OMNIBUS_INTRO = r"""\phantomsection
@@ -68,16 +66,15 @@ applicable ZIPs, and consensus rules remain authoritative.
 The order is layered.  The \emph{Math}, \emph{Crypto}, and \emph{Halo~2}
 Guides construct the foundations.  The \emph{Consensus}, \emph{Ironwood},
 and \emph{Wallet} Guides explain the deployed system and its
-boundaries.  The remaining parts examine the unbuilt FlyClient bridge,
-shielded assets, and threshold authorization.
+boundaries.  The remaining part examines the unbuilt FlyClient bridge.
 
 Three reading paths cover most uses.  For prerequisites, begin with the first
 three parts; readers new to proof systems may start with the worked example
 that closes the Halo~2 Guide.  For the life of a shielded payment, read
 \emph{Ironwood}, then \emph{Wallet} and \emph{Consensus}.  For
-proposed changes, read the relevant frontier part only after its lower-layer
-dependencies.  Each part restarts its own section numbering so that citations
-agree with the separately published volume.
+light clients, read \emph{FlyClient} after its lower-layer dependencies.
+Each part restarts its own section numbering so that citations agree with the
+separately published volume.
 """
 
 # Two themes; the retired warm and midnight keys map to them.
@@ -1262,7 +1259,7 @@ SITE_URL = "https://arboretum.z.cash/"
 CARD_ALT = ("A line drawing of a small note commitment tree as a pressed plant: filled leaves "
             "committed, empty subtrees dashed, one leaf's path to the root in green; beneath it, "
             "The Zcash Arboretum, Documentation of the Zcash protocol.")
-COMPLETE_SUB = "The nine volumes in one, in reading order"
+COMPLETE_SUB = "The seven volumes in one, in reading order"
 INTRO = """Evolving, non-normative documentation of the
 <a href="https://zips.z.cash/protocol/protocol.pdf">Zcash protocol</a>"""
 

@@ -4,13 +4,13 @@
 \usepackage{amsmath,amsthm,mathtools}
 \usepackage{fontspec}
 \usepackage[mathsf=sym]{unicode-math}
-\setmainfont{EBGaramond}[Path=fonts/, Extension=.otf,
+\setmainfont{EBGaramond}[Path=../fonts/, Extension=.otf,
   UprightFont=*-Regular, ItalicFont=*-Italic,
   BoldFont=*-Bold, BoldItalicFont=*-BoldItalic,
   FontFace={sb}{n}{*-SemiBold}, Numbers=Lining,
   SmallCapsFeatures={LetterSpace=4}]
 % no sans text face in the family: \textsf (crate names) is code, in the mono
-\defaultfontfeatures[Iosevka]{Path=fonts/, Extension=.ttf,
+\defaultfontfeatures[Iosevka]{Path=../fonts/, Extension=.ttf,
   UprightFont=*-Regular, ItalicFont=*-Italic, BoldFont=*-Bold,
   FontFace={sb}{n}{*-SemiBold}, Scale=MatchLowercase}
 \setsansfont{Iosevka}
@@ -18,9 +18,9 @@
 % stylistic set 3: the calligraphic \mathcal (the default is a roundhand
 % script). This copy maps capitals shared with Greek to the Latin, so copy
 % and search see Latin (fonts/README-Garamond-Math.txt)
-\setmathfont{Garamond-Math-Latin.otf}[Path=fonts/, StylisticSet=3]
+\setmathfont{Garamond-Math-Latin.otf}[Path=../fonts/, StylisticSet=3]
 % the math sans is 6 % larger-eyed than the text; scaled to the text x-height
-\setmathfont{Garamond-Math-Latin.otf}[Path=fonts/,
+\setmathfont{Garamond-Math-Latin.otf}[Path=../fonts/,
   range=\mathsfup/{latin,Latin,num}, Scale=0.94]
 % each \mathsf is one atom, as with a classic math alphabet, so a subscripted
 % identifier such as \rivk takes a further subscript
@@ -239,7 +239,6 @@
   \small\begin{center}{\bfseries\abstractname}\end{center}\medskip\noindent\ignorespaces
 }{\par\medskip}
 
-\renewcommand{\accession}{VIII}
 \title{\textbf{\Huge ZSA Guide}\\[6pt]\large Zcash Shielded Assets: asset identity, issuance, transfer, and burn}
 \author{m@rek.onl}
 \date{}

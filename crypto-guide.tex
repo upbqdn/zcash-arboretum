@@ -3578,8 +3578,8 @@ In Orchard, the value commitments checked by binding signatures, the note
 commitments accumulated in Merkle trees and the witness polynomials of
 the Halo~2 proof system are all commitments in this sense; polynomial
 commitments are the cryptographic component of the succinct argument
-systems of \S\ref{sec:zk}, and verifiable secret sharing serves the
-threshold signatures of a later volume.
+systems of \S\ref{sec:zk}, and verifiable secret sharing is the basis
+of threshold signatures.
 
 \subsection{Commit and reveal}\label{commitments:subsec:envelope}
 
@@ -4970,9 +4970,9 @@ the subject of \S\ref{sec:zk}.
 
 \subsection{Secret sharing}\label{commitments:subsec:secret-sharing}
 
-Verifiable secret sharing is constructed here because the threshold
-signatures of a later volume depend on it and no earlier volume
-provides it. The setting is a prime field \(\Fq\)---in the sequel the
+Verifiable secret sharing splits a secret among parties so that any
+prescribed number of them can reconstruct it and each can check its
+share. The setting is a prime field \(\Fq\)---in the sequel the
 scalar field of the
 group \(\G\) of \S\ref{commitments:subsec:pedersen}---and the tool is
 Lagrange interpolation (\emph{Math Guide}, \S``Lagrange
@@ -9380,12 +9380,11 @@ the other.
 \subsection{The transparent layer's schemes: ECDSA and BIP-340 over
 secp256k1}\label{signatures:subsec:transparent}
 
-Two signature schemes in the series live outside the Pallas group:
-the transparent layer authorises spends with ECDSA, and the issuance
-bundle of Zcash Shielded Assets is authorised with a BIP-340 Schnorr
-signature. Both run over secp256k1 and are recorded, not constructed
-from first principles, at the level their uses in the series require:
-syntax, deployed conventions, and the status of their security.
+Two signature schemes of this section live outside the Pallas group:
+ECDSA, with which the transparent layer authorises spends, and the
+Schnorr signature of BIP-340, which no deployed Zcash protocol uses.
+Both run over secp256k1 and are recorded, not constructed from first
+principles: syntax, conventions, and the status of their security.
 
 The curve secp256k1 is the short Weierstrass curve
 \(y^{2} = x^{3} + 7\) over the prime field \(\F_{p}\) with
@@ -9513,7 +9512,7 @@ integers modulo \(n\).
 \end{construction}
 
 \begin{remark}[BIP-340 against
-Construction~\ref{signatures:con:schnorrsig}; the ZSA consumer]
+Construction~\ref{signatures:con:schnorrsig}]
 \label{signatures:rem:bip340}
 The algebra is the Schnorr signature of
 Construction~\ref{signatures:con:schnorrsig} in its \((R, s)\) form
@@ -9527,17 +9526,7 @@ rule, saving a byte per key and the parity of \(R\) per signature
 and letting the same \(32\) bytes serve as key encoding and as hash
 input; the challenge hash is domain-separated by tag; and the nonce
 is deterministic with optional auxiliary randomness, as in
-Construction~\ref{signatures:con:eddsa}. In the series, BIP-340 is
-the issuance authorisation signature of Zcash Shielded Assets:
-ZIP~227 (\emph{specified}, in a draft ZIP) instantiates
-\(\mathsf{IssueAuthSig}\) as BIP-340 over secp256k1, prefixes both
-the validating-key encoding and the signature with a scheme byte
-\(\mathtt{0x00}\), and signs the transaction's sighash. The
-reference implementation, not yet deployed, is the QED-it fork of
-the \texttt{orchard} crate (commit \texttt{cf801a5}), which signs
-through the BIP-340 routine of the \texttt{secp256k1} crate with zeroed
-auxiliary randomness. The issuance
-protocol itself is treated in a later volume.
+Construction~\ref{signatures:con:eddsa}.
 \end{remark}
 
 \section{Interactive proofs, zero knowledge, and SNARKs}\label{sec:zk}

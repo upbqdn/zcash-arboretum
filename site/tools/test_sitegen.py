@@ -130,7 +130,7 @@ if shutil.which("node"):
             assert run.returncode == 0, (name, run.stderr)
 
 PARKED = ("pq-guide", "tachyon-guide", "voting-guide", "crosslink-guide",
-          "crosslink-brief")
+          "crosslink-brief", "frost-guide", "zsa-guide")
 MERGED = ("halo2-intuition-guide", "sync-guide")
 assert all((sitegen.ROOT / "parked" / f"{vol}.tex").is_file()
            for vol in PARKED)
@@ -563,7 +563,7 @@ Volume summary.
     reading_order = [page, page.parent / "S1.html", page.parent / "S2.html",
                      page.parent / "S10.html", out / "crypto-guide" / "index.html",
                      out / "crypto-guide" / "S1.html",
-                     out / "frost-guide" / "S1.html"]
+                     out / "flyclient-guide" / "S1.html"]
     for sibling in reversed(reading_order[1:]):
         sibling.parent.mkdir(exist_ok=True)
         sibling.write_text(page.read_text())
