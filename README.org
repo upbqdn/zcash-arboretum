@@ -62,8 +62,7 @@ but three in ZIP 218's rationale (its items 6–8).
 
 * Website
 
-[[https://arboretum.z.cash/][arboretum.z.cash]], mirrored at [[https://marek.onl/arboretum/][marek.onl/arboretum]] and
-[[https://upbqdn.github.io/zcash-arboretum/][upbqdn.github.io/zcash-arboretum]].
+[[https://arboretum.z.cash/][arboretum.z.cash]], rebuilt from =main= on every push.
 
 * Building
 
